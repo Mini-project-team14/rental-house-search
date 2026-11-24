@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# Environment files containing secrets
+.env
+.env.local
+.env.*.local
+
+# Compiled binaries and C++ build artifacts
+*.exe
+*.out
+*.app
+*.o
+*.obj
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+*.pdb
+*.ilk
+
+# Build directories
+dist/
+build/
+out/
+frontend/dist/
+backend/dist/
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# IDE / editor directories
+.vscode/
+.idea/
