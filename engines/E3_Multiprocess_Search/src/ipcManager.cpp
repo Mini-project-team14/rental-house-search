@@ -117,19 +117,21 @@ IpcOperationResult readOverlappedPipe(
 
   std::vector<char> buffer(kPipeBufferSize, '\0');
   OVERLAPPED ov;
-  ZeroMemory(&ov, sizeof(ov));
-  ov.hEvent = eventHandle;
 
-  DWORD bytesRead = 0;
-  BOOL readOk = ReadFile(
-      handle,
-      buffer.data(),
-      static_cast<DWORD>(buffer.size()),
-      &bytesRead,
-      &ov);
+  while (true) {
+    ZeroMemory(&ov, sizeof(ov));
+    ResetEvent(eventHandle);
+    ov.hEvent = eventHandle;
 
-  if (!readOk) {
-    DWORD err = GetLastError();
+    DWORD bytesRead = 0;
+    BOOL ok = ReadFile(
+        handle,
+        buffer.data(),
+        static_cast<DWORD>(buffer.size()),
+        &bytesRead,
+        &ov);
+    DWORD err = ok ? ERROR_SUCCESS : GetLastError();
+
     if (err == ERROR_IO_PENDING) {
       DWORD waitRes = WaitForSingleObject(eventHandle, timeoutMs);
       if (waitRes == WAIT_TIMEOUT) {
@@ -139,131 +141,49 @@ IpcOperationResult readOverlappedPipe(
         result.errorMessage = "Timed out waiting for Named Pipe message.";
         return result;
       }
-      if (waitRes != WAIT_OBJECT_0 ||
-          !GetOverlappedResult(handle, &ov, &bytesRead, FALSE)) {
+      if (waitRes != WAIT_OBJECT_0) {
+        CloseHandle(eventHandle);
+        result.win32Error = GetLastError();
+        result.errorMessage = "WaitForSingleObject failed on Named Pipe read.";
+        return result;
+      }
+      ok = GetOverlappedResult(handle, &ov, &bytesRead, FALSE);
+      err = ok ? ERROR_SUCCESS : GetLastError();
+    } else if (!ok && err == ERROR_MORE_DATA) {
+      // On overlapped handles, ReadFile leaves bytesRead=0 when returning ERROR_MORE_DATA;
+      // GetOverlappedResult retrieves the exact transferred chunk size.
+      DWORD transferred = 0;
+      if (!GetOverlappedResult(handle, &ov, &transferred, TRUE)) {
         DWORD ovErr = GetLastError();
-        if (ovErr == ERROR_MORE_DATA) {
-          outMessage.append(buffer.data(), bytesRead);
-          while (true) {
-            ZeroMemory(&ov, sizeof(ov));
-            ResetEvent(eventHandle);
-            ov.hEvent = eventHandle;
-            DWORD moreBytes = 0;
-            BOOL moreOk = ReadFile(
-                handle,
-                buffer.data(),
-                static_cast<DWORD>(buffer.size()),
-                &moreBytes,
-                &ov);
-            if (moreOk) {
-              outMessage.append(buffer.data(), moreBytes);
-              break;
-            }
-            DWORD moreErr = GetLastError();
-            if (moreErr == ERROR_MORE_DATA) {
-              outMessage.append(buffer.data(), moreBytes);
-              continue;
-            }
-            if (moreErr == ERROR_IO_PENDING) {
-              if (WaitForSingleObject(eventHandle, timeoutMs) != WAIT_OBJECT_0) {
-                CancelIoEx(handle, &ov);
-                CloseHandle(eventHandle);
-                result.timedOut = true;
-                result.errorMessage = "Timed out reading remainder of message.";
-                return result;
-              }
-              BOOL got = GetOverlappedResult(handle, &ov, &moreBytes, FALSE);
-              DWORD remErr = GetLastError();
-              outMessage.append(buffer.data(), moreBytes);
-              if (got) {
-                break;
-              }
-              if (remErr == ERROR_MORE_DATA) {
-                continue;
-              }
-              CloseHandle(eventHandle);
-              result.win32Error = remErr;
-              result.errorMessage = "Error reading remainder of message.";
-              return result;
-            }
-            CloseHandle(eventHandle);
-            result.win32Error = moreErr;
-            result.errorMessage = "Error reading remainder of message.";
-            return result;
-          }
+        if (ovErr != ERROR_MORE_DATA) {
           CloseHandle(eventHandle);
-          result.ok = true;
+          result.win32Error = ovErr;
+          result.brokenPipe = (ovErr == ERROR_BROKEN_PIPE || ovErr == ERROR_NO_DATA);
+          result.errorMessage = "Named Pipe read failed with Win32 error " + std::to_string(ovErr);
           return result;
         }
-        CloseHandle(eventHandle);
-        result.win32Error = ovErr;
-        result.brokenPipe = (ovErr == ERROR_BROKEN_PIPE || ovErr == ERROR_NO_DATA);
-        result.errorMessage = "Named Pipe read failed with Win32 error " + std::to_string(ovErr);
-        return result;
       }
-    } else if (err == ERROR_MORE_DATA) {
-      outMessage.append(buffer.data(), bytesRead);
-      while (true) {
-        ZeroMemory(&ov, sizeof(ov));
-        ResetEvent(eventHandle);
-        ov.hEvent = eventHandle;
-        DWORD moreBytes = 0;
-        BOOL moreOk = ReadFile(
-            handle,
-            buffer.data(),
-            static_cast<DWORD>(buffer.size()),
-            &moreBytes,
-            &ov);
-        if (moreOk) {
-          outMessage.append(buffer.data(), moreBytes);
-          break;
-        }
-        DWORD moreErr = GetLastError();
-        if (moreErr == ERROR_MORE_DATA) {
-          outMessage.append(buffer.data(), moreBytes);
-          continue;
-        }
-        if (moreErr == ERROR_IO_PENDING) {
-          if (WaitForSingleObject(eventHandle, timeoutMs) != WAIT_OBJECT_0) {
-            CancelIoEx(handle, &ov);
-            CloseHandle(eventHandle);
-            result.timedOut = true;
-            result.errorMessage = "Timed out reading remainder of message.";
-            return result;
-          }
-          BOOL got = GetOverlappedResult(handle, &ov, &moreBytes, FALSE);
-          DWORD remErr = GetLastError();
-          outMessage.append(buffer.data(), moreBytes);
-          if (got) {
-            break;
-          }
-          if (remErr == ERROR_MORE_DATA) {
-            continue;
-          }
-          CloseHandle(eventHandle);
-          result.win32Error = remErr;
-          result.errorMessage = "Error reading remainder of message.";
-          return result;
-        }
-        CloseHandle(eventHandle);
-        result.win32Error = moreErr;
-        result.errorMessage = "Error reading remainder of message.";
-        return result;
-      }
-      CloseHandle(eventHandle);
-      result.ok = true;
-      return result;
-    } else {
-      CloseHandle(eventHandle);
-      result.win32Error = err;
-      result.brokenPipe = (err == ERROR_BROKEN_PIPE || err == ERROR_NO_DATA);
-      result.errorMessage = "ReadFile failed with Win32 error " + std::to_string(err);
-      return result;
+      bytesRead = transferred;
     }
+
+    if (ok) {
+      outMessage.append(buffer.data(), bytesRead);
+      break;
+    }
+
+    if (err == ERROR_MORE_DATA) {
+      outMessage.append(buffer.data(), bytesRead);
+      continue;
+    }
+
+    CloseHandle(eventHandle);
+    result.win32Error = err;
+    result.brokenPipe = (err == ERROR_BROKEN_PIPE || err == ERROR_NO_DATA);
+    result.errorMessage = "Named Pipe read failed with Win32 error " + std::to_string(err);
+    return result;
   }
 
   CloseHandle(eventHandle);
-  outMessage.assign(buffer.data(), bytesRead);
   result.ok = !outMessage.empty();
   if (!result.ok) {
     result.errorMessage = "Received empty message from Named Pipe.";

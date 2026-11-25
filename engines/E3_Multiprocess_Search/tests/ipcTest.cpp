@@ -82,6 +82,40 @@ int main() {
     assert(serverReceived == "RESULT|t1|1|1234|OK|done\n");
   }
 
+  // 5. Large multi-chunk (>64 KB) Named Pipe round-trip verifying ERROR_MORE_DATA handling
+  {
+    const std::string pipeName = e3::buildWorkerPipeName(GetCurrentProcessId(), 1000, 1);
+    e3::NamedPipeServer server;
+    std::string err;
+    assert(server.create(pipeName, err) == true);
+
+    const std::string bigJson(150000, 'a');
+    const std::string bigResult =
+        e3::serializeResultMessage(e3::ResultMessage{"t-big", 1, 5678, "OK", bigJson});
+    assert(!bigResult.empty());
+
+    std::thread clientThread([&]() {
+      e3::NamedPipeClient client;
+      auto conn = client.connect(pipeName, e3::kDefaultIpcTimeoutMs);
+      assert(conn.ok == true);
+      auto send = client.sendMessage(bigResult, e3::kDefaultIpcTimeoutMs);
+      assert(send.ok == true);
+      client.close();
+    });
+
+    auto waitRes = server.waitForClient(e3::kDefaultIpcTimeoutMs);
+    assert(waitRes.ok == true);
+
+    std::string serverReceived;
+    auto recvRes = server.receiveMessage(serverReceived, e3::kDefaultIpcTimeoutMs);
+    assert(recvRes.ok == true);
+    assert(serverReceived.size() == bigResult.size());
+    assert(serverReceived == bigResult);
+
+    clientThread.join();
+    server.close();
+  }
+
   std::cout << "ALL E3 NAMED PIPE IPC TESTS PASSED.\n";
   return 0;
 }

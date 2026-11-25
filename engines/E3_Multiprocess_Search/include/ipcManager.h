@@ -11,7 +11,7 @@
 namespace e3 {
 
 constexpr DWORD kDefaultIpcTimeoutMs = 5000;
-constexpr DWORD kPipeBufferSize = 4096;
+constexpr DWORD kPipeBufferSize = 65536;
 constexpr DWORD kCoordinatorPipeBufferSize = 65536;
 
 struct TaskMessage {
