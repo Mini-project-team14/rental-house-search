@@ -1,7 +1,7 @@
 import Icon from './Icon.jsx';
 
-const ROOM_OPTIONS = ['', '1 BHK', '2 BHK', '3 BHK', 'Single Sharing', 'Double Sharing'];
-const AMENITY_OPTIONS = ['Wi-Fi', 'Parking', 'Meals Included'];
+const ROOM_OPTIONS = ['', '1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Single Sharing', 'Double Sharing', '2 Sharing / Room'];
+const AMENITY_OPTIONS = ['Wi-Fi', 'Parking', 'Meals Included', 'Power Backup', 'CCTV Security', 'Modular Kitchen', 'Balcony'];
 
 function parseAmenities(raw) {
   if (!raw) return [];
