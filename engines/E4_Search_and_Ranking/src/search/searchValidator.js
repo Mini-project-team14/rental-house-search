@@ -1,3 +1,8 @@
+import {
+  ALLOWED_SORT_FIELDS,
+  ALLOWED_SORT_ORDERS
+} from '../algorithms/quickSort.js';
+
 /**
  * Input validation for E4 Search and Filtering Engine.
  * Validates criteria without inventing default filter conditions or mutating invalid input.
@@ -121,6 +126,47 @@ function validateOptionalPagination(pagination, flatInput, errors) {
   return { page, limit };
 }
 
+function validateOptionalSort(sortInput, flatInput, errors) {
+  const source = sortInput ?? (
+    flatInput.sort_by !== undefined || flatInput.sort_order !== undefined
+      ? { by: flatInput.sort_by, order: flatInput.sort_order }
+      : undefined
+  );
+
+  if (source === undefined || source === null) {
+    return undefined;
+  }
+
+  if (typeof source !== 'object' || Array.isArray(source)) {
+    errors.push({ field: 'sort', message: 'sort must be an object with { by, order }.' });
+    return undefined;
+  }
+
+  const by = source.by !== undefined ? source.by : source.sort_by;
+  const order = source.order !== undefined ? source.order : source.sort_order;
+
+  if (typeof by !== 'string' || !ALLOWED_SORT_FIELDS.includes(by.trim())) {
+    errors.push({
+      field: 'sort.by',
+      message: `sort.by must be one of: ${ALLOWED_SORT_FIELDS.join(', ')}.`
+    });
+  }
+
+  let normalizedOrder = 'asc';
+  if (order !== undefined && order !== null && order !== '') {
+    if (typeof order !== 'string' || !ALLOWED_SORT_ORDERS.includes(order.trim().toLowerCase())) {
+      errors.push({
+        field: 'sort.order',
+        message: `sort.order must be one of: ${ALLOWED_SORT_ORDERS.join(', ')}.`
+      });
+    } else {
+      normalizedOrder = order.trim().toLowerCase();
+    }
+  }
+
+  return typeof by === 'string' ? { by: by.trim(), order: normalizedOrder } : undefined;
+}
+
 /**
  * Validates and normalizes incoming search criteria.
  * Supports both nested `{ query, filters: {...}, pagination }` (E2/E3 contract)
@@ -169,6 +215,7 @@ export function validateSearchCriteria(rawInput = {}) {
   }
 
   const pagination = validateOptionalPagination(rawInput.pagination, rawInput, errors);
+  const sort = validateOptionalSort(rawInput.sort, rawInput, errors);
 
   if (errors.length > 0) {
     throw new SearchValidationError('Invalid search criteria provided.', errors);
@@ -187,6 +234,7 @@ export function validateSearchCriteria(rawInput = {}) {
       max_rent: maxRent,
       amenities
     },
-    pagination
+    pagination,
+    sort
   };
 }

@@ -25,3 +25,15 @@ export {
   createFixturePropertyDataProvider,
   defaultPropertyDataProvider
 } from './interfaces/propertyDataProvider.js';
+
+export {
+  PropertyHashTable,
+  indexPropertiesById
+} from './algorithms/hashTable.js';
+
+export {
+  ALLOWED_SORT_FIELDS,
+  ALLOWED_SORT_ORDERS,
+  quickSort,
+  sortProperties
+} from './algorithms/quickSort.js';

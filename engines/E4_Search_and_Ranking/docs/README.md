@@ -8,7 +8,9 @@
 
 - [Search Engine Design](search_engine_design.md) — Scope, search workflow diagram, input/output contracts, validation & errors.
 - [Filtering Logic](filtering_logic.md) — Approved attribute filters and immutability guarantees.
-- [Engine Interface](engine_interface.md) — E4 callable interface for E3, E1 data provider status, and pending integrations.
+- [DSA Implementation](dsa_implementation.md) — Hash Table (separate chaining) and Quick Sort (3-way partition) integration.
+- [Algorithm Complexity Analysis](algorithm_analysis.md) — Time and space complexity for Hash Table and Quick Sort.
+- [Engine Interface](engine_interface.md) — E4 callable interface for E3, E1 data provider status, and pending approvals.
 
 ## Running Tests
 

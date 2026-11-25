@@ -1,3 +1,5 @@
+import { indexPropertiesById } from '../algorithms/hashTable.js';
+import { sortProperties } from '../algorithms/quickSort.js';
 import { defaultPropertyDataProvider } from '../interfaces/propertyDataProvider.js';
 import { applyPropertyFilters } from './filterService.js';
 import { validateSearchCriteria } from './searchValidator.js';
@@ -13,9 +15,12 @@ function summarizeAppliedFilters(filters) {
 }
 
 /**
- * Executes validated search and filtering over property records from the configured data provider.
- *
- * Step 6 scope: Basic search & filtering only (no Quick Sort, Hash Table, or weighted ranking).
+ * Executes validated search, filtering, and approved DSA operations:
+ * 1. Input validation
+ * 2. Obtain property records via dataProvider (E1 or test fixture)
+ * 3. Apply Step 6 filters
+ * 4. Index/deduplicate via Hash Table (O(1) lookup by property_id) & optionally sort via Quick Sort
+ * 5. Return structured search results
  */
 export async function searchProperties(rawCriteria = {}, options = {}) {
   const startTime = Date.now();
@@ -27,27 +32,44 @@ export async function searchProperties(rawCriteria = {}, options = {}) {
   }
 
   const properties = await provider.getProperties();
-  const matchedProperties = applyPropertyFilters(properties, validated);
+  const filteredProperties = applyPropertyFilters(properties, validated);
 
-  let items = matchedProperties;
+  // Step 7 DSA: Index & deduplicate matching results in a Hash Table keyed by property_id
+  const { hashTable, uniqueProperties } = indexPropertiesById(filteredProperties);
+
+  // Step 7 DSA: Apply Quick Sort only when an approved sort criterion is explicitly requested
+  const orderedProperties = validated.sort
+    ? sortProperties(uniqueProperties, {
+        sortBy: validated.sort.by,
+        order: validated.sort.order
+      })
+    : uniqueProperties;
+
+  let items = orderedProperties;
   let page = 1;
-  let limit = matchedProperties.length;
+  let limit = orderedProperties.length;
 
   if (validated.pagination) {
     page = validated.pagination.page;
     limit = validated.pagination.limit;
     const offset = (page - 1) * limit;
-    items = matchedProperties.slice(offset, offset + limit);
+    items = orderedProperties.slice(offset, offset + limit);
   }
 
   return {
     query: validated.query,
     filters_applied: summarizeAppliedFilters(validated.filters),
-    total_results: matchedProperties.length,
+    sort_applied: validated.sort ?? null,
+    total_results: orderedProperties.length,
     page,
     limit,
     engine_source: 'E4_Search_and_Ranking',
     data_source: provider.name || 'UNKNOWN_DATA_PROVIDER',
+    dsa_metadata: {
+      hash_table_size: hashTable.size(),
+      hash_collisions: hashTable.getStats().collisions,
+      sorting_algorithm: validated.sort ? 'QUICK_SORT' : null
+    },
     execution_time_ms: Date.now() - startTime,
     items
   };
