@@ -2,10 +2,14 @@
 
 - **Owner:** Kempanna
 - **Responsibility:** Performs parallel searches and combines results.
-- **Implementation Language:** C++
+- **Implementation Language:** C++ (C++17, Windows `CreateProcessA`)
 
-## Environment Status (Step 1)
+## Documentation
 
-- No C++ compiler (`g++`, `gcc`, `clang++`, or `cl`) was detected during Step 1 inspection.
-- To prepare for E3 development on Windows, install **MinGW-w64** (via MSYS2 or standalone installer) or **MSVC Build Tools** and verify `g++ --version` or `cl`.
-- **IPC Mechanism:** PENDING APPROVAL. Do not select or implement pipes, shared memory, sockets, mutexes, or semaphores until approved.
+- [Multiprocess Design](multiprocess_design.md) — Architecture, process lifecycle, error handling, build commands, and pending IPC/sync status.
+- [Process Workflow](process_workflow.md) — Step 8 coordinator-to-worker OS process diagram.
+
+## Environment & Build Status
+
+- **C++ Compiler Verified:** `g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0` (installed at `C:\mingw64\bin`, with `cmake.exe` also available).
+- **IPC Mechanism:** **PENDING APPROVAL** (reserved for Step 9).
