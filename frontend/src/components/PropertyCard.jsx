@@ -1,83 +1,127 @@
 import { useState } from 'react';
+import Icon from './Icon.jsx';
+import { formatPropertyLocation, formatRupees } from '../utils/searchValidation.js';
 
-function formatRent(rent) {
-  if (rent === undefined || rent === null || Number.isNaN(Number(rent))) {
-    return 'Rent on request';
-  }
-  return `₹${Number(rent).toLocaleString('en-IN')}/mo`;
-}
-
-function formatLocation(property) {
-  const details = property.location_details;
-  const parts = [];
-  if (details?.area) {
-    parts.push(details.area);
-  }
-  if (details?.city) {
-    parts.push(details.city);
-  }
-  if (details?.pincode) {
-    parts.push(details.pincode);
-  }
-  if (parts.length > 0) {
-    return parts.join(', ');
-  }
-  return property.location || 'Location not specified';
-}
-
-export default function PropertyCard({ property, onViewDetails }) {
+export default function PropertyCard({
+  property,
+  isSaved = false,
+  onToggleSave,
+  onViewDetails,
+  onContactOwner,
+  variant = 'grid'
+}) {
   const [imgFailed, setImgFailed] = useState(false);
-  const firstImage = Array.isArray(property.images) && property.images.length > 0 ? property.images[0] : null;
+  const images = Array.isArray(property.images) ? property.images : [];
+  const firstImage = images.length > 0 ? images[0] : null;
   const amenities = Array.isArray(property.amenities) ? property.amenities : [];
+  const isPg = String(property.property_type || '').toLowerCase().includes('pg');
 
   return (
-    <article className="property-card">
-      <div className="property-thumb">
+    <article className={`rf-prop-card${variant === 'list' ? ' list-row' : ''}`}>
+      <div className="rf-prop-media">
         {firstImage?.image_url && !imgFailed ? (
           <img
             src={firstImage.image_url}
-            alt={firstImage.image_name || `${property.property_type || 'Property'} thumbnail`}
+            alt={firstImage.image_name || `${property.property_type || 'Property'} photo`}
             onError={() => setImgFailed(true)}
           />
         ) : (
-          <div className="property-thumb-fallback">
-            <span>{property.property_type || 'Property'} Image Unavailable</span>
+          <div className="rf-prop-fallback">
+            <Icon name={isPg ? 'group' : 'cottage'} size={36} />
+            <span>
+              {property.bhk_room_type ? `${property.bhk_room_type} • ` : ''}
+              {property.property_type || 'Property'}
+            </span>
           </div>
         )}
-      </div>
 
-      <div className="property-card-body">
-        <div className="property-card-top">
-          <span className="property-type-badge">{property.property_type || 'Property'}</span>
-          <span className="property-rent">{formatRent(property.rent)}</span>
-        </div>
+        <span className={`rf-prop-type-overlay${isPg ? ' pg' : ''}`}>
+          {property.bhk_room_type || property.property_type || 'Property'}
+        </span>
 
-        <h3 className="property-title">
-          {property.bhk_room_type ? `${property.bhk_room_type} • ` : ''}
-          {property.property_type || 'Accommodation'} #{property.property_id}
-        </h3>
-
-        <p className="property-location">{formatLocation(property)}</p>
-
-        {property.description ? <p className="property-desc">{property.description}</p> : null}
-
-        {amenities.length > 0 ? (
-          <div className="amenity-chips" aria-label="Amenities">
-            {amenities.map((amenity) => (
-              <span
-                key={amenity.amenity_id || amenity.amenity_name}
-                className="amenity-chip"
-              >
-                {amenity.amenity_name}
-              </span>
-            ))}
-          </div>
-        ) : null}
-
-        <div className="property-card-actions">
+        {onToggleSave ? (
           <button
             type="button"
-            className="btn btn-primary"
+            className={`rf-wishlist-heart${isSaved ? ' saved' : ''}`}
+            onClick={() => onToggleSave(property)}
+            aria-label={isSaved ? 'Remove from Wishlist' : 'Save to Wishlist'}
+          >
+            <Icon name="favorite" filled={isSaved} size={19} />
+          </button>
+        ) : null}
+
+        <div className="rf-photo-count">
+          <Icon name="photo_camera" size={14} />
+          <span>{images.length > 0 ? `${images.length} Photo${images.length > 1 ? 's' : ''}` : 'Listing Preview'}</span>
+        </div>
+      </div>
+
+      <div className="rf-prop-body">
+        <div>
+          <div className="rf-prop-price-row">
+            <span className="rf-price-pill tabular-nums">
+              {formatRupees(property.rent)}
+              <span className="rf-price-unit">/mo</span>
+            </span>
+            <span className="rf-id-chip">
+              {property.property_type || 'Property'} #{property.property_id}
+            </span>
+          </div>
+
+          <h3 className="rf-prop-title">
+            {property.bhk_room_type ? `${property.bhk_room_type} ` : ''}
+            {property.property_type || 'Rental Property'} in{' '}
+            {property.location_details?.area || property.location_details?.city || 'City'}
+          </h3>
+
+          <p className="rf-prop-loc">
+            <Icon name="place" size={16} />
+            <span>{formatPropertyLocation(property)}</span>
+          </p>
+
+          <div className="rf-prop-spec-strip">
+            <div className="rf-prop-spec-item">
+              <Icon name={isPg ? 'group' : 'bed'} size={16} />
+              <span>{property.bhk_room_type || property.property_type}</span>
+            </div>
+            <div className="rf-prop-spec-item">
+              <Icon name="location_city" size={16} />
+              <span>{property.location_details?.city || 'India'}</span>
+            </div>
+          </div>
+
+          {amenities.length > 0 ? (
+            <div className="rf-amenity-row">
+              {amenities.map((a) => (
+                <span key={a.amenity_id || a.amenity_name} className="rf-amenity-tag">
+                  {a.amenity_name}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="rf-prop-foot">
+          {onContactOwner ? (
+            <button
+              type="button"
+              className="rf-btn rf-btn-soft"
+              style={{ flex: 1 }}
+              onClick={() => onContactOwner(property)}
+            >
+              <Icon name="call" size={15} />
+              <span>Contact Owner</span>
+            </button>
+          ) : (
+            <span className="rf-verified-note">
+              <Icon name="verified" size={15} />
+              <span>Verified Record</span>
+            </span>
+          )}
+
+          <button
+            type="button"
+            className="rf-btn rf-btn-primary"
             onClick={() => onViewDetails(property.property_id)}
           >
             View Details

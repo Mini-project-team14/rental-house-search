@@ -5,6 +5,7 @@ import './styles/global.css';
 import './styles/navbar.css';
 import './styles/home.css';
 import './styles/property.css';
+import './styles/owner.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

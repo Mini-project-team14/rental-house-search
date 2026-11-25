@@ -2,9 +2,21 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   ApiClientError,
+  createPropertyApi,
+  deletePropertyApi,
+  fetchAllPropertiesApi,
   fetchPropertyByIdApi,
-  searchPropertiesApi
+  searchPropertiesApi,
+  updatePropertyApi
 } from '../src/services/searchService.js';
+import {
+  getOwnerByIdApi,
+  getTenantByIdApi,
+  loginUserApi,
+  logoutUserApi,
+  registerOwnerApi,
+  registerTenantApi
+} from '../src/services/userService.js';
 import { buildSearchPayload, validateSearchForm } from '../src/utils/searchValidation.js';
 
 function createMockResponse(status, body) {
@@ -198,4 +210,129 @@ test('fetchPropertyByIdApi validates ID, fetches details, and handles 404 not fo
       }),
     (err) => err instanceof ApiClientError && err.status === 404 && err.kind === 'not_found'
   );
+});
+
+test('property CRUD helpers (fetchAll, create, update, delete) and conflict mapping work against E2 contract', async () => {
+  const all = await fetchAllPropertiesApi({
+    ownerId: 1,
+    baseUrl: 'http://localhost:5000',
+    fetchImpl: async (url) => {
+      assert.equal(url, 'http://localhost:5000/api/properties?owner_id=1');
+      return createMockResponse(200, { success: true, data: [{ property_id: 1 }] });
+    }
+  });
+  assert.equal(all.length, 1);
+
+  const created = await createPropertyApi(
+    { owner_id: 1, location_id: 1, property_type: 'PG', rent: 9000 },
+    {
+      baseUrl: 'http://localhost:5000',
+      fetchImpl: async (url, init) => {
+        assert.equal(url, 'http://localhost:5000/api/properties');
+        assert.equal(init.method, 'POST');
+        return createMockResponse(201, { success: true, data: { property_id: 3, rent: 9000 } });
+      }
+    }
+  );
+  assert.equal(created.property_id, 3);
+
+  const updated = await updatePropertyApi(
+    3,
+    { rent: 9500 },
+    {
+      baseUrl: 'http://localhost:5000',
+      fetchImpl: async (url, init) => {
+        assert.equal(url, 'http://localhost:5000/api/properties/3');
+        assert.equal(init.method, 'PATCH');
+        return createMockResponse(200, { success: true, data: { property_id: 3, rent: 9500 } });
+      }
+    }
+  );
+  assert.equal(updated.rent, 9500);
+
+  await assert.rejects(
+    () =>
+      deletePropertyApi(1, {
+        baseUrl: 'http://localhost:5000',
+        fetchImpl: async () =>
+          createMockResponse(409, {
+            success: false,
+            message: 'Dependent conversation records exist.',
+            error: { code: 'FOREIGN_KEY_CONSTRAINT' }
+          })
+      }),
+    (err) => err instanceof ApiClientError && err.status === 409 && err.kind === 'conflict'
+  );
+});
+
+test('userService API calls map login, registration, profile lookups, and logout cleanly', async () => {
+  const loggedIn = await loginUserApi(
+    { email: 'aarav.demo@example.com', role: 'tenant' },
+    {
+      baseUrl: 'http://localhost:5000',
+      fetchImpl: async (url, init) => {
+        assert.equal(url, 'http://localhost:5000/api/users/login');
+        assert.deepEqual(JSON.parse(init.body), {
+          email: 'aarav.demo@example.com',
+          role: 'TENANT'
+        });
+        return createMockResponse(200, {
+          success: true,
+          data: { tenant_id: 1, role: 'TENANT', email: 'aarav.demo@example.com' }
+        });
+      }
+    }
+  );
+  assert.equal(loggedIn.role, 'TENANT');
+
+  const tenant = await registerTenantApi(
+    { tenant_name: 'Neha', email: 'neha@example.com', phone: '9876500000' },
+    {
+      baseUrl: 'http://localhost:5000',
+      fetchImpl: async (url) => {
+        assert.equal(url, 'http://localhost:5000/api/users/tenants');
+        return createMockResponse(201, { success: true, data: { tenant_id: 3 } });
+      }
+    }
+  );
+  assert.equal(tenant.tenant_id, 3);
+
+  const fetchedTenant = await getTenantByIdApi(3, {
+    baseUrl: 'http://localhost:5000',
+    fetchImpl: async (url) => {
+      assert.equal(url, 'http://localhost:5000/api/users/tenants/3');
+      return createMockResponse(200, { success: true, data: { tenant_id: 3 } });
+    }
+  });
+  assert.equal(fetchedTenant.tenant_id, 3);
+
+  const owner = await registerOwnerApi(
+    { owner_name: 'Kiran', email: 'kiran@example.com', phone: '9811122233' },
+    {
+      baseUrl: 'http://localhost:5000',
+      fetchImpl: async (url) => {
+        assert.equal(url, 'http://localhost:5000/api/users/owners');
+        return createMockResponse(201, { success: true, data: { owner_id: 3 } });
+      }
+    }
+  );
+  assert.equal(owner.owner_id, 3);
+
+  const fetchedOwner = await getOwnerByIdApi(3, {
+    baseUrl: 'http://localhost:5000',
+    fetchImpl: async (url) => {
+      assert.equal(url, 'http://localhost:5000/api/users/owners/3');
+      return createMockResponse(200, { success: true, data: { owner_id: 3 } });
+    }
+  });
+  assert.equal(fetchedOwner.owner_id, 3);
+
+  const out = await logoutUserApi({
+    baseUrl: 'http://localhost:5000',
+    fetchImpl: async (url) => {
+      assert.equal(url, 'http://localhost:5000/api/users/logout');
+      return createMockResponse(200, { success: true, data: { logged_out: true } });
+    }
+  });
+  assert.equal(out.logged_out, true);
 });

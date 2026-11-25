@@ -1,3 +1,18 @@
+export const INITIAL_SEARCH_FILTERS = {
+  query: '',
+  location: '',
+  property_type: '',
+  bhk_room_type: '',
+  city: '',
+  area: '',
+  pincode: '',
+  min_rent: '',
+  max_rent: '',
+  amenities: '',
+  sort_by: '',
+  sort_order: 'asc'
+};
+
 /**
  * Client-side validation for the Property Search Form.
  * Returns field-level validation errors without mutating invalid input.
@@ -101,4 +116,20 @@ export function buildSearchPayload(values = {}) {
   }
 
   return payload;
+}
+
+export function formatRupees(amount) {
+  if (amount === undefined || amount === null || Number.isNaN(Number(amount))) {
+    return 'Price on request';
+  }
+  return `₹${Number(amount).toLocaleString('en-IN')}`;
+}
+
+export function formatPropertyLocation(property = {}) {
+  const details = property.location_details || {};
+  const parts = [details.area, details.city, details.pincode].filter(Boolean);
+  if (parts.length > 0) {
+    return parts.join(', ');
+  }
+  return property.location || 'Location not specified';
 }

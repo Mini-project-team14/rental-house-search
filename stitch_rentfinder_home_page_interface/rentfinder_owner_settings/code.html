@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline-variant": "#c6c6cd", "surface-dim": "#cbdbf5", "primary-fixed-dim": "#bec6e0", "on-surface-variant": "#45464d", "on-tertiary-container": "#79849a", "tertiary-fixed-dim": "#bcc7de", "on-error-container": "#93000a", "surface-variant": "#d3e4fe", "tertiary": "#000000", "surface-bright": "#f8f9ff", "primary-container": "#131b2e", "tertiary-fixed": "#d8e3fb", "on-tertiary-fixed-variant": "#3c475a", "on-secondary": "#ffffff", "surface-container-highest": "#d3e4fe", "tertiary-container": "#111c2d", "on-primary-container": "#7c839b", "surface-container-low": "#eff4ff", "on-primary": "#ffffff", "secondary-fixed": "#89f5e7", "secondary-container": "#86f2e4", "error-container": "#ffdad6", "surface-container-lowest": "#ffffff", "primary": "#000000", "outline": "#76777d", "on-secondary-fixed-variant": "#005049", "error": "#ba1a1a", "surface-tint": "#565e74", "on-error": "#ffffff", "on-secondary-fixed": "#00201d", "on-background": "#0b1c30", "secondary-fixed-dim": "#6bd8cb", "background": "#f8f9ff", "inverse-surface": "#213145", "secondary": "#006a61", "surface-container-high": "#dce9ff", "primary-fixed": "#dae2fd", "on-secondary-container": "#006f66", "surface": "#f8f9ff", "inverse-on-surface": "#eaf1ff", "inverse-primary": "#bec6e0", "on-primary-fixed-variant": "#3f465c", "on-tertiary": "#ffffff", "surface-container": "#e5eeff", "on-primary-fixed": "#131b2e", "on-surface": "#0b1c30", "on-tertiary-fixed": "#111c2d" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.5rem", "margin-mobile": "1rem", "space-xl": "2.5rem", "space-lg": "1.5rem", "space-xs": "0.25rem", "gutter": "1.5rem", "margin": "2rem", "space-md": "1rem", "gutter-mobile": "1rem" }, "fontFamily": { "body-md": ["Inter"], "label-sm": ["Inter"], "headline-lg": ["Inter"], "display-hero": ["Inter"], "display-hero-mobile": ["Inter"], "title-md": ["Inter"], "body-sm": ["Inter"], "price-badge": ["Inter"], "body-lg": ["Inter"], "label-md": ["Inter"], "headline-lg-mobile": ["Inter"], "headline-md": ["Inter"], "headline-sm": ["Inter"] }, "fontSize": { "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "display-hero": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.025em", "fontWeight": "700" }], "display-hero-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "price-badge": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-60 bg-surface-container-lowest border-r border-surface-container z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-16 px-space-md border-b border-surface-container flex items-center justify-between"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">apartment</span></div><div class="flex flex-col"><span class="font-title-md text-title-md text-on-surface leading-none tracking-tight">RentFinder</span><span class="font-label-sm text-label-sm text-secondary font-semibold">Owner Suite</span></div></div><span class="font-label-sm text-label-sm bg-surface-container-low text-secondary px-space-xs py-0.5 rounded border border-surface-variant font-medium">Host</span></div><div class="px-space-md pt-space-md pb-space-xs"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Management</span></div><nav class="flex flex-col px-space-sm gap-space-xs" data-active-classes="bg-secondary-container text-on-secondary-container font-semibold border-l-4 border-secondary"><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="properties" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">domain</span><span class="font-label-md text-label-md">My Properties</span></div></a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="add-property" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">add_circle</span><span class="font-label-md text-label-md">Add New Property</span></div></a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="inquiries" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">chat_bubble</span><span class="font-label-md text-label-md">Property Inquiries</span></div><span class="font-label-sm text-label-sm bg-secondary text-on-secondary px-1.5 py-0.5 rounded-full leading-none font-semibold">3</span></a><div class="pt-space-sm pb-space-xs px-space-xs"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Account</span></div><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="profile" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">account_circle</span><span class="font-label-md text-label-md">My Profile</span></div></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-space-sm rounded-lg transition-colors bg-secondary-container text-on-secondary-container font-semibold border-l-4 border-secondary" data-path="settings" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></div></a></nav></div><div class="p-space-sm border-t border-surface-container flex flex-col gap-space-xs"><a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[20px]">open_in_new</span><span class="font-label-md text-label-md">View Public Site</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[20px]">help_outline</span><span class="font-label-md text-label-md">Host Support</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" href="#"><span class="material-symbols-outlined text-[20px]">logout</span><span class="font-label-md text-label-md">Logout</span></a></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-container-lowest border-b border-surface-container z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-on-surface-variant text-[20px]">dashboard</span><span class="text-on-surface-variant font-label-md text-label-md">/</span><span class="font-title-md text-title-md text-on-surface">Overview</span></div><div class="flex items-center gap-space-md"><div class="relative hidden md:block w-72 lg:w-96"><span class="material-symbols-outlined absolute left-space-sm top-2.5 text-on-surface-variant text-[18px]">search</span><input class="w-full bg-surface-container-low border border-surface-container rounded-lg pl-9 pr-space-md py-1.5 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-secondary transition-all" placeholder="Search properties, tenants, inquiries..." type="text"/></div><button class="relative p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface-container-lowest"></span></button><div class="h-6 w-px bg-surface-container"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left"><div class="flex items-center gap-space-xs"><span class="font-title-md text-title-md text-on-surface leading-tight">Rajesh Sharma</span><span class="material-symbols-outlined text-secondary text-[16px]">verified</span></div><span class="font-label-sm text-label-sm text-secondary font-semibold">Verified Host</span></div></div></div></header><main class="w-full pt-16 bg-background min-h-screen px-gutter py-gutter"><div class="flex flex-col w-full">
+<!-- Toast Banner (Hidden by default, triggered via JS) -->
+<div class="fixed top-20 right-8 z-50 transform translate-y-[-20px] opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-space-sm bg-secondary text-on-secondary px-space-md py-space-sm rounded-lg shadow-xl" id="saveToast">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-md text-label-md">Settings updated successfully! Changes are now live.</span>
+</div>
+<!-- Delete Confirmation Modal -->
+<div class="fixed inset-0 z-50 hidden items-center justify-center bg-inverse-surface/60 backdrop-blur-sm p-4" id="deleteModal">
+<div class="relative w-full max-w-lg bg-surface-container-lowest rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+<div class="p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm text-error">
+<div class="w-12 h-12 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Delete Host Account</h3>
+<span class="font-label-sm text-label-sm text-error uppercase tracking-wider font-semibold">Irreversible Action</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          This action is permanently irreversible. All <strong class="text-on-surface font-semibold">12 published properties</strong>, lead histories, chat logs with prospective tenants, and scheduled site visits will be wiped immediately from RentFinder servers.
+        </p>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">info</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Active tenant deposits under RentFinder Escrow must be cleared before account purging can finalize.</span>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors font-label-md text-label-md" id="closeDeleteModal" type="button">
+            Cancel
+          </button>
+<button class="px-space-md py-2 rounded-lg bg-error text-on-error hover:bg-on-error-container transition-colors font-label-md text-label-md flex items-center gap-space-xs" id="confirmDeleteBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_forever</span>
+<span>Permanently Delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Header & Page Meta (Bespoke typographic rhythm) -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-space-lg">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Control Center</span>
+<span class="text-on-surface-variant">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Host ID: RF-8829-PN</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Settings</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+        Configure dashboard preferences, notification channels, security policies, and privacy controls across your rental portfolio.
+      </p>
+</div>
+<!-- Quick Status Pill Capsule -->
+<div class="flex items-center gap-space-sm bg-surface-container-lowest p-space-xs rounded-xl shadow-sm">
+<div class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse ml-2"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold pr-space-sm">Portfolio Mode: Active (12 Units)</span>
+</div>
+</div>
+<!-- Segmented Tab Navigation -->
+<div class="sticky top-16 z-30 bg-background/95 backdrop-blur py-space-sm mb-space-lg">
+<nav class="flex items-center gap-space-xs overflow-x-auto no-scrollbar bg-surface-container-low p-1.5 rounded-xl max-w-fit shadow-sm" id="settingsTabs">
+<a class="tab-link px-space-md py-2 rounded-lg font-label-md text-label-md transition-all duration-200 bg-surface-container-lowest text-on-surface font-semibold shadow-sm flex items-center gap-space-xs shrink-0" data-target="account" href="#account">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>Account & Region</span>
+</a>
+<a class="tab-link px-space-md py-2 rounded-lg font-label-md text-label-md transition-all duration-200 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest/60 flex items-center gap-space-xs shrink-0" data-target="notifications" href="#notifications">
+<span class="material-symbols-outlined text-[18px]">notifications_active</span>
+<span>Notifications</span>
+</a>
+<a class="tab-link px-space-md py-2 rounded-lg font-label-md text-label-md transition-all duration-200 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest/60 flex items-center gap-space-xs shrink-0" data-target="privacy" href="#privacy">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>Privacy & Visibility</span>
+</a>
+<a class="tab-link px-space-md py-2 rounded-lg font-label-md text-label-md transition-all duration-200 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest/60 flex items-center gap-space-xs shrink-0" data-target="security" href="#security">
+<span class="material-symbols-outlined text-[18px]">shield</span>
+<span>Security & Sessions</span>
+</a>
+<a class="tab-link px-space-md py-2 rounded-lg font-label-md text-label-md transition-all duration-200 text-error hover:bg-error-container/40 flex items-center gap-space-xs shrink-0" data-target="danger" href="#danger">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+<span>Danger Zone</span>
+</a>
+</nav>
+</div>
+<!-- Content Stream (Vertical flow with asymmetric highlight accents) -->
+<div class="flex flex-col gap-space-xl pb-28">
+<!-- SECTION 1: Account Settings & Preferences -->
+<section class="scroll-mt-36 flex flex-col gap-space-md" id="account">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Preferences</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Account Settings & Region</h2>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">manage_accounts</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+<!-- Main Form Card (Span 2) -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Default Currency -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+<span>Default Currency</span>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-container/40 px-2 py-0.5 rounded">Standard</span>
+</label>
+<div class="relative">
+<span class="absolute left-3 top-3 text-secondary font-price-badge text-price-badge">₹</span>
+<select class="w-full bg-surface-container-low rounded-lg pl-9 pr-space-md py-2.5 font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-secondary/20">
+<option selected="">Indian Rupee (₹ / INR)</option>
+<option>US Dollar ($ / USD)</option>
+<option>UAE Dirham (AED)</option>
+<option>Euro (€ / EUR)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 pointer-events-none text-on-surface-variant text-[20px]">expand_more</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Applied automatically to security deposits, monthly rent, and maintenance listings.</span>
+</div>
+<!-- Timezone -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Platform Timezone</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-3 text-on-surface-variant text-[20px]">schedule</span>
+<select class="w-full bg-surface-container-low rounded-lg pl-10 pr-space-md py-2.5 font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-secondary/20">
+<option selected="">Indian Standard Time (IST, GMT+5:30)</option>
+<option>Gulf Standard Time (GST, GMT+4:00)</option>
+<option>Coordinated Universal Time (UTC+0:00)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 pointer-events-none text-on-surface-variant text-[20px]">expand_more</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Ensures inspection appointment slots synchronize accurately with tenants.</span>
+</div>
+<!-- Regional Language -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Language & Locale</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-3 text-on-surface-variant text-[20px]">language</span>
+<select class="w-full bg-surface-container-low rounded-lg pl-10 pr-space-md py-2.5 font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-secondary/20">
+<option selected="">English (India) - en_IN</option>
+<option>Hindi (हिन्दी) - hi_IN</option>
+<option>Marathi (मराठी) - mr_IN</option>
+<option>Kannada (ಕನ್ನಡ) - kn_IN</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 pointer-events-none text-on-surface-variant text-[20px]">expand_more</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Controls lease deed formatting, digit groupings (Lakhs/Crores), and dates.</span>
+</div>
+<!-- Date Format -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Default Date Layout</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-3 text-on-surface-variant text-[20px]">calendar_today</span>
+<select class="w-full bg-surface-container-low rounded-lg pl-10 pr-space-md py-2.5 font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-secondary/20">
+<option selected="">DD / MM / YYYY (24/10/2025)</option>
+<option>MM / DD / YYYY (10/24/2025)</option>
+<option>YYYY-MM-DD (ISO standard)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 pointer-events-none text-on-surface-variant text-[20px]">expand_more</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Applied to receipt vouchers and rental agreement draft expiries.</span>
+</div>
+</div>
+<!-- Auto-Responder Feature Box -->
+<div class="bg-surface-container-low p-space-md rounded-xl mt-space-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">smart_toy</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface">Auto-Responder for New Inquiries</span>
+<span class="font-label-sm text-label-sm bg-secondary text-on-secondary px-2 py-0.2 rounded-full font-semibold">Smart Host</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Instantly sends automated warm greetings and your open visit schedule to prospective tenants via WhatsApp & In-App chat within 60 seconds.
+                </p>
+</div>
+</div>
+<!-- Custom Toggle -->
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-12 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</div>
+<!-- Metric Highlight Bento Tile (Visual richness) -->
+<div class="bg-gradient-to-br from-surface-container-lowest to-surface-container-low rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-semibold uppercase tracking-wider">Host Tier Performance</span>
+<span class="material-symbols-outlined text-secondary text-[22px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">SuperHost Pro Status</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Your profile is verified with priority listing index score across western Pune corridors (Kothrud, Baner, Hinjewadi).
+            </p>
+</div>
+<!-- Inline Data Ring Chart -->
+<div class="my-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md">
+<div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+<svg class="w-16 h-16 transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-highest" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-secondary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="94, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-md text-label-md font-bold text-on-surface">94%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface leading-tight">Response Rate</span>
+<span class="font-body-sm text-body-sm text-secondary">Median reply: 7 mins</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Listing Verification</span>
+<span class="text-secondary font-semibold">100% Complete</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 2: Notification Preferences -->
+<section class="scroll-mt-36 flex flex-col gap-space-md" id="notifications">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Communication</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Notification Channels & Alerts</h2>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">mark_email_unread</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+<!-- Email Notification Stack -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm pb-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-title-md text-title-md text-on-surface">Email Dispatch Preferences</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sent to: rajesh.sharma@rentfinder.in</span>
+</div>
+</div>
+<!-- Item 1 -->
+<div class="flex items-center justify-between py-2">
+<div class="flex flex-col pr-space-md">
+<span class="font-label-md text-label-md text-on-surface font-semibold">New Tenant Inquiries</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Immediate notification when a prospective lead sends a question or schedules a tour.</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center justify-between py-2">
+<div class="flex flex-col pr-space-md">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Listing Status & Approval</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Alerts when audit checks complete and units go live on public search engine.</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+<!-- Item 3 -->
+<div class="flex items-center justify-between py-2">
+<div class="flex flex-col pr-space-md">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Weekly Inquiry & Performance Digest</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Monday morning summary of clicks, bookmark saves, and tour conversions.</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+<!-- Item 4 (Default OFF) -->
+<div class="flex items-center justify-between py-2">
+<div class="flex flex-col pr-space-md">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Market Insights & Advisory Tips</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Quarterly Pune rental index changes, yield patterns, and tax guidelines.</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- WhatsApp & Instant Mobile Alerts -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm pb-space-xs">
+<div class="w-8 h-8 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-title-md text-title-md text-on-surface">SMS & WhatsApp Alerts</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Delivered to: +91 98230 ••••• (Verified)</span>
+</div>
+</div>
+<!-- WhatsApp high intent -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex items-center justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[24px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Instant High-Intent Lead Ping</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Sends pre-qualified leads with Aadhaar KYC verified directly to your WhatsApp.</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+<!-- Inspection SMS -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex items-center justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-on-surface text-[24px] shrink-0 mt-0.5">pin_drop</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Inspection Visit Confirmations</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">SMS notification 2 hours prior to scheduled physical visits with tenant phone details.</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+<div class="p-space-sm bg-surface-container rounded-lg flex items-center gap-space-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-body-sm text-body-sm">SMS carrier rates do not apply. All business alerts are covered under your Owner Suite subscription.</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 3: Privacy & Tenant Visibility -->
+<section class="scroll-mt-36 flex flex-col gap-space-md" id="privacy">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Protection & Masking</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Privacy & Tenant Visibility</h2>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">lock</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg">
+<!-- Setting 1: Phone number masking -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-md">
+<div class="flex flex-col max-w-xl">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Direct Contact Visibility</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Choose how your contact phone number appears to non-registered or browsing visitors.</span>
+</div>
+<div class="flex items-center bg-surface-container-low p-1 rounded-xl self-start md:self-center">
+<label class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface cursor-pointer has-[:checked]:bg-surface-container-lowest has-[:checked]:shadow-sm has-[:checked]:font-semibold transition-all">
+<input checked="" class="sr-only" name="phoneVisibility" type="radio"/>
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+<span class="font-label-sm text-label-sm">Only Verified Leads</span>
+</label>
+<label class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant cursor-pointer has-[:checked]:bg-surface-container-lowest has-[:checked]:text-on-surface has-[:checked]:shadow-sm has-[:checked]:font-semibold transition-all">
+<input class="sr-only" name="phoneVisibility" type="radio"/>
+<span class="material-symbols-outlined text-[16px]">public</span>
+<span class="font-label-sm text-label-sm">Public to All</span>
+</label>
+</div>
+</div>
+<!-- Setting 2: Exact Address Display -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-md">
+<div class="flex flex-col max-w-xl">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Property Address Precision on Search Cards</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">When enabled, strangers only see the landmark and neighborhood zone (e.g. 'Baner Road') until you grant site visit authorization.</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Mask Flat / Wing #</span>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</div>
+<!-- Setting 3: Landlord Badge -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col max-w-xl">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Show Landlord Verification Badge</span>
+<span class="material-symbols-outlined text-secondary text-[16px]">verified</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Displays your government ID and title deed verification tick mark beside your listings, increasing qualified viewings by ~40%.</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- SECTION 4: Security & Active Sessions -->
+<section class="scroll-mt-36 flex flex-col gap-space-md" id="security">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Account Guard</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Security & Active Sessions</h2>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">key</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+<!-- 2FA & Password Box -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]" style="font-variation-settings: 'FILL' 1;">security</span>
+<h3 class="font-title-md text-title-md text-on-surface">Two-Factor Auth</h3>
+</div>
+<span class="font-label-sm text-label-sm bg-secondary-container/50 text-secondary px-2 py-0.5 rounded font-bold">ACTIVE</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Every login request requires a 6-digit numeric OTP sent via registered SMS.
+            </p>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">+91 98230 77120</span>
+<button class="font-label-sm text-label-sm text-secondary hover:underline font-semibold" type="button">Modify Phone</button>
+</div>
+</div>
+<div class="pt-space-sm flex flex-col gap-space-xs">
+<button class="w-full py-2 px-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">password</span>
+<span>Update Password</span>
+</button>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-center">Last changed 42 days ago</span>
+</div>
+</div>
+<!-- Active Sessions Registry (Span 2) -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<h3 class="font-title-md text-title-md text-on-surface">Authenticated Devices</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">You are currently logged into 2 active client tokens.</span>
+</div>
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-error font-label-sm text-label-sm font-semibold flex items-center gap-space-xs transition-colors" id="logoutOthersBtn" type="button">
+<span class="material-symbols-outlined text-[16px]">logout</span>
+<span>Log out other sessions</span>
+</button>
+</div>
+<!-- Session Row 1 -->
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">laptop_mac</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Chrome on macOS (Apple Silicon)</span>
+<span class="font-label-sm text-label-sm bg-secondary text-on-secondary px-2 py-0.2 rounded-full font-semibold">Current</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Pune, Maharashtra, India • IP: 49.36.128.92 • Active Now</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<!-- Session Row 2 -->
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-lowest transition-all" id="sessionMobileRow">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">smartphone</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">RentFinder Owner Mobile App</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Bengaluru, Karnataka, India • Last active 2 hours ago</span>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-error transition-colors p-1" title="Revoke access" type="button">
+<span class="material-symbols-outlined text-[20px]">cancel</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>If you notice unrecognized locations, terminate all sessions immediately and trigger an OTP reset.</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 5: Danger Zone -->
+<section class="scroll-mt-36 flex flex-col gap-space-md" id="danger">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-error font-semibold">Critical Controls</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Account Management & Danger Zone</h2>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-error"></div>
+<!-- Danger Option 1: Deactivate -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">pause_circle</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-title-md text-title-md text-on-surface">Deactivate Host Account</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xl">
+                Temporarily pause all 12 active property listings from public view and cease inbound notifications. Tenant records and historical leases remain intact for reactivation anytime.
+              </p>
+</div>
+</div>
+<button class="px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold transition-colors self-start md:self-center shrink-0" type="button">
+            Pause Listings
+          </button>
+</div>
+<!-- Danger Option 2: Delete -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">delete_forever</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-title-md text-title-md text-error">Permanently Delete Account</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xl">
+                Completely erase your owner identity, all 12 verified rental properties, past leads, transaction logs, and landlord rating badges. This step cannot be rolled back.
+              </p>
+</div>
+</div>
+<button class="px-space-md py-2 rounded-lg bg-error text-on-error hover:bg-on-error-container font-label-md text-label-md font-semibold transition-colors self-start md:self-center shrink-0 flex items-center gap-space-xs shadow-sm" id="openDeleteModalBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+<span>Delete Host Account</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+<!-- FLOATING PERSISTENT SAVE CONTROL BAR (Bottom Dock) -->
+<div class="fixed bottom-6 right-8 left-68 z-40 max-w-4xl mx-auto flex items-center justify-between bg-surface-container-lowest/90 backdrop-blur-md px-space-lg py-space-sm rounded-xl shadow-xl">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Unsaved modifications</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Changes in Preferences and Privacy are queued</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" id="resetDefaultsBtn" type="button">
+        Reset to Defaults
+      </button>
+<button class="px-space-lg py-2 rounded-lg bg-primary text-on-primary hover:bg-surface-container-highest/40 hover:text-primary transition-all font-label-md text-label-md font-semibold flex items-center gap-space-xs shadow-md" id="saveSettingsBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">check</span>
+<span>Save Settings</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  (function initSettingsInteractions() {
+    // 1. Toast Trigger
+    const saveBtn = document.getElementById('saveSettingsBtn');
+    const toast = document.getElementById('saveToast');
+    const resetBtn = document.getElementById('resetDefaultsBtn');
+
+    function triggerToast(message) {
+      if (message) {
+        toast.querySelector('.font-label-md').textContent = message;
+      }
+      toast.classList.remove('translate-y-[-20px]', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.add('translate-y-[-20px]', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3500);
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        triggerToast("Settings successfully saved and propagated across your 12 units.");
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        triggerToast("Configuration reset to verified default parameters.");
+      });
+    }
+
+    // 2. Tab Navigation Highlighting
+    const tabLinks = document.querySelectorAll('.tab-link');
+    window.addEventListener('scroll', () => {
+      const scrollPos = window.scrollY + 180;
+      tabLinks.forEach(link => {
+        const targetId = link.getAttribute('data-target');
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          const top = targetEl.offsetTop;
+          const height = targetEl.offsetHeight;
+          if (scrollPos >= top && scrollPos < top + height) {
+            tabLinks.forEach(l => {
+              l.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'font-semibold', 'shadow-sm');
+              l.classList.add('text-on-surface-variant');
+            });
+            link.classList.add('bg-surface-container-lowest', 'text-on-surface', 'font-semibold', 'shadow-sm');
+            link.classList.remove('text-on-surface-variant');
+          }
+        }
+      });
+    });
+
+    // 3. Delete Confirmation Modal Controls
+    const openDelete = document.getElementById('openDeleteModalBtn');
+    const closeDelete = document.getElementById('closeDeleteModal');
+    const confirmDelete = document.getElementById('confirmDeleteBtn');
+    const deleteModal = document.getElementById('deleteModal');
+
+    if (openDelete && deleteModal) {
+      openDelete.addEventListener('click', () => {
+        deleteModal.classList.remove('hidden');
+        deleteModal.classList.add('flex');
+      });
+    }
+
+    if (closeDelete && deleteModal) {
+      closeDelete.addEventListener('click', () => {
+        deleteModal.classList.add('hidden');
+        deleteModal.classList.remove('flex');
+      });
+    }
+
+    if (confirmDelete && deleteModal) {
+      confirmDelete.addEventListener('click', () => {
+        deleteModal.classList.add('hidden');
+        deleteModal.classList.remove('flex');
+        triggerToast("Account deletion request logged. Security OTP dispatched.");
+      });
+    }
+
+    // 4. Terminate other sessions
+    const logoutOthers = document.getElementById('logoutOthersBtn');
+    const sessionMobile = document.getElementById('sessionMobileRow');
+    if (logoutOthers && sessionMobile) {
+      logoutOthers.addEventListener('click', () => {
+        sessionMobile.style.opacity = '0.3';
+        sessionMobile.style.pointerEvents = 'none';
+        triggerToast("Logged out of all 1 secondary session.");
+      });
+    }
+  })();
+</script></main></div></body></html>

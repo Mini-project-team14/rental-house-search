@@ -1,24 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
+import AuthModal from './components/AuthModal.jsx';
+import Icon from './components/Icon.jsx';
 import Home from './pages/Home.jsx';
 import SearchResults from './pages/SearchResults.jsx';
 import PropertyDetails from './pages/PropertyDetails.jsx';
+import Wishlist from './pages/Wishlist.jsx';
+import ChatPage from './pages/ChatPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
+import AboutUs from './pages/AboutUs.jsx';
+import ContactUs from './pages/ContactUs.jsx';
+import OwnerPortal from './pages/OwnerPortal.jsx';
 import { fetchPropertyByIdApi, searchPropertiesApi } from './services/searchService.js';
-import { validateSearchForm } from './utils/searchValidation.js';
+import { logoutUserApi } from './services/userService.js';
+import {
+  INITIAL_SEARCH_FILTERS,
+  validateSearchForm
+} from './utils/searchValidation.js';
 
-const INITIAL_FILTERS = {
-  query: '',
-  location: '',
-  property_type: '',
-  bhk_room_type: '',
-  city: '',
-  area: '',
-  pincode: '',
-  min_rent: '',
-  max_rent: '',
-  amenities: '',
-  sort_by: '',
-  sort_order: 'asc'
+const PAGE_TO_HASH = {
+  home: '#home',
+  results: '#results',
+  wishlist: '#wishlist',
+  chat: '#chat',
+  profile: '#profile',
+  about: '#about',
+  contact: '#contact',
+  'owner-dashboard': '#owner/dashboard',
+  'owner-properties': '#owner/properties',
+  'owner-add-property': '#owner/add-property',
+  'owner-inquiries': '#owner/inquiries',
+  'owner-profile': '#owner/profile',
+  'owner-settings': '#owner/settings'
 };
 
 function parseRouteFromHash() {
@@ -27,22 +41,36 @@ function parseRouteFromHash() {
   }
   const hash = window.location.hash || '#home';
   if (hash.startsWith('#property/')) {
-    const rawId = hash.slice('#property/'.length).trim();
-    const numericId = Number(rawId);
-    if (Number.isInteger(numericId) && numericId > 0) {
-      return { page: 'details', propertyId: numericId };
+    const id = Number(hash.slice('#property/'.length).trim());
+    if (Number.isInteger(id) && id > 0) {
+      return { page: 'details', propertyId: id };
     }
   }
-  if (hash === '#results') {
-    return { page: 'results', propertyId: null };
+  for (const [page, routeHash] of Object.entries(PAGE_TO_HASH)) {
+    if (hash === routeHash) {
+      return { page, propertyId: null };
+    }
   }
   return { page: 'home', propertyId: null };
 }
 
+function readStorage(key, fallback) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function App() {
   const [route, setRoute] = useState(parseRouteFromHash);
-  const [formValues, setFormValues] = useState(INITIAL_FILTERS);
+  const [formValues, setFormValues] = useState(INITIAL_SEARCH_FILTERS);
   const [validationErrors, setValidationErrors] = useState({});
+
+  const [featuredResult, setFeaturedResult] = useState(null);
+  const [featuredLoading, setFeaturedLoading] = useState(false);
+  const [featuredError, setFeaturedError] = useState(null);
 
   const [searchResult, setSearchResult] = useState(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -52,23 +80,49 @@ export default function App() {
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState(null);
 
+  const [savedProperties, setSavedProperties] = useState(() => readStorage('rf_wishlist', []));
+  const [currentUser, setCurrentUser] = useState(() => readStorage('rf_user', null));
+  const [authModalMode, setAuthModalMode] = useState(null); // 'login' | 'register' | null
+  const [contactOwnerProp, setContactOwnerProp] = useState(null);
+
   const searchAbortRef = useRef(null);
+  const featuredAbortRef = useRef(null);
   const detailsAbortRef = useRef(null);
   const formValuesRef = useRef(formValues);
   formValuesRef.current = formValues;
 
   const navigateTo = useCallback((page, propertyId = null) => {
     const nextHash =
-      page === 'details' && propertyId
-        ? `#property/${propertyId}`
-        : page === 'results'
-          ? '#results'
-          : '#home';
-
+      page === 'details' && propertyId ? `#property/${propertyId}` : PAGE_TO_HASH[page] || '#home';
     if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     }
     setRoute({ page, propertyId });
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const loadFeatured = useCallback(async () => {
+    featuredAbortRef.current?.abort();
+    const controller = new AbortController();
+    featuredAbortRef.current = controller;
+
+    setFeaturedLoading(true);
+    setFeaturedError(null);
+    try {
+      const data = await searchPropertiesApi({}, { signal: controller.signal });
+      if (featuredAbortRef.current === controller) {
+        setFeaturedResult(data);
+        setFeaturedLoading(false);
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      if (featuredAbortRef.current === controller) {
+        setFeaturedError(err);
+        setFeaturedLoading(false);
+      }
+    }
   }, []);
 
   const executeSearch = useCallback(async (criteriaToRun) => {
@@ -78,9 +132,7 @@ export default function App() {
       return false;
     }
 
-    if (searchAbortRef.current) {
-      searchAbortRef.current.abort();
-    }
+    searchAbortRef.current?.abort();
     const controller = new AbortController();
     searchAbortRef.current = controller;
 
@@ -95,9 +147,7 @@ export default function App() {
       }
       return true;
     } catch (err) {
-      if (err?.name === 'AbortError') {
-        return false;
-      }
+      if (err?.name === 'AbortError') return false;
       if (searchAbortRef.current === controller) {
         setSearchError(err);
         setSearchLoading(false);
@@ -107,12 +157,8 @@ export default function App() {
   }, []);
 
   const loadPropertyDetails = useCallback(async (propertyId) => {
-    if (!propertyId) {
-      return;
-    }
-    if (detailsAbortRef.current) {
-      detailsAbortRef.current.abort();
-    }
+    if (!propertyId) return;
+    detailsAbortRef.current?.abort();
     const controller = new AbortController();
     detailsAbortRef.current = controller;
 
@@ -127,9 +173,7 @@ export default function App() {
         setDetailsLoading(false);
       }
     } catch (err) {
-      if (err?.name === 'AbortError') {
-        return;
-      }
+      if (err?.name === 'AbortError') return;
       if (detailsAbortRef.current === controller) {
         setDetailsError(err);
         setDetailsLoading(false);
@@ -138,16 +182,36 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const handleHashChange = () => {
-      setRoute(parseRouteFromHash());
-    };
-    window.addEventListener('hashchange', handleHashChange);
+    loadFeatured();
+    const onHash = () => setRoute(parseRouteFromHash());
+    window.addEventListener('hashchange', onHash);
     return () => {
-      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('hashchange', onHash);
+      featuredAbortRef.current?.abort();
       searchAbortRef.current?.abort();
       detailsAbortRef.current?.abort();
     };
-  }, []);
+  }, [loadFeatured]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('rf_wishlist', JSON.stringify(savedProperties));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [savedProperties]);
+
+  useEffect(() => {
+    try {
+      if (currentUser) {
+        window.localStorage.setItem('rf_user', JSON.stringify(currentUser));
+      } else {
+        window.localStorage.removeItem('rf_user');
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [currentUser]);
 
   useEffect(() => {
     if (route.page === 'details' && route.propertyId) {
@@ -164,66 +228,106 @@ export default function App() {
   const handleFieldChange = (field, value) => {
     setFormValues((prev) => {
       const next = { ...prev, [field]: value };
-      const check = validateSearchForm(next);
-      setValidationErrors(check.errors);
+      setValidationErrors(validateSearchForm(next).errors);
+      return next;
+    });
+  };
+
+  const handleBatchChange = (patch) => {
+    setFormValues((prev) => {
+      const next = { ...prev, ...patch };
+      setValidationErrors(validateSearchForm(next).errors);
       return next;
     });
   };
 
   const handleSearchSubmit = async (event) => {
-    if (event?.preventDefault) {
-      event.preventDefault();
-    }
+    if (event?.preventDefault) event.preventDefault();
     const validation = validateSearchForm(formValues);
     setValidationErrors(validation.errors);
-    if (!validation.isValid) {
-      return;
-    }
+    if (!validation.isValid) return;
+
     navigateTo('results');
     await executeSearch(formValues);
   };
 
+  const handleCategorySearch = async (criteriaPatch) => {
+    const next = { ...INITIAL_SEARCH_FILTERS, ...criteriaPatch };
+    setFormValues(next);
+    setValidationErrors({});
+    navigateTo('results');
+    await executeSearch(next);
+  };
+
+  const handleSortChange = async (sortBy, sortOrder) => {
+    const next = { ...formValues, sort_by: sortBy, sort_order: sortOrder };
+    setFormValues(next);
+    await executeSearch(next);
+  };
+
   const handleResetFilters = async () => {
-    setFormValues(INITIAL_FILTERS);
+    setFormValues(INITIAL_SEARCH_FILTERS);
     setValidationErrors({});
     if (route.page === 'results') {
-      await executeSearch(INITIAL_FILTERS);
+      await executeSearch(INITIAL_SEARCH_FILTERS);
     }
   };
 
-  const handleNavbarNavigate = (targetPage) => {
-    if (targetPage === 'results') {
-      navigateTo('results');
-      if (!searchResult && !searchLoading) {
-        executeSearch(formValues);
+  const handleToggleSave = (property) => {
+    if (!property?.property_id) return;
+    setSavedProperties((prev) => {
+      const exists = prev.some((p) => p.property_id === property.property_id);
+      if (exists) {
+        return prev.filter((p) => p.property_id !== property.property_id);
       }
-      return;
-    }
-    navigateTo('home');
+      return [property, ...prev];
+    });
   };
 
-  const handleViewDetails = (propertyId) => {
-    navigateTo('details', propertyId);
+  const handleLogout = async () => {
+    try {
+      await logoutUserApi();
+    } catch {
+      // Stateless logout fallback
+    }
+    setCurrentUser(null);
+    if (route.page.startsWith('owner-')) {
+      navigateTo('home');
+    }
   };
+
+  const savedIds = savedProperties.map((p) => p.property_id);
+  const isOwnerRoute = route.page.startsWith('owner-');
 
   return (
-    <div className="app-shell">
+    <div className="rf-shell">
       <Navbar
         currentPage={route.page}
-        onNavigate={handleNavbarNavigate}
-        hasResults={Boolean(searchResult)}
+        onNavigate={navigateTo}
+        wishlistCount={savedProperties.length}
+        currentUser={currentUser}
+        onOpenAuth={(mode) => setAuthModalMode(mode)}
+        onLogout={handleLogout}
       />
 
-      <main className="main-content">
+      <main className="rf-main">
         {route.page === 'home' ? (
           <Home
             formValues={formValues}
             validationErrors={validationErrors}
             onFieldChange={handleFieldChange}
+            onBatchChange={handleBatchChange}
             onSearchSubmit={handleSearchSubmit}
-            onResetFilters={handleResetFilters}
-            isLoading={searchLoading}
-            error={searchError}
+            onCategorySearch={handleCategorySearch}
+            featuredResult={featuredResult}
+            featuredLoading={featuredLoading}
+            featuredError={featuredError}
+            onRetryFeatured={loadFeatured}
+            savedIds={savedIds}
+            onToggleSave={handleToggleSave}
+            onViewDetails={(id) => navigateTo('details', id)}
+            onContactOwner={(prop) => setContactOwnerProp(prop)}
+            onNavigate={navigateTo}
           />
         ) : route.page === 'results' ? (
           <SearchResults
@@ -231,27 +335,146 @@ export default function App() {
             validationErrors={validationErrors}
             onFieldChange={handleFieldChange}
             onSearchSubmit={handleSearchSubmit}
+            onSortChange={handleSortChange}
             onResetFilters={handleResetFilters}
             searchResult={searchResult}
             isLoading={searchLoading}
             error={searchError}
             onRetry={() => executeSearch(formValues)}
-            onViewDetails={handleViewDetails}
+            savedIds={savedIds}
+            onToggleSave={handleToggleSave}
+            onViewDetails={(id) => navigateTo('details', id)}
+            onContactOwner={(prop) => setContactOwnerProp(prop)}
           />
-        ) : (
+        ) : route.page === 'details' ? (
           <PropertyDetails
             property={selectedProperty}
             isLoading={detailsLoading}
             error={detailsError}
             onRetry={() => loadPropertyDetails(route.propertyId)}
             onBack={() => navigateTo('results')}
+            isSaved={savedIds.includes(route.propertyId)}
+            onToggleSave={handleToggleSave}
+            onOpenChat={() => navigateTo('chat')}
           />
-        )}
+        ) : route.page === 'wishlist' ? (
+          <Wishlist
+            savedProperties={savedProperties}
+            savedIds={savedIds}
+            onToggleSave={handleToggleSave}
+            onClearWishlist={() => setSavedProperties([])}
+            onViewDetails={(id) => navigateTo('details', id)}
+            onContactOwner={(prop) => setContactOwnerProp(prop)}
+            onBrowseProperties={() => navigateTo('results')}
+          />
+        ) : route.page === 'chat' ? (
+          <ChatPage onBrowseProperties={() => navigateTo('results')} />
+        ) : route.page === 'profile' ? (
+          <ProfilePage currentUser={currentUser} onOpenAuth={(m) => setAuthModalMode(m)} />
+        ) : route.page === 'about' ? (
+          <AboutUs onNavigate={navigateTo} />
+        ) : route.page === 'contact' ? (
+          <ContactUs onNavigate={navigateTo} />
+        ) : isOwnerRoute ? (
+          <OwnerPortal
+            activeTab={route.page}
+            currentUser={currentUser}
+            onNavigate={navigateTo}
+            onViewProperty={(id) => navigateTo('details', id)}
+            onOpenAuth={(m) => setAuthModalMode(m)}
+            onLogout={handleLogout}
+          />
+        ) : null}
       </main>
 
-      <footer className="app-footer">
-        Rental House and PG Search Engine • Multiprocess Search Engine with Persistent Index
-      </footer>
+      {!isOwnerRoute ? (
+        <Footer
+          onNavigate={navigateTo}
+          onFilterByType={(type, bhk = '') =>
+            handleCategorySearch({ property_type: type, bhk_room_type: bhk })
+          }
+        />
+      ) : null}
+
+      {authModalMode ? (
+        <AuthModal
+          initialMode={authModalMode}
+          onClose={() => setAuthModalMode(null)}
+          onAuthSuccess={(user) => {
+            setCurrentUser(user);
+            if (user?.role === 'OWNER') {
+              navigateTo('owner-dashboard');
+            }
+          }}
+        />
+      ) : null}
+
+      {contactOwnerProp ? (
+        <div
+          className="rf-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Owner Contact Information"
+        >
+          <div className="rf-modal-panel">
+            <button
+              type="button"
+              className="rf-modal-close"
+              onClick={() => setContactOwnerProp(null)}
+              aria-label="Close contact dialog"
+            >
+              <Icon name="close" size={20} />
+            </button>
+            <div className="rf-eyebrow">VERIFIED OWNER CREDENTIALS</div>
+            <h2 style={{ margin: '0.25rem 0 0.75rem' }}>
+              {contactOwnerProp.owner?.owner_name || 'Property Owner'}
+            </h2>
+            <div className="rf-detail-panel" style={{ marginBottom: '1rem' }}>
+              <div className="rf-detail-row">
+                <span>Property</span>
+                <strong>
+                  #{contactOwnerProp.property_id} {contactOwnerProp.property_type}
+                </strong>
+              </div>
+              <div className="rf-detail-row">
+                <span>Phone</span>
+                <strong className="tabular-nums">
+                  {contactOwnerProp.owner?.phone || 'Open details to view'}
+                </strong>
+              </div>
+              <div className="rf-detail-row">
+                <span>Email</span>
+                <strong>{contactOwnerProp.owner?.email || 'Not provided'}</strong>
+              </div>
+              <div className="rf-detail-row">
+                <span>Notes</span>
+                <strong>{contactOwnerProp.owner?.contact_information || 'Standard hours'}</strong>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '0.65rem' }}>
+              <button
+                type="button"
+                className="rf-btn rf-btn-secondary"
+                style={{ flex: 1 }}
+                onClick={() => {
+                  const id = contactOwnerProp.property_id;
+                  setContactOwnerProp(null);
+                  navigateTo('details', id);
+                }}
+              >
+                Open Full Property Details
+              </button>
+              <button
+                type="button"
+                className="rf-btn rf-btn-outline"
+                onClick={() => setContactOwnerProp(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

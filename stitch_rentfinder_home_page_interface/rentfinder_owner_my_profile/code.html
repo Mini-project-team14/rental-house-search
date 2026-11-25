@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline-variant": "#c6c6cd", "surface-dim": "#cbdbf5", "primary-fixed-dim": "#bec6e0", "on-surface-variant": "#45464d", "on-tertiary-container": "#79849a", "tertiary-fixed-dim": "#bcc7de", "on-error-container": "#93000a", "surface-variant": "#d3e4fe", "tertiary": "#000000", "surface-bright": "#f8f9ff", "primary-container": "#131b2e", "tertiary-fixed": "#d8e3fb", "on-tertiary-fixed-variant": "#3c475a", "on-secondary": "#ffffff", "surface-container-highest": "#d3e4fe", "tertiary-container": "#111c2d", "on-primary-container": "#7c839b", "surface-container-low": "#eff4ff", "on-primary": "#ffffff", "secondary-fixed": "#89f5e7", "secondary-container": "#86f2e4", "error-container": "#ffdad6", "surface-container-lowest": "#ffffff", "primary": "#000000", "outline": "#76777d", "on-secondary-fixed-variant": "#005049", "error": "#ba1a1a", "surface-tint": "#565e74", "on-error": "#ffffff", "on-secondary-fixed": "#00201d", "on-background": "#0b1c30", "secondary-fixed-dim": "#6bd8cb", "background": "#f8f9ff", "inverse-surface": "#213145", "secondary": "#006a61", "surface-container-high": "#dce9ff", "primary-fixed": "#dae2fd", "on-secondary-container": "#006f66", "surface": "#f8f9ff", "inverse-on-surface": "#eaf1ff", "inverse-primary": "#bec6e0", "on-primary-fixed-variant": "#3f465c", "on-tertiary": "#ffffff", "surface-container": "#e5eeff", "on-primary-fixed": "#131b2e", "on-surface": "#0b1c30", "on-tertiary-fixed": "#111c2d" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.5rem", "margin-mobile": "1rem", "space-xl": "2.5rem", "space-lg": "1.5rem", "space-xs": "0.25rem", "gutter": "1.5rem", "margin": "2rem", "space-md": "1rem", "gutter-mobile": "1rem" }, "fontFamily": { "body-md": ["Inter"], "label-sm": ["Inter"], "headline-lg": ["Inter"], "display-hero": ["Inter"], "display-hero-mobile": ["Inter"], "title-md": ["Inter"], "body-sm": ["Inter"], "price-badge": ["Inter"], "body-lg": ["Inter"], "label-md": ["Inter"], "headline-lg-mobile": ["Inter"], "headline-md": ["Inter"], "headline-sm": ["Inter"] }, "fontSize": { "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "display-hero": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.025em", "fontWeight": "700" }], "display-hero-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "price-badge": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-60 bg-surface-container-lowest border-r border-surface-container z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-16 px-space-md border-b border-surface-container flex items-center justify-between"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">apartment</span></div><div class="flex flex-col"><span class="font-title-md text-title-md text-on-surface leading-none tracking-tight">RentFinder</span><span class="font-label-sm text-label-sm text-secondary font-semibold">Owner Suite</span></div></div><span class="font-label-sm text-label-sm bg-surface-container-low text-secondary px-space-xs py-0.5 rounded border border-surface-variant font-medium">Host</span></div><div class="px-space-md pt-space-md pb-space-xs"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Management</span></div><nav class="flex flex-col px-space-sm gap-space-xs" data-active-classes="bg-secondary-container text-on-secondary-container font-semibold border-l-4 border-secondary"><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="properties" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">domain</span><span class="font-label-md text-label-md">My Properties</span></div></a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="add-property" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">add_circle</span><span class="font-label-md text-label-md">Add New Property</span></div></a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="inquiries" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">chat_bubble</span><span class="font-label-md text-label-md">Property Inquiries</span></div><span class="font-label-sm text-label-sm bg-secondary text-on-secondary px-1.5 py-0.5 rounded-full leading-none font-semibold">3</span></a><div class="pt-space-sm pb-space-xs px-space-xs"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Account</span></div><a aria-current="page" class="flex items-center justify-between px-space-sm py-space-sm rounded-lg transition-colors bg-secondary-container text-on-secondary-container font-semibold border-l-4 border-secondary" data-path="profile" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">account_circle</span><span class="font-label-md text-label-md">My Profile</span></div></a><a class="flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-space-container-low hover:text-on-surface transition-colors" data-path="settings" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></div></a></nav></div><div class="p-space-sm border-t border-surface-container flex flex-col gap-space-xs"><a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[20px]">open_in_new</span><span class="font-label-md text-label-md">View Public Site</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[20px]">help_outline</span><span class="font-label-md text-label-md">Host Support</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" href="#"><span class="material-symbols-outlined text-[20px]">logout</span><span class="font-label-md text-label-md">Logout</span></a></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-16 bg-surface-container-lowest border-b border-surface-container z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-on-surface-variant text-[20px]">dashboard</span><span class="text-on-surface-variant font-label-md text-label-md">/</span><span class="font-title-md text-title-md text-on-surface">Overview</span></div><div class="flex items-center gap-space-md"><div class="relative hidden md:block w-72 lg:w-96"><span class="material-symbols-outlined absolute left-space-sm top-2.5 text-on-surface-variant text-[18px]">search</span><input class="w-full bg-surface-container-low border border-surface-container rounded-lg pl-9 pr-space-md py-1.5 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-secondary transition-all" placeholder="Search properties, tenants, inquiries..." type="text"/></div><button class="relative p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface-container-lowest"></span></button><div class="h-6 w-px bg-surface-container"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left"><div class="flex items-center gap-space-xs"><span class="font-title-md text-title-md text-on-surface leading-tight">Rajesh Sharma</span><span class="material-symbols-outlined text-secondary text-[16px]">verified</span></div><span class="font-label-sm text-label-sm text-secondary font-semibold">Verified Host</span></div></div></div></header><main class="w-full pt-16 bg-background min-h-screen px-gutter py-gutter"><div class="flex flex-col w-full">
+<!-- Toast Notification Alert -->
+<div class="transition-all duration-300 opacity-0 pointer-events-none fixed top-20 right-8 z-50 flex items-center gap-space-sm bg-primary text-on-primary px-space-md py-space-sm rounded-xl shadow-xl" id="toastNotification">
+<div class="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-on-secondary">
+<span class="material-symbols-outlined text-[18px]">done</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-primary">Profile updated successfully!</span>
+<span class="font-body-sm text-body-sm text-surface-dim">Changes are now visible to prospective tenants.</span>
+</div>
+<button class="ml-space-sm text-surface-dim hover:text-on-primary transition-colors" onclick="dismissToast()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Page Header & Overview Subtext -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Account Center</span>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Owner Identity #RF-88219</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">My Profile</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+        Manage your personal host details, contact preferences, verification documents, and login credentials.
+      </p>
+</div>
+<div class="flex items-center gap-space-sm self-start md:self-auto">
+<span class="font-label-sm text-label-sm px-space-sm py-1.5 rounded-full bg-secondary-container text-on-secondary-container font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+        Tier-1 Verified Landlord
+      </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-space-sm py-1.5 rounded-full font-medium">
+        Last Synced: Today, 09:42 AM
+      </span>
+</div>
+</div>
+<!-- Credibility & Identity Banner Card -->
+<div class="relative bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mb-space-xl overflow-hidden">
+<div class="absolute -right-20 -top-24 w-96 h-96 bg-secondary-fixed/30 rounded-full blur-3xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-lg">
+<!-- Landlord Bio Segment -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-space-lg min-w-0">
+<div class="relative group">
+<div class="w-28 h-28 rounded-2xl overflow-hidden shadow-md bg-surface-container-high flex-shrink-0">
+<img class="w-full h-full object-cover object-top" data-alt="Editorial portrait photograph of Rajesh Sharma, a 48-year-old respectable Indian property owner wearing a tailored charcoal navy linen blazer against an architectural teakwood and natural stone courtyard, soft daylight, premium corporate look" id="avatarPreview" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBp-eFsZGhRDnL_HedhudRGuYWgXQPNUWRQiv3MHuI_NpUX1cGrNUrMG34zECkmdyC5yCj7PCF0D7d6x5uKQ6P1q0ba_GWbtpA_ptr9AXud2gne8opxonB4jLjjRRs-uxvV3dg8A6G_UIT1EnwnfRlcPZ8le81he3eCem3-FFjIngriGGWSBfZ2bzj6blbdpLWyNSyA8Wm5yypFtUngJGftwZXxURN-cpEN74fPp6c"/>
+</div>
+<span class="absolute -bottom-2 -right-2 bg-secondary text-on-secondary p-1 rounded-full shadow flex items-center justify-center ring-4 ring-surface-container-lowest">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex flex-wrap items-center gap-space-xs">
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">Rajesh Sharma</h2>
+<span class="bg-primary text-on-primary text-label-sm font-label-sm px-2.5 py-0.5 rounded-full font-semibold inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">hotel_class</span> Superhost
+            </span>
+</div>
+<div class="flex flex-wrap items-center gap-x-space-md gap-y-1 mt-1 font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[16px]">calendar_today</span> Member since January 2023
+            </span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span> 4.9 / 5.0
+              <span class="font-normal text-on-surface-variant">(36 tenant reviews)</span>
+</span>
+<span class="text-outline-variant">•</span>
+<span class="text-secondary font-medium">100% Response Rate (within 15m)</span>
+</div>
+<!-- Photo Actions -->
+<div class="flex items-center gap-space-sm mt-3">
+<label class="cursor-pointer bg-primary hover:bg-on-surface-variant text-on-primary font-label-sm text-label-sm px-space-md py-1.5 rounded-lg transition-colors inline-flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">add_a_photo</span>
+              Change Photo
+              <input accept="image/*" class="hidden" id="photoInput" onchange="previewUpload(event)" type="file"/>
+</label>
+<button class="bg-surface-container-low hover:bg-error-container hover:text-on-error-container text-on-surface-variant font-label-sm text-label-sm px-space-sm py-1.5 rounded-lg transition-colors" onclick="removePhoto()" type="button">
+              Remove
+            </button>
+</div>
+</div>
+</div>
+<!-- Quick Trust Indicators Metric Panel -->
+<div class="flex flex-col sm:flex-row items-stretch gap-space-sm w-full lg:w-auto">
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-center min-w-[140px]">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Active Units</span>
+<span class="font-headline-md text-headline-md text-on-surface font-bold">8 Flats</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium mt-0.5">100% Occupancy</span>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-center min-w-[140px]">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Dispute Index</span>
+<span class="font-headline-md text-headline-md text-secondary font-bold">0.00</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Clean Track Record</span>
+</div>
+</div>
+</div>
+<!-- Verified Credentials Grid -->
+<div class="mt-space-lg pt-space-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="bg-surface-container-low rounded-lg p-space-sm flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">Aadhaar KYC Verified</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">UIDAI •••• •••• 9102</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px] ml-auto">check_circle</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-sm flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">gavel</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">Deed Ownership Confirmed</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Sub-Registrar Pune Haveli</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px] ml-auto">check_circle</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-sm flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_balance</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">Direct Bank Payout Active</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">HDFC •••• 4892</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px] ml-auto">check_circle</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-sm flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">Zero Tenant Disputes</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">3-Year Clean History</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px] ml-auto">check_circle</span>
+</div>
+</div>
+</div>
+<!-- Primary Work Area (Asymmetric Grid: 8 Cols Form / 4 Cols Security & Bank) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT COLUMN: Editable Personal Information Form (Span 7) -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<form class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" id="profileForm" onsubmit="handleProfileSubmit(event)">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Basic Profile Details</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Update primary contact coordinates presented to prospective tenants.</p>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-fixed/40 px-space-xs py-1 rounded">Auto-Saved Draft</span>
+</div>
+<!-- Full Name -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center gap-1">
+            Full Legal Name <span class="text-error">*</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-3 text-on-surface-variant text-[20px]">person</span>
+<input class="w-full bg-surface-container-low rounded-lg pl-11 pr-space-md py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all" name="fullName" required="" type="text" value="Rajesh Sharma"/>
+</div>
+</div>
+<!-- Email & Phone Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Email Address -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center gap-1">
+              Email Address <span class="text-error">*</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-3 text-on-surface-variant text-[20px]">mail</span>
+<input class="w-full bg-surface-container-low rounded-lg pl-11 pr-24 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all" id="emailField" name="email" oninput="validateEmailLive(this.value)" required="" type="email" value="rajesh.sharma@rentfinder.in"/>
+<div class="absolute right-2 top-2 flex items-center">
+<span class="bg-secondary text-on-secondary font-label-sm text-label-sm px-2 py-0.5 rounded-full inline-flex items-center gap-1 font-semibold" id="emailBadge">
+<span class="material-symbols-outlined text-[13px]">check</span> Verified
+                </span>
+</div>
+</div>
+</div>
+<!-- Primary Contact Phone -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center gap-1">
+              Contact Phone Number <span class="text-error">*</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-3 text-on-surface-variant text-[20px]">phone</span>
+<input class="w-full bg-surface-container-low rounded-lg pl-11 pr-28 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all" name="phone" required="" type="tel" value="+91 98765 43210"/>
+<div class="absolute right-2 top-2 flex items-center">
+<span class="bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-full inline-flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[13px]">verified</span> SMS Verified
+                </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Alternate Phone -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center justify-between">
+<span>Alternate Contact / Emergency Contact</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">Optional</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-3 text-on-surface-variant text-[20px]">contact_phone</span>
+<input class="w-full bg-surface-container-low rounded-lg pl-11 pr-space-md py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all" name="alternatePhone" placeholder="+91 00000 00000" type="tel" value="+91 98220 11990"/>
+</div>
+</div>
+<!-- Permanent Address -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center gap-1">
+            Physical / Permanent Residential Address <span class="text-error">*</span>
+</label>
+<div class="relative">
+<textarea class="w-full bg-surface-container-low rounded-lg p-space-md font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all resize-none" name="address" required="" rows="3">Plot 42, Vasant Vihar, Kothrud, Pune - 411038, Maharashtra</textarea>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Matches Registered Electricity Utility Bill document on file.</span>
+</div>
+<!-- Preferred Communication Channel -->
+<div class="flex flex-col gap-2 pt-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-medium">Preferred Tenant Communication Channels</label>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-xs" id="channelGroup">
+<label class="cursor-pointer bg-surface-container-low has-[:checked]:bg-primary has-[:checked]:text-on-primary rounded-lg p-space-sm flex flex-col items-center justify-center gap-1 text-center transition-all select-none">
+<input checked="" class="hidden" name="channels" type="checkbox" value="phone"/>
+<span class="material-symbols-outlined text-[20px]">call</span>
+<span class="font-label-sm text-label-sm">Phone Call</span>
+</label>
+<label class="cursor-pointer bg-surface-container-low has-[:checked]:bg-primary has-[:checked]:text-on-primary rounded-lg p-space-sm flex flex-col items-center justify-center gap-1 text-center transition-all select-none">
+<input checked="" class="hidden" name="channels" type="checkbox" value="whatsapp"/>
+<span class="material-symbols-outlined text-[20px]">forum</span>
+<span class="font-label-sm text-label-sm">WhatsApp</span>
+</label>
+<label class="cursor-pointer bg-surface-container-low has-[:checked]:bg-primary has-[:checked]:text-on-primary rounded-lg p-space-sm flex flex-col items-center justify-center gap-1 text-center transition-all select-none">
+<input checked="" class="hidden" name="channels" type="checkbox" value="email"/>
+<span class="material-symbols-outlined text-[20px]">mail</span>
+<span class="font-label-sm text-label-sm">Email</span>
+</label>
+<label class="cursor-pointer bg-surface-container-low has-[:checked]:bg-primary has-[:checked]:text-on-primary rounded-lg p-space-sm flex flex-col items-center justify-center gap-1 text-center transition-all select-none">
+<input class="hidden" name="channels" type="checkbox" value="inapp"/>
+<span class="material-symbols-outlined text-[20px]">chat</span>
+<span class="font-label-sm text-label-sm">In-App Chat</span>
+</label>
+</div>
+</div>
+<!-- Form Actions -->
+<div class="flex items-center justify-end gap-space-sm pt-space-md">
+<button class="px-space-md py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors font-medium" onclick="resetForm()" type="button">
+            Cancel
+          </button>
+<button class="px-space-lg py-2.5 rounded-lg bg-secondary hover:bg-on-secondary-container text-on-secondary font-label-md text-label-md transition-all shadow-sm font-semibold flex items-center gap-2" type="submit">
+<span class="material-symbols-outlined text-[18px]">save</span>
+            Save Changes
+          </button>
+</div>
+</form>
+<!-- Host Operational Notice Banner -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed/40 text-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">privacy_tip</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Data Privacy & Lease Shield</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Your personal Aadhaar and bank details are stored under 256-bit encryption. Prospective tenants can only view your verified name, response rating, and preferred communication methods until lease execution.
+          </p>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Bank Information & Security Section (Span 5) -->
+<div class="lg:col-span-5 flex flex-col gap-space-lg">
+<!-- Host Bank & Payout Information Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">account_balance_wallet</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Payout Account</h3>
+</div>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-semibold">Active</span>
+</div>
+<!-- Bank Visual Card Deck -->
+<div class="relative bg-primary text-on-primary rounded-xl p-space-md shadow-md overflow-hidden flex flex-col justify-between min-h-[160px]">
+<div class="absolute -right-8 -bottom-8 w-40 h-40 bg-secondary/30 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between relative z-10">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-fixed text-[24px]">account_balance</span>
+<span class="font-title-md text-title-md text-on-primary tracking-tight font-semibold">HDFC Bank Ltd.</span>
+</div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-surface-dim">Savings Payout</span>
+</div>
+<div class="my-space-sm relative z-10">
+<span class="font-label-sm text-label-sm text-surface-dim uppercase tracking-wider block">Account Number</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="font-headline-sm text-headline-sm tracking-widest text-on-primary">•••• •••• 4892</span>
+<span class="material-symbols-outlined text-secondary-fixed text-[18px]" title="Encrypted Vault">lock</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm pt-2 text-surface-dim relative z-10">
+<div>
+<span class="text-label-sm font-label-sm uppercase tracking-wider block text-outline-variant">IFSC Code</span>
+<span class="text-on-primary font-semibold">HDFC0001245</span>
+</div>
+<div class="text-right">
+<span class="text-label-sm font-label-sm uppercase tracking-wider block text-outline-variant">Branch</span>
+<span class="text-on-primary font-semibold">Kothrud, Pune</span>
+</div>
+</div>
+</div>
+<!-- Payout Details List -->
+<div class="bg-surface-container-low rounded-lg p-space-sm flex flex-col gap-space-xs font-body-sm text-body-sm">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">event_repeat</span> Payout Schedule:
+            </span>
+<span class="font-semibold text-on-surface">1st of every month</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">sync_alt</span> Transfer Mode:
+            </span>
+<span class="font-semibold text-on-surface">NEFT / IMPS Auto-Credit</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">receipt_long</span> Rent Receipts:
+            </span>
+<span class="font-semibold text-secondary">Auto-Generated (GST & Form 16)</span>
+</div>
+</div>
+<button class="w-full py-2 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md rounded-lg transition-colors font-medium flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+          Request Bank Details Change
+        </button>
+</div>
+<!-- Security & Change Password Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">lock_reset</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Login & Security</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2FA Active</span>
+</div>
+<form class="flex flex-col gap-space-sm" id="passwordForm" onsubmit="handlePasswordUpdate(event)">
+<!-- Current Password -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface font-medium">Current Password</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low rounded-lg pl-space-md pr-10 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all" id="currentPassword" placeholder="Enter current password" required="" type="password"/>
+<button class="absolute right-3 top-2.5 text-on-surface-variant hover:text-on-surface" onclick="togglePasswordVisibility('currentPassword', 'eyeIcon1')" type="button">
+<span class="material-symbols-outlined text-[18px]" id="eyeIcon1">visibility</span>
+</button>
+</div>
+</div>
+<!-- New Password -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface font-medium">New Password</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low rounded-lg pl-space-md pr-10 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all" id="newPassword" oninput="checkPasswordStrength(this.value)" placeholder="Create strong password" required="" type="password"/>
+<button class="absolute right-3 top-2.5 text-on-surface-variant hover:text-on-surface" onclick="togglePasswordVisibility('newPassword', 'eyeIcon2')" type="button">
+<span class="material-symbols-outlined text-[18px]" id="eyeIcon2">visibility</span>
+</button>
+</div>
+<!-- Password Strength Bar -->
+<div class="flex flex-col gap-1 mt-1">
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-on-surface-variant">Security Level:</span>
+<span class="font-semibold text-secondary" id="strengthText">Strong</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full w-1/3 bg-secondary transition-all" id="strengthBar1"></div>
+<div class="h-full w-1/3 bg-secondary ml-0.5 transition-all" id="strengthBar2"></div>
+<div class="h-full w-1/3 bg-secondary ml-0.5 transition-all" id="strengthBar3"></div>
+</div>
+</div>
+</div>
+<!-- Confirm New Password -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface font-medium">Confirm New Password</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low rounded-lg pl-space-md pr-10 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all" id="confirmPassword" placeholder="Re-type new password" required="" type="password"/>
+<button class="absolute right-3 top-2.5 text-on-surface-variant hover:text-on-surface" onclick="togglePasswordVisibility('confirmPassword', 'eyeIcon3')" type="button">
+<span class="material-symbols-outlined text-[18px]" id="eyeIcon3">visibility</span>
+</button>
+</div>
+</div>
+<!-- Password Checklist -->
+<div class="bg-surface-container-low rounded-lg p-space-sm flex flex-col gap-1.5 my-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold uppercase tracking-wider">Requirements:</span>
+<div class="flex items-center gap-1.5 text-body-sm font-body-sm" id="req-length">
+<span class="material-symbols-outlined text-secondary text-[16px]">check_circle</span>
+<span class="text-on-surface">At least 8 characters</span>
+</div>
+<div class="flex items-center gap-1.5 text-body-sm font-body-sm" id="req-symbol">
+<span class="material-symbols-outlined text-secondary text-[16px]">check_circle</span>
+<span class="text-on-surface">Includes a number & symbol</span>
+</div>
+<div class="flex items-center gap-1.5 text-body-sm font-body-sm" id="req-distinct">
+<span class="material-symbols-outlined text-secondary text-[16px]">check_circle</span>
+<span class="text-on-surface">Different from last password</span>
+</div>
+</div>
+<!-- Submit Password -->
+<button class="w-full mt-1 py-2.5 rounded-lg bg-primary hover:bg-on-surface-variant text-on-primary font-label-md text-label-md transition-all font-semibold flex items-center justify-center gap-1.5 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[18px]">key</span>
+            Update Password
+          </button>
+</form>
+</div>
+</div>
+</div>
+<!-- Interactive Logic -->
+<script>
+    function triggerToast(message, subtext) {
+      const toast = document.getElementById('toastNotification');
+      if (message) {
+        toast.querySelector('.font-label-md').innerText = message;
+      }
+      if (subtext) {
+        toast.querySelector('.font-body-sm').innerText = subtext;
+      }
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        dismissToast();
+      }, 4500);
+    }
+
+    function dismissToast() {
+      const toast = document.getElementById('toastNotification');
+      toast.classList.add('opacity-0', 'pointer-events-none');
+      toast.classList.remove('opacity-100');
+    }
+
+    function handleProfileSubmit(e) {
+      e.preventDefault();
+      triggerToast('✓ Profile updated successfully!', 'Changes are now visible to prospective tenants.');
+    }
+
+    function resetForm() {
+      document.getElementById('profileForm').reset();
+      triggerToast('Changes reverted', 'Form fields reset to verified records.');
+    }
+
+    function previewUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const avatar = document.getElementById('avatarPreview');
+          avatar.src = e.target.result;
+          triggerToast('Profile photo updated', 'New landlord avatar applied.');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removePhoto() {
+      const avatar = document.getElementById('avatarPreview');
+      avatar.src = 'placeholder';
+      triggerToast('Photo removed', 'Default avatar placeholder assigned.');
+    }
+
+    function togglePasswordVisibility(fieldId, iconId) {
+      const field = document.getElementById(fieldId);
+      const icon = document.getElementById(iconId);
+      if (field.type === 'password') {
+        field.type = 'text';
+        icon.innerText = 'visibility_off';
+      } else {
+        field.type = 'password';
+        icon.innerText = 'visibility';
+      }
+    }
+
+    function checkPasswordStrength(val) {
+      const bar1 = document.getElementById('strengthBar1');
+      const bar2 = document.getElementById('strengthBar2');
+      const bar3 = document.getElementById('strengthBar3');
+      const text = document.getElementById('strengthText');
+
+      if (!val || val.length < 5) {
+        bar1.className = 'h-full w-1/3 bg-error transition-all';
+        bar2.className = 'h-full w-1/3 bg-surface-container ml-0.5 transition-all';
+        bar3.className = 'h-full w-1/3 bg-surface-container ml-0.5 transition-all';
+        text.innerText = 'Weak';
+        text.className = 'font-semibold text-error';
+      } else if (val.length < 9 || !/[!@#$%^&*0-9]/.test(val)) {
+        bar1.className = 'h-full w-1/3 bg-secondary-fixed-dim transition-all';
+        bar2.className = 'h-full w-1/3 bg-secondary-fixed-dim ml-0.5 transition-all';
+        bar3.className = 'h-full w-1/3 bg-surface-container ml-0.5 transition-all';
+        text.innerText = 'Moderate';
+        text.className = 'font-semibold text-on-surface-variant';
+      } else {
+        bar1.className = 'h-full w-1/3 bg-secondary transition-all';
+        bar2.className = 'h-full w-1/3 bg-secondary ml-0.5 transition-all';
+        bar3.className = 'h-full w-1/3 bg-secondary ml-0.5 transition-all';
+        text.innerText = 'Strong';
+        text.className = 'font-semibold text-secondary';
+      }
+    }
+
+    function handlePasswordUpdate(e) {
+      e.preventDefault();
+      const newP = document.getElementById('newPassword').value;
+      const confP = document.getElementById('confirmPassword').value;
+
+      if (newP !== confP) {
+        alert('Passwords do not match. Please re-enter.');
+        return;
+      }
+      triggerToast('Password updated', 'Your account credentials have been securely refreshed.');
+      document.getElementById('passwordForm').reset();
+    }
+
+    function validateEmailLive(email) {
+      const badge = document.getElementById('emailBadge');
+      const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      if (isValid) {
+        badge.innerHTML = '<span class="material-symbols-outlined text-[13px]">check</span> Verified';
+        badge.className = 'bg-secondary text-on-secondary font-label-sm text-label-sm px-2 py-0.5 rounded-full inline-flex items-center gap-1 font-semibold';
+      } else {
+        badge.innerHTML = '<span class="material-symbols-outlined text-[13px]">priority_high</span> Invalid';
+        badge.className = 'bg-error-container text-on-error-container font-label-sm text-label-sm px-2 py-0.5 rounded-full inline-flex items-center gap-1 font-semibold';
+      }
+    }
+  </script>
+</div></main></div></body></html>

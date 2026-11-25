@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container":"#e5eeff","surface-container-highest":"#d3e4fe","outline-variant":"#c6c6cd","tertiary-container":"#111c2d","tertiary-fixed-dim":"#bcc7de","secondary":"#006a61","surface-container-lowest":"#ffffff","error":"#ba1a1a","tertiary":"#000000","on-secondary-fixed":"#00201d","surface-variant":"#d3e4fe","on-primary-fixed-variant":"#3f465c","primary":"#000000","surface-bright":"#f8f9ff","surface-container-low":"#eff4ff","surface":"#f8f9ff","background":"#f8f9ff","inverse-primary":"#bec6e0","on-error-container":"#93000a","surface-container-high":"#dce9ff","primary-container":"#131b2e","inverse-on-surface":"#eaf1ff","on-primary":"#ffffff","on-surface-variant":"#45464d","on-background":"#0b1c30","on-secondary-fixed-variant":"#005049","primary-fixed":"#dae2fd","surface-tint":"#565e74","error-container":"#ffdad6","on-primary-fixed":"#131b2e","on-surface":"#0b1c30","on-secondary-container":"#006f66","on-tertiary-container":"#79849a","on-secondary":"#ffffff","on-tertiary-fixed":"#111c2d","outline":"#76777d","primary-fixed-dim":"#bec6e0","surface-dim":"#cbdbf5","secondary-fixed-dim":"#6bd8cb","on-tertiary-fixed-variant":"#3c475a","on-error":"#ffffff","on-primary-container":"#7c839b","secondary-container":"#86f2e4","secondary-fixed":"#89f5e7","on-tertiary":"#ffffff","tertiary-fixed":"#d8e3fb","inverse-surface":"#213145"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"margin-mobile":"1rem","space-md":"1rem",gutter:"1.5rem","space-xl":"2.5rem",margin:"2rem","gutter-mobile":"1rem","space-xs":"0.25rem","space-lg":"1.5rem","space-sm":"0.5rem"},fontFamily:{"headline-lg":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"body-md":["Inter"],"display-hero-mobile":["Inter"],"display-hero":["Inter"],"title-md":["Inter"],"body-lg":["Inter"],"headline-sm":["Inter"],"headline-lg-mobile":["Inter"],"headline-md":["Inter"],"price-badge":["Inter"],"label-md":["Inter"]},fontSize:{"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"body-sm":["13px",{lineHeight:"20px",fontWeight:"400"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],"body-md":["15px",{lineHeight:"24px",fontWeight:"400"}],"display-hero-mobile":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"display-hero":["48px",{lineHeight:"56px",letterSpacing:"-0.025em",fontWeight:"700"}],"title-md":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"body-lg":["18px",{lineHeight:"28px",fontWeight:"400"}],"headline-sm":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-lg-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}],"price-badge":["18px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"700"}],"label-md":["14px",{lineHeight:"20px",fontWeight:"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface">
+<!-- Fixed Sidebar -->
+<aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-r border-slate-100">
+<div class="flex flex-col">
+<!-- Brand Header -->
+<div class="px-space-lg py-space-lg flex items-center gap-space-sm border-b border-slate-100">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary-fixed text-[22px]">apartment</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">RentFinder</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium tracking-normal">Landlord &amp; Host Portal</span>
+</div>
+</div>
+<!-- Navigation Menu -->
+<nav class="flex flex-col gap-1 px-space-md mt-space-md">
+<!-- Active Item: Dashboard Overview -->
+<a aria-current="page" class="flex items-center justify-between px-space-md py-2.5 rounded-lg font-title-md text-title-md transition-colors bg-[#effbf9] text-secondary border-l-4 border-secondary shadow-xs" data-path="dashboard-overview" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-secondary" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="font-semibold">Dashboard Overview</span>
+</div>
+</a>
+<!-- My Properties -->
+<a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="my-properties" href="#">
+<span class="material-symbols-outlined text-[20px]">home_work</span>
+<span>My Properties</span>
+</a>
+<!-- Add New Property -->
+<a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="add-new-property" href="#">
+<span class="material-symbols-outlined text-[20px]">add_business</span>
+<span>Add New Property</span>
+</a>
+<!-- Property Inquiries with Badge -->
+<a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="property-inquiries" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+<span>Property Inquiries</span>
+</div>
+<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-secondary-container text-on-secondary-container">3</span>
+</a>
+<!-- My Profile -->
+<a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="my-profile" href="#">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+<span>My Profile</span>
+</a>
+<!-- Settings -->
+<a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="settings" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Links Section -->
+<div class="p-space-md flex flex-col gap-1 border-t border-slate-100">
+<a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+<span>View Public Site</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">contact_support</span>
+<span>Host Support</span>
+</a>
+<a class="flex items-center gap-space-sm w-full px-space-md py-2 mt-1 rounded-lg text-error hover:bg-error-container hover:text-on-error-container transition-colors font-title-md text-title-md" data-path="logout" href="#">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Container with fixed sidebar offset -->
+<div class="pl-72">
+<!-- Top Navbar -->
+<header class="fixed top-0 left-72 right-0 h-20 bg-surface-container-lowest/90 backdrop-blur-xl z-40 border-b border-slate-100 shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+<div class="h-20 w-full px-space-lg flex items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
+<span class="text-on-surface font-title-md text-title-md font-bold">Owner Dashboard</span>
+</div>
+</div>
+<div class="flex-1 max-w-md">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-md text-outline text-[20px]">search</span>
+<input class="w-full pl-10 pr-space-md py-2 rounded-lg bg-surface font-body-sm text-body-sm text-on-surface placeholder:text-outline border border-slate-200 focus:border-secondary focus:bg-surface-container-lowest focus:outline-none transition-all" placeholder="Search listings, tenants, inquiries..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<button class="relative p-space-sm rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-secondary rounded-full"></span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-secondary text-on-secondary hover:bg-on-secondary-container transition-colors font-title-md text-title-md shadow-xs">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add Property</span>
+</button>
+<div class="flex items-center gap-space-sm pl-space-sm border-l border-slate-200">
+<div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center ring-2 ring-secondary/20">
+<span class="material-symbols-outlined text-on-primary text-[19px]">person</span>
+</div>
+<div class="hidden xl:flex flex-col text-left">
+<span class="font-title-md text-title-md text-on-surface leading-tight font-semibold">Rajesh Sharma</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[14px]">verified</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant text-[11px]">Verified Host</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">keyboard_arrow_down</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Body -->
+<main class="w-full pt-20 bg-surface min-h-screen px-space-lg py-space-lg">
+<div class="flex flex-col w-full gap-space-lg max-w-7xl mx-auto">
+<!-- Executive Header Section -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pt-2">
+<div class="flex flex-col">
+<div class="flex items-center gap-2.5 flex-wrap">
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Welcome back, Rajesh Sharma</h1>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-semibold bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined text-[14px]">verified</span> Verified Host
+            </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Here’s an overview of your rental activity and property performance across your portfolio.</p>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center flex-wrap gap-space-sm">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-surface-container-lowest text-on-surface hover:bg-surface-container text-body-sm font-medium transition-colors">
+<span class="material-symbols-outlined text-[18px]">home_work</span>
+<span>View My Properties</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 bg-surface-container-lowest text-on-surface hover:bg-surface-container text-body-sm font-medium transition-colors">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+<span>View Inquiries</span>
+<span class="px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-secondary-container text-on-secondary-container">3 new</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-secondary text-on-secondary hover:bg-on-secondary-container text-body-sm font-semibold transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>+ Add New Property</span>
+</button>
+</div>
+</div>
+<!-- Section 1: 4 Key Statistic KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- KPI Card 1: Total Properties -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-slate-100 flex flex-col justify-between transition-all hover:shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Total Properties</span>
+<div class="flex items-baseline gap-1.5 mt-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">12</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Units</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">apartment</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-body-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined text-[13px]">arrow_upward</span>+2 this month
+            </span>
+<span class="text-on-surface-variant text-[12px] font-medium">100% verified</span>
+</div>
+</div>
+<!-- KPI Card 2: Active Listings -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-slate-100 flex flex-col justify-between transition-all hover:shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Active Listings</span>
+<div class="flex items-baseline gap-1.5 mt-2">
+<span class="font-headline-lg text-headline-lg font-bold text-secondary tracking-tight">9</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Live</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-body-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-container text-on-secondary-container">
+              88% Occupancy
+            </span>
+<span class="text-on-surface-variant text-[12px] font-medium">7 occupied, 2 vacant</span>
+</div>
+</div>
+<!-- KPI Card 3: Pending Listings -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-slate-100 flex flex-col justify-between transition-all hover:shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Pending Listings</span>
+<div class="flex items-baseline gap-1.5 mt-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">3</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Units</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">pending_actions</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-body-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">
+              2 In Review
+            </span>
+<span class="text-amber-800 text-[12px] font-medium">1 Draft needs attention</span>
+</div>
+</div>
+<!-- KPI Card 4: Total Inquiries -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-slate-100 flex flex-col justify-between transition-all hover:shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Total Inquiries</span>
+<div class="flex items-baseline gap-1.5 mt-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">48</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Leads</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-secondary-fixed">
+<span class="material-symbols-outlined text-[22px]">mark_chat_unread</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-body-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-container text-on-secondary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>+14 new this week
+            </span>
+<span class="text-on-surface-variant text-[12px] font-medium">SLA &lt; 2h avg</span>
+</div>
+</div>
+</div>
+<!-- Section 2: Two-column grid (2/3 Main Column & 1/3 Right Column) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left / Main Column (8/12 width) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- 2.a: Property Performance & Inquiries Trend Chart -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-slate-100">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-md border-b border-slate-100">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">trending_up</span>
+<h2 class="font-title-md text-title-md font-bold text-on-surface">Property Performance &amp; Inquiries Trend</h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Views vs tenant inquiry volume across all units (Last 6 Months)</p>
+</div>
+<!-- Timeframe Switcher Tabs -->
+<div class="flex items-center bg-surface p-1 rounded-lg border border-slate-200/60 self-start sm:self-auto">
+<button class="px-2.5 py-1 rounded text-[12px] font-medium text-on-surface-variant hover:text-on-surface transition-all">7D</button>
+<button class="px-2.5 py-1 rounded text-[12px] font-medium text-on-surface-variant hover:text-on-surface transition-all">30D</button>
+<button class="px-2.5 py-1 rounded text-[12px] font-medium text-on-surface-variant hover:text-on-surface transition-all">90D</button>
+<button class="px-2.5 py-1 rounded text-[12px] font-semibold bg-surface-container-lowest text-secondary shadow-xs">6M</button>
+</div>
+</div>
+<!-- Mini Summary Metrics Banner -->
+<div class="grid grid-cols-3 gap-space-md py-space-md my-space-sm bg-surface-container-low rounded-lg px-space-md">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Total Listing Views</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-title-md text-title-md font-bold text-on-surface">14.2k</span>
+<span class="text-secondary text-[11px] font-semibold">+18.4%</span>
+</div>
+</div>
+<div class="flex flex-col border-l border-slate-200 pl-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Total Leads</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-title-md text-title-md font-bold text-secondary">128</span>
+<span class="text-secondary text-[11px] font-semibold">+24.1%</span>
+</div>
+</div>
+<div class="flex flex-col border-l border-slate-200 pl-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Conversion Rate</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-title-md text-title-md font-bold text-on-surface">4.8%</span>
+<span class="text-secondary text-[11px] font-semibold">Healthy</span>
+</div>
+</div>
+</div>
+<!-- Visual Chart Graphic (SVG Area & Bars Graph) -->
+<div class="pt-space-md">
+<div class="flex items-center justify-end gap-space-md mb-2 text-[12px] text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm bg-surface-container-high border border-slate-300"></span>
+<span>Listing Views (k)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm bg-secondary"></span>
+<span>Tenant Inquiries</span>
+</div>
+</div>
+<!-- Interactive Chart Visual -->
+<div class="relative w-full h-56 pt-2">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 600 180">
+<defs>
+<lineargradient id="viewsGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#86f2e4" stop-opacity="0.5"></stop>
+<stop offset="100%" stop-color="#86f2e4" stop-opacity="0.02"></stop>
+</lineargradient>
+</defs>
+<!-- Horizontal Gridlines -->
+<line stroke="#f1f5f9" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="600" y1="30"></line>
+<line stroke="#f1f5f9" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="600" y1="75"></line>
+<line stroke="#f1f5f9" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="600" y1="120"></line>
+<line stroke="#e2e8f0" stroke-width="1" x1="0" x2="600" y1="165"></line>
+<!-- Views Trend Smooth Area -->
+<path d="M 40 130 Q 110 115 150 100 T 260 70 T 370 85 T 480 40 T 560 25 L 560 165 L 40 165 Z" fill="url(#viewsGradient)"></path>
+<path d="M 40 130 Q 110 115 150 100 T 260 70 T 370 85 T 480 40 T 560 25" fill="none" stroke="#6bd8cb" stroke-width="2.5"></path>
+<!-- Monthly Inquiries Columns -->
+<!-- Jun -->
+<rect fill="#006a61" height="50" rx="3" width="16" x="87" y="115"></rect>
+<!-- Jul -->
+<rect fill="#006a61" height="65" rx="3" width="16" x="187" y="100"></rect>
+<!-- Aug -->
+<rect fill="#006a61" height="90" rx="3" width="16" x="287" y="75"></rect>
+<!-- Sep -->
+<rect fill="#006a61" height="80" rx="3" width="16" x="387" y="85"></rect>
+<!-- Oct -->
+<rect fill="#006a61" height="110" rx="3" width="16" x="487" y="55"></rect>
+<!-- Nov (Current) -->
+<rect fill="#006a61" height="135" rx="3" width="16" x="547" y="30"></rect>
+<!-- Milestone Data Points -->
+<circle cx="295" cy="75" fill="#006a61" r="3" stroke="#fff" stroke-width="2"></circle>
+<circle cx="495" cy="55" fill="#006a61" r="3" stroke="#fff" stroke-width="2"></circle>
+<circle cx="555" cy="30" fill="#006a61" r="4" stroke="#86f2e4" stroke-width="2"></circle>
+</svg>
+<!-- Month Labels -->
+<div class="flex justify-between px-6 pt-2 font-label-sm text-[12px] text-on-surface-variant font-medium">
+<span>Jun</span>
+<span>Jul</span>
+<span>Aug</span>
+<span>Sep</span>
+<span>Oct</span>
+<span class="font-bold text-secondary">Nov (Peak)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 2.b: Recent Inquiries (Latest Leads) -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-slate-100">
+<div class="flex items-center justify-between pb-space-md border-b border-slate-100">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">forum</span>
+<div>
+<h2 class="font-title-md text-title-md font-bold text-on-surface">Recent Inquiries</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Latest prospective tenant communications and leads</p>
+</div>
+</div>
+<a class="text-secondary hover:underline font-title-md text-body-sm font-semibold inline-flex items-center gap-1" href="#" onclick="alert('Navigating to full inquiries inbox'); return false;">
+<span>View All 48 Inquiries</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- Inquiries List -->
+<div class="divide-y divide-slate-100">
+<!-- Lead 1: Amit Verma -->
+<div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 p-2 rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary/10 text-secondary flex items-center justify-center font-bold text-sm">
+                    AV
+                  </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md font-bold text-on-surface">Amit Verma</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-container text-on-secondary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>New Lead
+                      </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Skyline 2 BHK High-Rise Flat</span>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pl-12 sm:pl-0">
+<span class="font-label-sm text-[12px] text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span> Today, 10:30 AM
+                  </span>
+<div class="flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-secondary text-on-secondary hover:bg-on-secondary-container text-[12px] font-semibold transition-colors shadow-xs inline-flex items-center gap-1" onclick="alert('Opening quick reply composer for Amit Verma');">
+<span class="material-symbols-outlined text-[14px]">reply</span> Quick Reply
+                    </button>
+<button class="p-1.5 rounded-lg border border-slate-200 text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" title="View inquiry">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Lead 2: Priya Sundaram -->
+<div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 p-2 rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">
+                    PS
+                  </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md font-bold text-on-surface">Priya Sundaram</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-container-high text-on-surface-variant">
+<span class="material-symbols-outlined text-[11px]">done_all</span> Contacted
+                      </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hitec Boys PG (Room 204)</span>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pl-12 sm:pl-0">
+<span class="font-label-sm text-[12px] text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span> Yesterday, 4:15 PM
+                  </span>
+<button class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-surface-container text-on-surface text-[12px] font-semibold transition-colors inline-flex items-center gap-1" onclick="alert('Opening active chat thread with Priya Sundaram');">
+<span class="material-symbols-outlined text-[14px]">chat</span> Open Chat
+                  </button>
+</div>
+</div>
+<!-- Lead 3: Dr. Sneha Kulkarni -->
+<div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 p-2 rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
+                    SK
+                  </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md font-bold text-on-surface">Dr. Sneha Kulkarni</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-container text-on-secondary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>New Lead
+                      </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Cozy Studio Room with Balcony</span>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pl-12 sm:pl-0">
+<span class="font-label-sm text-[12px] text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span> Nov 20
+                  </span>
+<button class="px-3 py-1.5 rounded-lg bg-secondary text-on-secondary hover:bg-on-secondary-container text-[12px] font-semibold transition-colors shadow-xs inline-flex items-center gap-1" onclick="alert('Opening quick reply composer for Dr. Sneha');">
+<span class="material-symbols-outlined text-[14px]">reply</span> Quick Reply
+                  </button>
+</div>
+</div>
+<!-- Lead 4: Rohan Deshmukh -->
+<div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 p-2 rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm">
+                    RD
+                  </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md font-bold text-on-surface">Rohan Deshmukh</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-container text-on-surface-variant">
+<span class="material-symbols-outlined text-[12px]">lock</span> Closed / Rented
+                      </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Green Valley 3 BHK Villa</span>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pl-12 sm:pl-0">
+<span class="font-label-sm text-[12px] text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span> Nov 18
+                  </span>
+<button class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-surface-container text-on-surface text-[12px] font-medium transition-colors inline-flex items-center gap-1" onclick="alert('Opening digital rental agreement for Rohan Deshmukh');">
+<span class="material-symbols-outlined text-[14px]">description</span> View Lease
+                  </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column (4/12 width) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- 2.c: Recent Activity Timeline -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-slate-100">
+<div class="flex items-center justify-between pb-space-sm border-b border-slate-100 mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">history</span>
+<h2 class="font-title-md text-title-md font-bold text-on-surface">Recent Activity</h2>
+</div>
+<span class="font-label-sm text-[11px] text-on-surface-variant font-medium">Real-time</span>
+</div>
+<!-- Timeline items -->
+<div class="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+<!-- Item 1 -->
+<div class="relative flex flex-col">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-white"></span>
+<span class="font-title-md text-[13px] font-semibold text-on-surface">Property Inspection Completed</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant mt-0.5">Skyline 2 BHK unit passed physical verification</span>
+<span class="font-label-sm text-[11px] text-secondary font-medium mt-1">2 hrs ago</span>
+</div>
+<!-- Item 2 -->
+<div class="relative flex flex-col">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-white"></span>
+<span class="font-title-md text-[13px] font-semibold text-on-surface">New Tenant Inquiry Received</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant mt-0.5">Amit Verma submitted request for visit slot</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant font-medium mt-1">3 hrs ago</span>
+</div>
+<!-- Item 3 -->
+<div class="relative flex flex-col">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-emerald-600 ring-4 ring-white"></span>
+<span class="font-title-md text-[13px] font-semibold text-on-surface">Rent Payment Processed</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant mt-0.5">₹28,000 received via NEFT automated escrow</span>
+<span class="font-label-sm text-[11px] text-emerald-700 font-medium mt-1">Yesterday</span>
+</div>
+<!-- Item 4 -->
+<div class="relative flex flex-col">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-white"></span>
+<span class="font-title-md text-[13px] font-semibold text-on-surface">Listing Updated: Draft Saved</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant mt-0.5">Palm Grove 1 BHK pricing updated to ₹16.5k</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant font-medium mt-1">2 days ago</span>
+</div>
+<!-- Item 5 -->
+<div class="relative flex flex-col">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-white"></span>
+<span class="font-title-md text-[13px] font-semibold text-on-surface">KYC Verification Approved</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant mt-0.5">Green Valley Villa deed and utility bill verified</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant font-medium mt-1">3 days ago</span>
+</div>
+</div>
+</div>
+<!-- 2.d: Top Performing Properties -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-slate-100">
+<div class="flex items-center justify-between pb-space-sm border-b border-slate-100 mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">star</span>
+<h2 class="font-title-md text-title-md font-bold text-on-surface">Top Performing Properties</h2>
+</div>
+<span class="font-label-sm text-[11px] text-on-surface-variant font-medium">By Leads</span>
+</div>
+<!-- Compact Property Cards (2-3 items) -->
+<div class="flex flex-col gap-3">
+<!-- Property 1 -->
+<div class="p-3 rounded-lg border border-slate-100 bg-surface flex items-center gap-3 hover:border-secondary/40 transition-colors">
+<img class="w-16 h-16 rounded-lg object-cover shadow-xs shrink-0" data-alt="Exquisite modern independent 3 BHK villa with manicured front garden in Kothrud Pune India architecture style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQYpuStG33uA1Mv2XjJzSW6eRJodq7xif21GlrCfwRt2aa3_PUdox1uDVPtjLbYBWLehCzMGgHSLugX4FBSldLGtTWxB3j2FAianIL1HZst7MeKi_3E-iOQ8e5obUd3FuU470bDVRpS16G6LVdBSAwkOjKjlGaLOgDpV_71leWtDgC0YgKDWuZsLJoduE-HOMDQTDXo1DLgrg1PUOuz1aH8fj7BaAoQD9oXzhX7jE"/>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-[13px] font-bold text-on-surface truncate">Green Valley 3 BHK Villa</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant">Kothrud, Pune</span>
+<div class="flex items-center justify-between mt-1.5">
+<span class="font-bold text-[12px] text-secondary">₹45,000/mo</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-on-surface bg-secondary-container/40 px-2 py-0.5 rounded-full">
+                      18 Inquiries • 100% Occ.
+                    </span>
+</div>
+</div>
+</div>
+<!-- Property 2 -->
+<div class="p-3 rounded-lg border border-slate-100 bg-surface flex items-center gap-3 hover:border-secondary/40 transition-colors">
+<img class="w-16 h-16 rounded-lg object-cover shadow-xs shrink-0" data-alt="Contemporary high-rise luxury apartment balcony view overlooking Indiranagar Bengaluru tree canopy." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaK-hKDTtLEjjXa33TO2HrD9STnbAvrzzGrxjxeoJujj2pe0VG1kdp2kEdiA320QNC5JWP6pOoUV6Zt1kyq9_2RVH4iUP6RQqVGN2l84d0yvLu-vPo4ikhZrGrDlQT7JXtPkd_BB_j4U6qgiuQQUxrxB-57jreZSahFCepf8JSCMvYnGKPvCr_l4msJm2i1icm5Gp-qNNEGMDexr7M0TVtEnp0AqSN2N3Hmh9po64"/>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-[13px] font-bold text-on-surface truncate">Skyline 2 BHK High-Rise</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant">Indiranagar, Bengaluru</span>
+<div class="flex items-center justify-between mt-1.5">
+<span class="font-bold text-[12px] text-secondary">₹28,000/mo</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-on-surface bg-secondary-container/40 px-2 py-0.5 rounded-full">
+                      12 Inquiries • Active
+                    </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Deep Link -->
+<div class="pt-space-md mt-2 border-t border-slate-100 text-center">
+<a class="text-secondary hover:underline font-title-md text-body-sm font-semibold inline-flex items-center gap-1.5" href="#" onclick="alert('Navigating to My Properties portfolio management'); return false;">
+<span>Manage All 12 Properties in My Properties</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
