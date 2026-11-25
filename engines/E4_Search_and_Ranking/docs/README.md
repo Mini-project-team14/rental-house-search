@@ -2,12 +2,17 @@
 
 - **Owner:** Bhagyashri Bhagwat
 - **Responsibility:** Searches indexed data and ranks results based on relevance.
-- **Implementation Language:** JavaScript
+- **Implementation Language:** JavaScript (Node.js ES Modules)
 
-## Folder Structure
+## Documentation
 
-- `src/` — Engine entry/coordination modules (to be added in later steps)
-- `algorithms/search/` — Search algorithm modules
-- `algorithms/sorting/` — Sorting algorithm modules
-- `algorithms/ranking/` — Relevance ranking algorithm modules
-- `tests/` — Unit tests for E4 algorithms
+- [Search Engine Design](search_engine_design.md) — Scope, search workflow diagram, input/output contracts, validation & errors.
+- [Filtering Logic](filtering_logic.md) — Approved attribute filters and immutability guarantees.
+- [Engine Interface](engine_interface.md) — E4 callable interface for E3, E1 data provider status, and pending integrations.
+
+## Running Tests
+
+```powershell
+cd engines/E4_Search_and_Ranking
+npm.cmd test
+```
