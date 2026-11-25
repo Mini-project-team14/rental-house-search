@@ -65,18 +65,22 @@ export async function getOwnerById(req, res, next) {
  */
 export async function login(req, res, next) {
   try {
-    const { email, role } = req.body || {};
-    if (!email) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email address is required for user lookup.',
-        error: { code: 'VALIDATION_ERROR' }
-      });
-    }
-
+    const { email, role } = req.body;
     const user = await userService.authenticateUser({ email, role });
     return successResponse(res, user, 'User authenticated successfully.');
   } catch (error) {
     next(error);
   }
+}
+
+/**
+ * POST /api/users/logout
+ * Stateless logout acknowledgement (stateful token/session storage is pending approval).
+ */
+export function logout(_req, res) {
+  return successResponse(
+    res,
+    { logged_out: true, session_mode: 'STATELESS_PENDING_APPROVAL' },
+    'Logout acknowledged.'
+  );
 }

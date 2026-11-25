@@ -2,6 +2,14 @@ import { errorResponse } from '../utils/responseFormatter.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function isPositiveInteger(value) {
+  if (typeof value === 'boolean' || value === null || value === undefined || value === '') {
+    return false;
+  }
+  const num = Number(value);
+  return Number.isInteger(num) && num > 0;
+}
+
 /**
  * Middleware factory to validate positive integer route parameters (e.g., :id, :ownerId).
  */
@@ -26,6 +34,30 @@ export function validateIdParam(paramName = 'id') {
 }
 
 /**
+ * Validates optional ?owner_id=... query parameter on GET /api/properties.
+ * Never silently falls back to returning all properties if owner_id is invalid.
+ */
+export function validateOptionalOwnerIdQuery(req, res, next) {
+  const rawOwnerId = req.query.owner_id;
+  if (rawOwnerId === undefined) {
+    return next();
+  }
+
+  if (Array.isArray(rawOwnerId) || !isPositiveInteger(rawOwnerId)) {
+    return errorResponse(
+      res,
+      "Invalid query parameter 'owner_id': must be a positive integer.",
+      'VALIDATION_ERROR',
+      { parameter: 'owner_id', received: rawOwnerId },
+      400
+    );
+  }
+
+  req.validatedOwnerId = Number(rawOwnerId);
+  next();
+}
+
+/**
  * Middleware to validate property creation payload.
  */
 export function validateCreatePropertyInput(req, res, next) {
@@ -39,14 +71,14 @@ export function validateCreatePropertyInput(req, res, next) {
   // Required: owner_id
   if (body.owner_id === undefined || body.owner_id === null) {
     errors.push({ field: 'owner_id', message: 'owner_id is required.' });
-  } else if (!Number.isInteger(Number(body.owner_id)) || Number(body.owner_id) <= 0) {
+  } else if (!isPositiveInteger(body.owner_id)) {
     errors.push({ field: 'owner_id', message: 'owner_id must be a positive integer.' });
   }
 
   // Required: location_id
   if (body.location_id === undefined || body.location_id === null) {
     errors.push({ field: 'location_id', message: 'location_id is required.' });
-  } else if (!Number.isInteger(Number(body.location_id)) || Number(body.location_id) <= 0) {
+  } else if (!isPositiveInteger(body.location_id)) {
     errors.push({ field: 'location_id', message: 'location_id must be a positive integer.' });
   }
 
@@ -56,23 +88,26 @@ export function validateCreatePropertyInput(req, res, next) {
   }
 
   // Required: rent
-  if (body.rent === undefined || body.rent === null || body.rent === '') {
+  if (body.rent === undefined || body.rent === null || body.rent === '' || typeof body.rent === 'boolean') {
     errors.push({ field: 'rent', message: 'rent is required.' });
   } else {
     const rentNum = Number(body.rent);
-    if (isNaN(rentNum) || rentNum < 0) {
+    if (!Number.isFinite(rentNum) || rentNum < 0) {
       errors.push({ field: 'rent', message: 'rent must be a non-negative number.' });
     }
   }
 
-  // Optional: bhk_room_type
+  // Optional string fields
   if (body.bhk_room_type !== undefined && body.bhk_room_type !== null && typeof body.bhk_room_type !== 'string') {
     errors.push({ field: 'bhk_room_type', message: 'bhk_room_type must be a string.' });
   }
 
-  // Optional: location (string landmark)
   if (body.location !== undefined && body.location !== null && typeof body.location !== 'string') {
     errors.push({ field: 'location', message: 'location must be a string.' });
+  }
+
+  if (body.description !== undefined && body.description !== null && typeof body.description !== 'string') {
+    errors.push({ field: 'description', message: 'description must be a string.' });
   }
 
   // Optional: images (array of objects)
@@ -84,6 +119,12 @@ export function validateCreatePropertyInput(req, res, next) {
         const img = body.images[i];
         if (!img || typeof img !== 'object' || !img.image_url || typeof img.image_url !== 'string') {
           errors.push({ field: `images[${i}]`, message: 'Each image must have a valid string image_url.' });
+        } else if (
+          img.image_name !== undefined &&
+          img.image_name !== null &&
+          typeof img.image_name !== 'string'
+        ) {
+          errors.push({ field: `images[${i}].image_name`, message: 'image_name must be a string.' });
         }
       }
     }
@@ -95,8 +136,7 @@ export function validateCreatePropertyInput(req, res, next) {
       errors.push({ field: 'amenity_ids', message: 'amenity_ids must be an array of integers.' });
     } else {
       for (let i = 0; i < body.amenity_ids.length; i++) {
-        const id = Number(body.amenity_ids[i]);
-        if (!Number.isInteger(id) || id <= 0) {
+        if (!isPositiveInteger(body.amenity_ids[i])) {
           errors.push({ field: `amenity_ids[${i}]`, message: 'Each amenity_id must be a positive integer.' });
         }
       }
@@ -111,7 +151,7 @@ export function validateCreatePropertyInput(req, res, next) {
 }
 
 /**
- * Middleware to validate property update payload.
+ * Middleware to validate property update payload (PUT / PATCH).
  */
 export function validateUpdatePropertyInput(req, res, next) {
   const body = req.body;
@@ -142,18 +182,12 @@ export function validateUpdatePropertyInput(req, res, next) {
     );
   }
 
-  if (body.owner_id !== undefined) {
-    const ownerId = Number(body.owner_id);
-    if (!Number.isInteger(ownerId) || ownerId <= 0) {
-      errors.push({ field: 'owner_id', message: 'owner_id must be a positive integer.' });
-    }
+  if (body.owner_id !== undefined && !isPositiveInteger(body.owner_id)) {
+    errors.push({ field: 'owner_id', message: 'owner_id must be a positive integer.' });
   }
 
-  if (body.location_id !== undefined) {
-    const locId = Number(body.location_id);
-    if (!Number.isInteger(locId) || locId <= 0) {
-      errors.push({ field: 'location_id', message: 'location_id must be a positive integer.' });
-    }
+  if (body.location_id !== undefined && !isPositiveInteger(body.location_id)) {
+    errors.push({ field: 'location_id', message: 'location_id must be a positive integer.' });
   }
 
   if (body.property_type !== undefined) {
@@ -162,10 +196,26 @@ export function validateUpdatePropertyInput(req, res, next) {
     }
   }
 
+  if (body.bhk_room_type !== undefined && body.bhk_room_type !== null && typeof body.bhk_room_type !== 'string') {
+    errors.push({ field: 'bhk_room_type', message: 'bhk_room_type must be a string.' });
+  }
+
+  if (body.location !== undefined && body.location !== null && typeof body.location !== 'string') {
+    errors.push({ field: 'location', message: 'location must be a string.' });
+  }
+
+  if (body.description !== undefined && body.description !== null && typeof body.description !== 'string') {
+    errors.push({ field: 'description', message: 'description must be a string.' });
+  }
+
   if (body.rent !== undefined) {
-    const rentNum = Number(body.rent);
-    if (isNaN(rentNum) || rentNum < 0) {
+    if (body.rent === null || body.rent === '' || typeof body.rent === 'boolean') {
       errors.push({ field: 'rent', message: 'rent must be a non-negative number.' });
+    } else {
+      const rentNum = Number(body.rent);
+      if (!Number.isFinite(rentNum) || rentNum < 0) {
+        errors.push({ field: 'rent', message: 'rent must be a non-negative number.' });
+      }
     }
   }
 
@@ -202,6 +252,15 @@ export function validatePropertyImagesInput(req, res, next) {
         400
       );
     }
+    if (img.image_name !== undefined && img.image_name !== null && typeof img.image_name !== 'string') {
+      return errorResponse(
+        res,
+        `Image at index ${i} has invalid "image_name": must be a string.`,
+        'VALIDATION_ERROR',
+        null,
+        400
+      );
+    }
   }
 
   next();
@@ -223,8 +282,7 @@ export function validatePropertyAmenitiesInput(req, res, next) {
   }
 
   for (let i = 0; i < amenity_ids.length; i++) {
-    const id = Number(amenity_ids[i]);
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!isPositiveInteger(amenity_ids[i])) {
       return errorResponse(
         res,
         `Amenity ID at index ${i} must be a positive integer.`,
@@ -239,7 +297,7 @@ export function validatePropertyAmenitiesInput(req, res, next) {
 }
 
 /**
- * Middleware to validate tenant creation payload.
+ * Middleware to validate tenant registration payload.
  */
 export function validateTenantInput(req, res, next) {
   const { tenant_name, email, phone } = req.body || {};
@@ -265,7 +323,7 @@ export function validateTenantInput(req, res, next) {
 }
 
 /**
- * Middleware to validate owner creation payload.
+ * Middleware to validate owner registration payload.
  */
 export function validateOwnerInput(req, res, next) {
   const { owner_name, email, phone, contact_information } = req.body || {};
@@ -283,7 +341,7 @@ export function validateOwnerInput(req, res, next) {
     errors.push({ field: 'phone', message: 'phone is required as a non-empty string.' });
   }
 
-  if (contact_information !== undefined && typeof contact_information !== 'string') {
+  if (contact_information !== undefined && contact_information !== null && typeof contact_information !== 'string') {
     errors.push({ field: 'contact_information', message: 'contact_information must be a string.' });
   }
 
@@ -295,53 +353,129 @@ export function validateOwnerInput(req, res, next) {
 }
 
 /**
+ * Middleware to validate user login payload.
+ */
+export function validateLoginInput(req, res, next) {
+  const body = req.body;
+  const errors = [];
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return errorResponse(res, 'Request body must be a JSON object.', 'VALIDATION_ERROR', null, 400);
+  }
+
+  if (!body.email || typeof body.email !== 'string' || !EMAIL_REGEX.test(body.email.trim())) {
+    errors.push({ field: 'email', message: 'A valid email address is required.' });
+  }
+
+  if (body.role !== undefined) {
+    if (
+      typeof body.role !== 'string' ||
+      !['TENANT', 'OWNER'].includes(body.role.trim().toUpperCase())
+    ) {
+      errors.push({ field: 'role', message: "role must be either 'TENANT' or 'OWNER'." });
+    }
+  }
+
+  if (errors.length > 0) {
+    return errorResponse(res, 'Validation failed for user login.', 'VALIDATION_ERROR', errors, 400);
+  }
+
+  next();
+}
+
+/**
  * Middleware to validate search query (accepts GET query params or POST JSON body).
+ * Rejects invalid types or ranges rather than silently mutating search criteria.
  */
 export function validateSearchQuery(req, res, next) {
-  const source = req.method === 'GET' ? req.query : req.body || {};
+  if (req.method !== 'GET' && (!req.body || typeof req.body !== 'object' || Array.isArray(req.body))) {
+    return errorResponse(res, 'Search request body must be a JSON object.', 'VALIDATION_ERROR', null, 400);
+  }
+
+  const source = req.method === 'GET' ? req.query : req.body;
   const errors = [];
+
+  const stringFields = ['query', 'q', 'property_type', 'bhk_room_type', 'city', 'area'];
+  for (const field of stringFields) {
+    if (source[field] !== undefined && source[field] !== null && typeof source[field] !== 'string') {
+      errors.push({ field, message: `${field} must be a string.` });
+    }
+  }
 
   let minRent = source.min_rent;
   let maxRent = source.max_rent;
 
   if (minRent !== undefined && minRent !== null && minRent !== '') {
-    minRent = Number(minRent);
-    if (isNaN(minRent) || minRent < 0) {
+    if (typeof minRent === 'boolean') {
       errors.push({ field: 'min_rent', message: 'min_rent must be a non-negative number.' });
+    } else {
+      minRent = Number(minRent);
+      if (!Number.isFinite(minRent) || minRent < 0) {
+        errors.push({ field: 'min_rent', message: 'min_rent must be a non-negative number.' });
+      }
     }
   } else {
     minRent = undefined;
   }
 
   if (maxRent !== undefined && maxRent !== null && maxRent !== '') {
-    maxRent = Number(maxRent);
-    if (isNaN(maxRent) || maxRent < 0) {
+    if (typeof maxRent === 'boolean') {
       errors.push({ field: 'max_rent', message: 'max_rent must be a non-negative number.' });
+    } else {
+      maxRent = Number(maxRent);
+      if (!Number.isFinite(maxRent) || maxRent < 0) {
+        errors.push({ field: 'max_rent', message: 'max_rent must be a non-negative number.' });
+      }
     }
   } else {
     maxRent = undefined;
   }
 
-  if (minRent !== undefined && maxRent !== undefined && minRent > maxRent) {
+  if (
+    typeof minRent === 'number' &&
+    typeof maxRent === 'number' &&
+    minRent > maxRent
+  ) {
     errors.push({
       field: 'rent_range',
       message: 'min_rent cannot be greater than max_rent.'
     });
   }
 
+  let page = 1;
+  if (source.page !== undefined && source.page !== null && source.page !== '') {
+    if (!isPositiveInteger(source.page)) {
+      errors.push({ field: 'page', message: 'page must be a positive integer.' });
+    } else {
+      page = Number(source.page);
+    }
+  }
+
+  let limit = 20;
+  if (source.limit !== undefined && source.limit !== null && source.limit !== '') {
+    if (!isPositiveInteger(source.limit) || Number(source.limit) > 100) {
+      errors.push({ field: 'limit', message: 'limit must be an integer between 1 and 100.' });
+    } else {
+      limit = Number(source.limit);
+    }
+  }
+
   if (errors.length > 0) {
     return errorResponse(res, 'Validation failed for search query parameters.', 'VALIDATION_ERROR', errors, 400);
   }
 
-  // Attach sanitized search params to req.searchParams
+  const rawQuery = typeof source.query === 'string' ? source.query : source.q;
+
   req.searchParams = {
-    query: typeof source.query === 'string' ? source.query.trim() : (typeof source.q === 'string' ? source.q.trim() : ''),
+    query: typeof rawQuery === 'string' ? rawQuery.trim() : '',
     property_type: typeof source.property_type === 'string' ? source.property_type.trim() : '',
     bhk_room_type: typeof source.bhk_room_type === 'string' ? source.bhk_room_type.trim() : '',
     city: typeof source.city === 'string' ? source.city.trim() : '',
     area: typeof source.area === 'string' ? source.area.trim() : '',
     min_rent: minRent,
-    max_rent: maxRent
+    max_rent: maxRent,
+    page,
+    limit
   };
 
   next();

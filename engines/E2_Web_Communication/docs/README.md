@@ -8,9 +8,12 @@
 
 ## Documentation Index
 
-- [E2 Architecture](e2_architecture.md) — Comprehensive architectural overview, component layout, and request lifecycle.
 - [API Documentation](api_documentation.md) — Complete endpoint reference for health, property CRUD, user profile, and search routing.
-- [Integration Contracts](integration_contracts.md) — Inter-engine contracts with E1 (Index Management), E3 (Multiprocess Search), and E4 (Search and Ranking).
+- [E2 Architecture](e2_architecture.md) — Comprehensive architectural overview, component layout, and request lifecycle.
+- [Request & Response Flow](request_response_flow.md) — Step-by-step HTTP request lifecycle through middleware, controllers, and engines.
+- [Error Handling](error_handling.md) — Centralized HTTP error mapping and security sanitization rules.
+- [Engine Interfaces](engine_interfaces.md) — Inter-engine contracts (`E2 <-> E1`, `E2 <-> E3`, `E3 <-> E4`) and pending approvals.
+- [Integration Contracts](integration_contracts.md) — Detailed payload and error mapping reference.
 
 ---
 

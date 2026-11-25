@@ -12,10 +12,10 @@ import { successResponse } from '../utils/responseFormatter.js';
  */
 export async function getProperties(req, res, next) {
   try {
-    const ownerId = req.query.owner_id ? Number(req.query.owner_id) : null;
+    const ownerId = req.validatedOwnerId ?? null;
     let properties;
 
-    if (ownerId) {
+    if (ownerId !== null) {
       properties = await propertyService.getPropertiesByOwner(ownerId);
     } else {
       properties = await propertyService.getAllProperties();

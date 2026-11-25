@@ -26,6 +26,8 @@ const mockProperties = [
   }
 ];
 
+let nextMockPropertyId = 2;
+
 const mockPropertyService = {
   async getAllProperties() {
     return [...mockProperties];
@@ -40,7 +42,7 @@ const mockPropertyService = {
   },
   async createProperty(input) {
     const newProp = {
-      property_id: mockProperties.length + 1,
+      property_id: nextMockPropertyId++,
       ...input,
       images: input.images || [],
       amenities: input.amenity_ids || []
@@ -230,4 +232,41 @@ test('B10. Property Routes: DELETE /api/properties/:id removes property', async 
   const body = await res.json();
   assert.equal(body.success, true);
   assert.equal(body.data.deleted, true);
+});
+
+test('B11. Property Routes: PATCH /api/properties/:id updates partial attributes', async () => {
+  const createRes = await fetch(`${baseUrl}/api/properties`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      owner_id: 1,
+      location_id: 1,
+      property_type: 'Rental House',
+      bhk_room_type: '2 BHK',
+      rent: 16000,
+      description: 'Before PATCH'
+    })
+  });
+  assert.equal(createRes.status, 201);
+  const created = await createRes.json();
+
+  const patchRes = await fetch(`${baseUrl}/api/properties/${created.data.property_id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rent: 17500 })
+  });
+  assert.equal(patchRes.status, 200);
+  const patched = await patchRes.json();
+  assert.equal(patched.data.rent, 17500);
+  assert.equal(patched.data.description, 'Before PATCH');
+});
+
+test('B12. Property Routes: GET /api/properties rejects invalid owner_id query param', async () => {
+  for (const invalid of ['abc', '0', '-2']) {
+    const res = await fetch(`${baseUrl}/api/properties?owner_id=${invalid}`);
+    assert.equal(res.status, 400);
+    const body = await res.json();
+    assert.equal(body.success, false);
+    assert.equal(body.error.code, 'VALIDATION_ERROR');
+  }
 });

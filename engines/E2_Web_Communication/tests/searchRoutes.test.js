@@ -81,19 +81,29 @@ test('D4. Search Routes: GET /api/search rejects negative min_rent', async () =>
 });
 
 test('D5. Search Routes: Returns 503 ENGINE_UNAVAILABLE when downstream engine is not connected', async () => {
-  // Clear mock adapter to test live behavior when E3 is unavailable
   searchService.resetSearchAdapter();
 
-  // Create a clean app instance without mock mode override
   const res = await fetch(`${baseUrl}/api/search?query=apartment`);
-  // If test environment is considered, verify the contract
-  if (res.status === 503) {
-    const body = await res.json();
-    assert.equal(body.success, false);
-    assert.equal(body.error.code, 'ENGINE_UNAVAILABLE');
-    assert.ok(body.message.includes('E3'));
-  } else {
-    // If mock mode is default in test env
-    assert.equal(res.status, 200);
-  }
+  assert.equal(res.status, 503);
+
+  const body = await res.json();
+  assert.equal(body.success, false);
+  assert.equal(body.error.code, 'ENGINE_UNAVAILABLE');
+  assert.ok(body.message.includes('E3'));
+});
+
+test('D6. Search Routes: Rejects invalid page, limit, and non-string filter types with 400', async () => {
+  const badPageRes = await fetch(`${baseUrl}/api/search?page=-1&limit=500`);
+  assert.equal(badPageRes.status, 400);
+  const badPageBody = await badPageRes.json();
+  assert.equal(badPageBody.error.code, 'VALIDATION_ERROR');
+
+  const badTypeRes = await fetch(`${baseUrl}/api/search`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ city: 123 })
+  });
+  assert.equal(badTypeRes.status, 400);
+  const badTypeBody = await badTypeRes.json();
+  assert.equal(badTypeBody.error.code, 'VALIDATION_ERROR');
 });

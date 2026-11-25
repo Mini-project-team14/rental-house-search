@@ -169,3 +169,33 @@ test('C7. User Routes: POST /api/users/login returns 404 for unknown user', asyn
   assert.equal(body.success, false);
   assert.equal(body.error.code, 'NOT_FOUND');
 });
+
+test('C8. User Routes: POST /api/users/login rejects non-string email and invalid role with 400', async () => {
+  const badEmailRes = await fetch(`${baseUrl}/api/users/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 12345 })
+  });
+  assert.equal(badEmailRes.status, 400);
+  const badEmailBody = await badEmailRes.json();
+  assert.equal(badEmailBody.error.code, 'VALIDATION_ERROR');
+
+  const badRoleRes = await fetch(`${baseUrl}/api/users/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'pooja@example.com', role: 'ADMIN' })
+  });
+  assert.equal(badRoleRes.status, 400);
+  const badRoleBody = await badRoleRes.json();
+  assert.equal(badRoleBody.error.code, 'VALIDATION_ERROR');
+});
+
+test('C9. User Routes: POST /api/users/logout acknowledges logout', async () => {
+  const res = await fetch(`${baseUrl}/api/users/logout`, {
+    method: 'POST'
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.success, true);
+  assert.equal(body.data.logged_out, true);
+});

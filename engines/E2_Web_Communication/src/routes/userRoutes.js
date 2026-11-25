@@ -3,7 +3,8 @@ import * as userController from '../controllers/userController.js';
 import {
   validateIdParam,
   validateTenantInput,
-  validateOwnerInput
+  validateOwnerInput,
+  validateLoginInput
 } from '../middleware/requestValidator.js';
 
 const router = Router();
@@ -21,6 +22,9 @@ router.post('/owners', validateOwnerInput, userController.registerOwner);
 router.get('/owners/:id', validateIdParam('id'), userController.getOwnerById);
 
 // POST /api/users/login - user lookup / authentication
-router.post('/login', userController.login);
+router.post('/login', validateLoginInput, userController.login);
+
+// POST /api/users/logout - logout acknowledgement
+router.post('/logout', userController.logout);
 
 export default router;

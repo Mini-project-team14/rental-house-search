@@ -1,7 +1,7 @@
 import express from 'express';
 import serverConfig from '../config/serverConfig.js';
 import e2Router from '../../../engines/E2_Web_Communication/src/routes/index.js';
-import { errorHandler } from '../../../engines/E2_Web_Communication/src/middleware/errorHandler.js';
+import { errorHandler, notFoundHandler } from '../../../engines/E2_Web_Communication/src/middleware/errorHandler.js';
 
 const app = express();
 
@@ -10,7 +10,7 @@ app.use(express.json({ limit: '1mb' }));
 // CORS and security headers
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
@@ -38,8 +38,9 @@ app.get('/health', (_req, res) => {
 app.use('/api', e2Router);
 
 /**
- * Centralized error-handling middleware
+ * JSON 404 and centralized error-handling middleware
  */
+app.use(notFoundHandler);
 app.use(errorHandler);
 
 export default app;

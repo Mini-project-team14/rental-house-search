@@ -13,8 +13,6 @@ import { successResponse } from '../utils/responseFormatter.js';
 export async function search(req, res, next) {
   try {
     const searchParams = req.searchParams || {};
-    const page = Number(req.query.page || req.body?.page || 1);
-    const limit = Number(req.query.limit || req.body?.limit || 20);
 
     const searchRequest = {
       query: searchParams.query || '',
@@ -27,8 +25,8 @@ export async function search(req, res, next) {
         max_rent: searchParams.max_rent
       },
       pagination: {
-        page: page > 0 ? page : 1,
-        limit: limit > 0 && limit <= 100 ? limit : 20
+        page: searchParams.page ?? 1,
+        limit: searchParams.limit ?? 20
       }
     };
 
