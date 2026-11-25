@@ -124,6 +124,7 @@ export default function SearchResults({
           </div>
 
           <PropertyList
+            items={items}
             properties={items}
             isLoading={isLoading}
             error={error}
@@ -133,6 +134,7 @@ export default function SearchResults({
             onViewDetails={onViewDetails}
             onContactOwner={onContactOwner}
             viewMode={viewMode}
+            onResetFilters={onResetFilters}
             emptyMessage="No rental listings matched your search criteria. Try widening your rent range or choosing another locality."
           />
         </div>

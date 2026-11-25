@@ -273,6 +273,7 @@ export default function Home({
             <ErrorMessage error={featuredError} onRetry={onRetryFeatured} />
           ) : (
             <PropertyList
+              items={filteredFeatured}
               properties={filteredFeatured}
               savedIds={savedIds}
               onToggleSave={onToggleSave}

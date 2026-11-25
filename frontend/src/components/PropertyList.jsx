@@ -1,17 +1,38 @@
 import Icon from './Icon.jsx';
 import PropertyCard from './PropertyCard.jsx';
+import Loading from './Loading.jsx';
+import ErrorMessage from './ErrorMessage.jsx';
 
 export default function PropertyList({
-  items = [],
+  items,
+  properties,
   savedIds = [],
   onToggleSave,
   onViewDetails,
   onContactOwner,
   onResetFilters,
   viewMode = 'grid',
-  cols = 3
+  cols = 3,
+  isLoading = false,
+  error = null,
+  onRetry,
+  emptyMessage
 }) {
-  if (!Array.isArray(items) || items.length === 0) {
+  if (isLoading) {
+    return <Loading message="Loading rental properties..." />;
+  }
+
+  if (error) {
+    return <ErrorMessage error={error} onRetry={onRetry} />;
+  }
+
+  const propertyList = Array.isArray(properties)
+    ? properties
+    : Array.isArray(items)
+      ? items
+      : [];
+
+  if (propertyList.length === 0) {
     return (
       <div className="rf-status-card" role="status">
         <div className="rf-status-icon">
@@ -19,7 +40,8 @@ export default function PropertyList({
         </div>
         <h3 style={{ margin: 0 }}>No properties found matching your search criteria.</h3>
         <p style={{ margin: 0, color: 'var(--rf-on-variant)', maxWidth: '46ch' }}>
-          Try broadening your rent range or clearing selected location, property type, or amenity filters.
+          {emptyMessage ||
+            'Try broadening your rent range or clearing selected location, property type, or amenity filters.'}
         </p>
         {onResetFilters ? (
           <button type="button" className="rf-btn rf-btn-secondary" onClick={onResetFilters}>
@@ -39,7 +61,7 @@ export default function PropertyList({
 
   return (
     <div className={gridClass}>
-      {items.map((property) => (
+      {propertyList.map((property) => (
         <PropertyCard
           key={property.property_id}
           property={property}
