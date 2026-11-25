@@ -1,12 +1,27 @@
 import express from 'express';
 import serverConfig from '../config/serverConfig.js';
+import e2Router from '../../../engines/E2_Web_Communication/src/routes/index.js';
+import { errorHandler } from '../../../engines/E2_Web_Communication/src/middleware/errorHandler.js';
 
 const app = express();
 
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+
+// CORS and security headers
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 /**
- * Health-check endpoint to verify the backend server is running.
+ * Step 1 Health-check endpoint to verify the backend server is running.
  */
 app.get('/health', (_req, res) => {
   res.status(200).json({
@@ -16,5 +31,15 @@ app.get('/health', (_req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+/**
+ * Step 5: Mount E2 Web Communication Engine router under /api
+ */
+app.use('/api', e2Router);
+
+/**
+ * Centralized error-handling middleware
+ */
+app.use(errorHandler);
 
 export default app;
