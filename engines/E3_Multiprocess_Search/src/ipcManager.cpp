@@ -142,6 +142,59 @@ IpcOperationResult readOverlappedPipe(
       if (waitRes != WAIT_OBJECT_0 ||
           !GetOverlappedResult(handle, &ov, &bytesRead, FALSE)) {
         DWORD ovErr = GetLastError();
+        if (ovErr == ERROR_MORE_DATA) {
+          outMessage.append(buffer.data(), bytesRead);
+          while (true) {
+            ZeroMemory(&ov, sizeof(ov));
+            ResetEvent(eventHandle);
+            ov.hEvent = eventHandle;
+            DWORD moreBytes = 0;
+            BOOL moreOk = ReadFile(
+                handle,
+                buffer.data(),
+                static_cast<DWORD>(buffer.size()),
+                &moreBytes,
+                &ov);
+            if (moreOk) {
+              outMessage.append(buffer.data(), moreBytes);
+              break;
+            }
+            DWORD moreErr = GetLastError();
+            if (moreErr == ERROR_MORE_DATA) {
+              outMessage.append(buffer.data(), moreBytes);
+              continue;
+            }
+            if (moreErr == ERROR_IO_PENDING) {
+              if (WaitForSingleObject(eventHandle, timeoutMs) != WAIT_OBJECT_0) {
+                CancelIoEx(handle, &ov);
+                CloseHandle(eventHandle);
+                result.timedOut = true;
+                result.errorMessage = "Timed out reading remainder of message.";
+                return result;
+              }
+              BOOL got = GetOverlappedResult(handle, &ov, &moreBytes, FALSE);
+              DWORD remErr = GetLastError();
+              outMessage.append(buffer.data(), moreBytes);
+              if (got) {
+                break;
+              }
+              if (remErr == ERROR_MORE_DATA) {
+                continue;
+              }
+              CloseHandle(eventHandle);
+              result.win32Error = remErr;
+              result.errorMessage = "Error reading remainder of message.";
+              return result;
+            }
+            CloseHandle(eventHandle);
+            result.win32Error = moreErr;
+            result.errorMessage = "Error reading remainder of message.";
+            return result;
+          }
+          CloseHandle(eventHandle);
+          result.ok = true;
+          return result;
+        }
         CloseHandle(eventHandle);
         result.win32Error = ovErr;
         result.brokenPipe = (ovErr == ERROR_BROKEN_PIPE || ovErr == ERROR_NO_DATA);
@@ -149,7 +202,6 @@ IpcOperationResult readOverlappedPipe(
         return result;
       }
     } else if (err == ERROR_MORE_DATA) {
-      // Message larger than single buffer chunk: append and read remainder
       outMessage.append(buffer.data(), bytesRead);
       while (true) {
         ZeroMemory(&ov, sizeof(ov));
@@ -172,14 +224,26 @@ IpcOperationResult readOverlappedPipe(
           continue;
         }
         if (moreErr == ERROR_IO_PENDING) {
-          if (WaitForSingleObject(eventHandle, timeoutMs) != WAIT_OBJECT_0 ||
-              !GetOverlappedResult(handle, &ov, &moreBytes, FALSE)) {
+          if (WaitForSingleObject(eventHandle, timeoutMs) != WAIT_OBJECT_0) {
+            CancelIoEx(handle, &ov);
             CloseHandle(eventHandle);
-            result.errorMessage = "Failed reading remainder of Named Pipe message.";
+            result.timedOut = true;
+            result.errorMessage = "Timed out reading remainder of message.";
             return result;
           }
+          BOOL got = GetOverlappedResult(handle, &ov, &moreBytes, FALSE);
+          DWORD remErr = GetLastError();
           outMessage.append(buffer.data(), moreBytes);
-          break;
+          if (got) {
+            break;
+          }
+          if (remErr == ERROR_MORE_DATA) {
+            continue;
+          }
+          CloseHandle(eventHandle);
+          result.win32Error = remErr;
+          result.errorMessage = "Error reading remainder of message.";
+          return result;
         }
         CloseHandle(eventHandle);
         result.win32Error = moreErr;
@@ -208,6 +272,57 @@ IpcOperationResult readOverlappedPipe(
 }
 
 } // namespace
+
+std::string encodePipeField(const std::string& raw) {
+  std::string out;
+  out.reserve(raw.size());
+  for (char ch : raw) {
+    if (ch == '%') {
+      out += "%25";
+    } else if (ch == '|') {
+      out += "%7C";
+    } else if (ch == '\n') {
+      out += "%0A";
+    } else if (ch == '\r') {
+      out += "%0D";
+    } else {
+      out.push_back(ch);
+    }
+  }
+  return out;
+}
+
+std::string decodePipeField(const std::string& encoded) {
+  std::string out;
+  out.reserve(encoded.size());
+  for (size_t i = 0; i < encoded.size(); ++i) {
+    if (encoded[i] == '%' && i + 2 < encoded.size()) {
+      const std::string hex = encoded.substr(i + 1, 2);
+      if (hex == "25") {
+        out.push_back('%');
+        i += 2;
+        continue;
+      }
+      if (hex == "7C" || hex == "7c") {
+        out.push_back('|');
+        i += 2;
+        continue;
+      }
+      if (hex == "0A" || hex == "0a") {
+        out.push_back('\n');
+        i += 2;
+        continue;
+      }
+      if (hex == "0D" || hex == "0d") {
+        out.push_back('\r');
+        i += 2;
+        continue;
+      }
+    }
+    out.push_back(encoded[i]);
+  }
+  return out;
+}
 
 std::string serializeTaskMessage(const TaskMessage& msg) {
   if (msg.taskId.empty() || msg.workerId <= 0 || msg.payload.empty()) {
@@ -422,12 +537,16 @@ IpcOperationResult NamedPipeServer::receiveMessage(std::string& outMessage, DWOR
   return readOverlappedPipe(pipeHandle_, outMessage, timeoutMs);
 }
 
+void NamedPipeServer::disconnectClient() {
+  if (pipeHandle_ != INVALID_HANDLE_VALUE && connected_) {
+    DisconnectNamedPipe(pipeHandle_);
+    connected_ = false;
+  }
+}
+
 void NamedPipeServer::close() {
   if (pipeHandle_ != INVALID_HANDLE_VALUE) {
-    if (connected_) {
-      DisconnectNamedPipe(pipeHandle_);
-      connected_ = false;
-    }
+    disconnectClient();
     CloseHandle(pipeHandle_);
     pipeHandle_ = INVALID_HANDLE_VALUE;
   }
@@ -435,6 +554,10 @@ void NamedPipeServer::close() {
 
 bool NamedPipeServer::isOpen() const {
   return pipeHandle_ != INVALID_HANDLE_VALUE;
+}
+
+bool NamedPipeServer::isConnected() const {
+  return connected_;
 }
 
 const std::string& NamedPipeServer::pipeName() const {
@@ -513,6 +636,158 @@ void NamedPipeClient::close() {
 }
 
 bool NamedPipeClient::isConnected() const {
+  return pipeHandle_ != INVALID_HANDLE_VALUE;
+}
+
+CoordinatorPipeListener::~CoordinatorPipeListener() {
+  close();
+}
+
+bool CoordinatorPipeListener::create(const std::string& pipeName, std::string& outError) {
+  close();
+  pipeName_ = pipeName;
+
+  pipeHandle_ = CreateNamedPipeA(
+      pipeName.c_str(),
+      PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED,
+      PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
+      PIPE_UNLIMITED_INSTANCES,
+      kCoordinatorPipeBufferSize,
+      kCoordinatorPipeBufferSize,
+      kDefaultIpcTimeoutMs,
+      nullptr);
+
+  if (pipeHandle_ == INVALID_HANDLE_VALUE) {
+    DWORD err = GetLastError();
+    outError = "CreateNamedPipeA (Coordinator) failed with Win32 error " + std::to_string(err);
+    return false;
+  }
+  return true;
+}
+
+IpcOperationResult CoordinatorPipeListener::acceptClient(DWORD timeoutMs) {
+  IpcOperationResult result;
+  if (pipeHandle_ == INVALID_HANDLE_VALUE) {
+    result.errorMessage = "Coordinator pipe listener is not initialized.";
+    return result;
+  }
+
+  HANDLE eventHandle = CreateEventA(nullptr, TRUE, FALSE, nullptr);
+  if (eventHandle == nullptr) {
+    result.win32Error = GetLastError();
+    result.errorMessage = "Failed to create accept event.";
+    return result;
+  }
+
+  OVERLAPPED ov;
+  ZeroMemory(&ov, sizeof(ov));
+  ov.hEvent = eventHandle;
+
+  BOOL ok = ConnectNamedPipe(pipeHandle_, &ov);
+  if (ok) {
+    CloseHandle(eventHandle);
+    connected_ = true;
+    readBuffer_.clear();
+    result.ok = true;
+    return result;
+  }
+
+  DWORD err = GetLastError();
+  if (err == ERROR_PIPE_CONNECTED) {
+    CloseHandle(eventHandle);
+    connected_ = true;
+    readBuffer_.clear();
+    result.ok = true;
+    return result;
+  }
+
+  if (err == ERROR_IO_PENDING) {
+    DWORD waitRes = WaitForSingleObject(eventHandle, timeoutMs);
+    if (waitRes == WAIT_TIMEOUT) {
+      CancelIoEx(pipeHandle_, &ov);
+      CloseHandle(eventHandle);
+      result.timedOut = true;
+      result.errorMessage = "Timed out waiting for E2 client connection.";
+      return result;
+    }
+
+    DWORD dummy = 0;
+    if (waitRes == WAIT_OBJECT_0 && GetOverlappedResult(pipeHandle_, &ov, &dummy, FALSE)) {
+      CloseHandle(eventHandle);
+      connected_ = true;
+      readBuffer_.clear();
+      result.ok = true;
+      return result;
+    }
+    err = GetLastError();
+  }
+
+  CloseHandle(eventHandle);
+  result.win32Error = err;
+  result.errorMessage = "ConnectNamedPipe (Coordinator) failed with error " + std::to_string(err);
+  return result;
+}
+
+IpcOperationResult CoordinatorPipeListener::receiveLine(std::string& outLine, DWORD timeoutMs) {
+  outLine.clear();
+  IpcOperationResult result;
+  const ULONGLONG deadline = GetTickCount64() + timeoutMs;
+
+  while (true) {
+    size_t nlPos = readBuffer_.find('\n');
+    if (nlPos != std::string::npos) {
+      outLine = readBuffer_.substr(0, nlPos);
+      if (!outLine.empty() && outLine.back() == '\r') {
+        outLine.pop_back();
+      }
+      readBuffer_.erase(0, nlPos + 1);
+      result.ok = true;
+      return result;
+    }
+
+    const ULONGLONG now = GetTickCount64();
+    if (now >= deadline) {
+      result.timedOut = true;
+      result.errorMessage = "Timed out waiting for JSON request line from E2.";
+      return result;
+    }
+
+    DWORD remaining = static_cast<DWORD>(deadline - now);
+    std::string chunk;
+    IpcOperationResult readRes = readOverlappedPipe(pipeHandle_, chunk, remaining);
+    if (!readRes.ok) {
+      return readRes;
+    }
+    readBuffer_.append(chunk);
+  }
+}
+
+IpcOperationResult CoordinatorPipeListener::sendLine(const std::string& line, DWORD timeoutMs) {
+  std::string msg = line;
+  if (msg.empty() || msg.back() != '\n') {
+    msg.push_back('\n');
+  }
+  return writeOverlappedPipe(pipeHandle_, msg, timeoutMs);
+}
+
+void CoordinatorPipeListener::disconnectClient() {
+  if (pipeHandle_ != INVALID_HANDLE_VALUE && connected_) {
+    FlushFileBuffers(pipeHandle_);
+    DisconnectNamedPipe(pipeHandle_);
+    connected_ = false;
+    readBuffer_.clear();
+  }
+}
+
+void CoordinatorPipeListener::close() {
+  if (pipeHandle_ != INVALID_HANDLE_VALUE) {
+    disconnectClient();
+    CloseHandle(pipeHandle_);
+    pipeHandle_ = INVALID_HANDLE_VALUE;
+  }
+}
+
+bool CoordinatorPipeListener::isOpen() const {
   return pipeHandle_ != INVALID_HANDLE_VALUE;
 }
 

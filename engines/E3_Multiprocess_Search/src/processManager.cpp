@@ -44,6 +44,12 @@ bool ProcessManager::spawnWorkerWithOptions(
   std::ostringstream cmdStream;
   cmdStream << "\"" << executablePath << "\" --worker --worker-id " << workerId
             << " --task-mode " << options.taskMode;
+  if (options.persistent) {
+    cmdStream << " --persistent";
+  }
+  if (options.allowTestFaults) {
+    cmdStream << " --allow-test-faults";
+  }
   if (!options.pipeName.empty()) {
     cmdStream << " --pipe \"" << options.pipeName << "\"";
   }
@@ -52,6 +58,9 @@ bool ProcessManager::spawnWorkerWithOptions(
   }
   if (!options.sharedLogPath.empty()) {
     cmdStream << " --shared-log \"" << options.sharedLogPath << "\"";
+  }
+  if (!options.runnerScriptPath.empty()) {
+    cmdStream << " --runner \"" << options.runnerScriptPath << "\"";
   }
   if (options.syncIterations > 1) {
     cmdStream << " --sync-iters " << options.syncIterations;
@@ -99,16 +108,51 @@ bool ProcessManager::spawnWorkerWithOptions(
   return true;
 }
 
+bool ProcessManager::isWorkerAlive(int workerId) const {
+  for (const auto& worker : workers_) {
+    if (worker.workerId == workerId && worker.processHandle != nullptr) {
+      return WaitForSingleObject(worker.processHandle, 0) == WAIT_TIMEOUT;
+    }
+  }
+  return false;
+}
+
+DWORD ProcessManager::getWorkerProcessId(int workerId) const {
+  for (const auto& worker : workers_) {
+    if (worker.workerId == workerId) {
+      return worker.processId;
+    }
+  }
+  return 0;
+}
+
 void ProcessManager::terminateWorker(int workerId, DWORD exitCode) {
   for (auto& worker : workers_) {
-    if (worker.workerId == workerId &&
-        worker.processHandle != nullptr &&
-        worker.status == WorkerStatus::RUNNING) {
-      TerminateProcess(worker.processHandle, exitCode);
-      WaitForSingleObject(worker.processHandle, 2000);
+    if (worker.workerId == workerId && worker.processHandle != nullptr) {
+      if (WaitForSingleObject(worker.processHandle, 0) == WAIT_TIMEOUT) {
+        TerminateProcess(worker.processHandle, exitCode);
+        WaitForSingleObject(worker.processHandle, 2000);
+      }
       worker.status = WorkerStatus::ABNORMAL_EXIT;
       worker.exitCode = exitCode;
       worker.errorMessage = "Worker terminated due to timeout or shutdown.";
+    }
+  }
+}
+
+void ProcessManager::removeWorkerRecord(int workerId) {
+  for (auto it = workers_.begin(); it != workers_.end();) {
+    if (it->workerId == workerId) {
+      if (it->processHandle != nullptr) {
+        if (WaitForSingleObject(it->processHandle, 0) == WAIT_TIMEOUT) {
+          TerminateProcess(it->processHandle, 1);
+          WaitForSingleObject(it->processHandle, 1000);
+        }
+        CloseHandle(it->processHandle);
+      }
+      it = workers_.erase(it);
+    } else {
+      ++it;
     }
   }
 }
@@ -157,7 +201,7 @@ void ProcessManager::waitForAllWorkers(DWORD timeoutMs) {
 void ProcessManager::cleanup() {
   for (auto& worker : workers_) {
     if (worker.processHandle != nullptr) {
-      if (worker.status == WorkerStatus::RUNNING) {
+      if (WaitForSingleObject(worker.processHandle, 0) == WAIT_TIMEOUT) {
         TerminateProcess(worker.processHandle, 1);
         WaitForSingleObject(worker.processHandle, 1000);
         worker.status = WorkerStatus::ABNORMAL_EXIT;

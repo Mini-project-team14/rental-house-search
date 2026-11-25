@@ -395,10 +395,46 @@ export function validateSearchQuery(req, res, next) {
   const source = req.method === 'GET' ? req.query : req.body;
   const errors = [];
 
-  const stringFields = ['query', 'q', 'property_type', 'bhk_room_type', 'city', 'area'];
+  const stringFields = [
+    'query',
+    'q',
+    'property_type',
+    'bhk_room_type',
+    'city',
+    'area',
+    'pincode',
+    'location',
+    'sort_by',
+    'sort_order'
+  ];
   for (const field of stringFields) {
     if (source[field] !== undefined && source[field] !== null && typeof source[field] !== 'string') {
       errors.push({ field, message: `${field} must be a string.` });
+    }
+  }
+
+  let amenities;
+  if (source.amenities !== undefined && source.amenities !== null) {
+    if (Array.isArray(source.amenities)) {
+      amenities = source.amenities;
+    } else if (typeof source.amenities === 'string') {
+      amenities = source.amenities
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    } else {
+      errors.push({ field: 'amenities', message: 'amenities must be an array or comma-separated string.' });
+    }
+  }
+
+  if (source.sort_by !== undefined && source.sort_by !== null && source.sort_by !== '') {
+    if (typeof source.sort_by === 'string' && !['rent', 'property_id', 'relevance_score'].includes(source.sort_by.trim())) {
+      errors.push({ field: 'sort_by', message: 'sort_by must be one of: rent, property_id, relevance_score.' });
+    }
+  }
+  if (source.sort_order !== undefined && source.sort_order !== null && source.sort_order !== '') {
+    if (typeof source.sort_order === 'string' && !['asc', 'desc'].includes(source.sort_order.trim().toLowerCase())) {
+      errors.push({ field: 'sort_order', message: 'sort_order must be asc or desc.' });
     }
   }
 
@@ -472,8 +508,17 @@ export function validateSearchQuery(req, res, next) {
     bhk_room_type: typeof source.bhk_room_type === 'string' ? source.bhk_room_type.trim() : '',
     city: typeof source.city === 'string' ? source.city.trim() : '',
     area: typeof source.area === 'string' ? source.area.trim() : '',
+    pincode: typeof source.pincode === 'string' ? source.pincode.trim() : '',
+    location: typeof source.location === 'string' ? source.location.trim() : '',
+    amenities,
     min_rent: minRent,
     max_rent: maxRent,
+    sort_by: typeof source.sort_by === 'string' && source.sort_by.trim() ? source.sort_by.trim() : undefined,
+    sort_order: typeof source.sort_order === 'string' && source.sort_order.trim()
+      ? source.sort_order.trim().toLowerCase()
+      : undefined,
+    sort: source.sort,
+    __test_fault: source.__test_fault,
     page,
     limit
   };

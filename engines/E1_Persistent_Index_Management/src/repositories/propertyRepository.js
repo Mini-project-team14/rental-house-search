@@ -216,6 +216,29 @@ export async function findAllProperties(client = null) {
   return attachRelatedMediaAndAmenities(res.rows, client);
 }
 
+export async function findAllPropertyIds(client = null) {
+  const res = await query(
+    'SELECT property_id FROM property ORDER BY property_id',
+    [],
+    client
+  );
+  return res.rows.map((row) => row.property_id);
+}
+
+export async function findPropertiesByIds(propertyIds = [], client = null) {
+  if (!Array.isArray(propertyIds) || propertyIds.length === 0) {
+    return [];
+  }
+  const res = await query(
+    `${PROPERTY_JOIN_SELECT}
+     WHERE p.property_id = ANY($1::int[])
+     ORDER BY p.property_id`,
+    [propertyIds],
+    client
+  );
+  return attachRelatedMediaAndAmenities(res.rows, client);
+}
+
 export async function findPropertiesByOwner(ownerId, client = null) {
   const res = await query(
     `${PROPERTY_JOIN_SELECT}

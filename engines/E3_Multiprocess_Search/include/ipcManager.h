@@ -12,6 +12,7 @@ namespace e3 {
 
 constexpr DWORD kDefaultIpcTimeoutMs = 5000;
 constexpr DWORD kPipeBufferSize = 4096;
+constexpr DWORD kCoordinatorPipeBufferSize = 65536;
 
 struct TaskMessage {
   std::string taskId;
@@ -36,6 +37,13 @@ struct IpcOperationResult {
 };
 
 /**
+ * Escapes/unescapes field delimiters ('|', '\n', '\r', '%') so arbitrary JSON payloads
+ * can be safely transported inside TASK|... and RESULT|... frames.
+ */
+std::string encodePipeField(const std::string& raw);
+std::string decodePipeField(const std::string& encoded);
+
+/**
  * Serialization and strict validation helpers for IPC messages.
  */
 std::string serializeTaskMessage(const TaskMessage& msg);
@@ -50,8 +58,7 @@ bool parseResultMessage(const std::string& raw, ResultMessage& outMsg, std::stri
 std::string buildWorkerPipeName(unsigned long coordinatorPid, unsigned long runId, int workerId);
 
 /**
- * Coordinator-side Windows Named Pipe server (duplex, message-mode, overlapped I/O
- * so every connect/read/write honors the approved 5000 ms timeout cleanly).
+ * Coordinator-side Windows Named Pipe server (duplex, message-mode, overlapped I/O).
  */
 class NamedPipeServer {
 public:
@@ -68,9 +75,11 @@ public:
   IpcOperationResult waitForClient(DWORD timeoutMs = kDefaultIpcTimeoutMs);
   IpcOperationResult sendMessage(const std::string& message, DWORD timeoutMs = kDefaultIpcTimeoutMs);
   IpcOperationResult receiveMessage(std::string& outMessage, DWORD timeoutMs = kDefaultIpcTimeoutMs);
+  void disconnectClient();
   void close();
 
   bool isOpen() const;
+  bool isConnected() const;
   const std::string& pipeName() const;
 
 private:
@@ -99,6 +108,34 @@ public:
 
 private:
   HANDLE pipeHandle_ = INVALID_HANDLE_VALUE;
+};
+
+/**
+ * Persistent E2-facing Windows Named Pipe server (byte-stream mode with newline JSON framing)
+ * compatible with Node.js `net.connect("\\\\.\\pipe\\e3_coordinator")`.
+ */
+class CoordinatorPipeListener {
+public:
+  CoordinatorPipeListener() = default;
+  ~CoordinatorPipeListener();
+
+  CoordinatorPipeListener(const CoordinatorPipeListener&) = delete;
+  CoordinatorPipeListener& operator=(const CoordinatorPipeListener&) = delete;
+
+  bool create(const std::string& pipeName, std::string& outError);
+  IpcOperationResult acceptClient(DWORD timeoutMs = 500);
+  IpcOperationResult receiveLine(std::string& outLine, DWORD timeoutMs = kDefaultIpcTimeoutMs);
+  IpcOperationResult sendLine(const std::string& line, DWORD timeoutMs = kDefaultIpcTimeoutMs);
+  void disconnectClient();
+  void close();
+
+  bool isOpen() const;
+
+private:
+  HANDLE pipeHandle_ = INVALID_HANDLE_VALUE;
+  bool connected_ = false;
+  std::string pipeName_;
+  std::string readBuffer_;
 };
 
 } // namespace e3

@@ -13,6 +13,7 @@ set(E3_CORE_SOURCES
     src/workerProcess.cpp
     src/ipcManager.cpp
     src/synchronizationManager.cpp
+    src/nodeBridge.cpp
 )
 
 add_executable(e3_coordinator src/main.cpp ${E3_CORE_SOURCES})

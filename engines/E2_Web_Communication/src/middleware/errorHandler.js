@@ -124,7 +124,7 @@ export function errorHandler(err, req, res, _next) {
       res,
       err.message || 'Request timed out waiting for engine response.',
       'REQUEST_TIMEOUT',
-      null,
+      err.details || null,
       504
     );
   }

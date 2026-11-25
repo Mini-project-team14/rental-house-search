@@ -74,9 +74,18 @@ struct IpcCoordinatorReport {
   std::vector<CollectedTaskResult> results;
 };
 
+// Step 10 Persistent Coordinator Server configuration
+struct PersistentServerConfig {
+  std::string coordinatorPipeName = "\\\\.\\pipe\\e3_coordinator";
+  std::string runnerScriptPath;
+  int workerCount = 2;
+  DWORD timeoutMs = kDefaultIpcTimeoutMs; // 5000 ms
+  bool allowTestFaults = false;
+};
+
 /**
  * Coordinates worker process creation, Named Pipe IPC task/result exchange,
- * Win32 Named Mutex synchronization, and fail-fast error handling (no retry).
+ * Win32 Named Mutex synchronization, and persistent E2 <-> E3 <-> E4 search service.
  */
 class SearchCoordinator {
 public:
@@ -93,6 +102,11 @@ public:
       const std::string& executablePath,
       const std::vector<SearchTaskRequest>& tasks,
       const CoordinatorIpcOptions& options = CoordinatorIpcOptions{});
+
+  // Step 10 persistent Windows Named Pipe server on \\.\pipe\e3_coordinator
+  int runPersistentServer(
+      const std::string& executablePath,
+      const PersistentServerConfig& config);
 };
 
 } // namespace e3

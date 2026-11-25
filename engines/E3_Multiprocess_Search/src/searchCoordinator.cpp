@@ -1,14 +1,51 @@
 #include "searchCoordinator.h"
+#include "jsonMini.h"
 
 #include <atomic>
 #include <chrono>
+#include <csignal>
+#include <iostream>
 #include <set>
+#include <sstream>
 
 namespace e3 {
 
 namespace {
 std::atomic<unsigned long> gRunSequence{1};
+std::atomic<bool> gServerStopRequested{false};
+
+void handleShutdownSignal(int) {
+  gServerStopRequested.store(true);
 }
+
+std::string buildErrorJson(
+    int statusCode,
+    const std::string& code,
+    const std::string& message,
+    int failedWorkerId = 0) {
+  std::ostringstream oss;
+  oss << "{\"ok\":false,\"statusCode\":" << statusCode
+      << ",\"code\":\"" << jsonmini::escapeString(code) << "\""
+      << ",\"message\":\"" << jsonmini::escapeString(message) << "\"";
+  if (failedWorkerId > 0) {
+    oss << ",\"failed_worker_id\":" << failedWorkerId;
+  }
+  oss << "}";
+  return oss.str();
+}
+
+std::string intVectorToJsonArray(const std::vector<int>& values) {
+  std::ostringstream oss;
+  oss << "[";
+  for (size_t i = 0; i < values.size(); ++i) {
+    if (i > 0) oss << ",";
+    oss << values[i];
+  }
+  oss << "]";
+  return oss.str();
+}
+
+} // namespace
 
 std::vector<SearchTaskPlaceholder> SearchCoordinator::prepareTestTasks(int workerCount) const {
   std::vector<SearchTaskPlaceholder> tasks;
@@ -110,7 +147,6 @@ IpcCoordinatorReport SearchCoordinator::runIpcSearchWorkload(
     return report;
   }
 
-  // Prevent duplicate task IDs in a single coordinator batch
   std::set<std::string> seenTaskIds;
   struct ActiveWorkerSlot {
     int workerId = 0;
@@ -125,7 +161,6 @@ IpcCoordinatorReport SearchCoordinator::runIpcSearchWorkload(
   std::vector<ActiveWorkerSlot> slots(tasks.size());
   ProcessManager processManager;
 
-  // 1. Create Named Pipes and spawn all independent OS worker processes concurrently
   for (size_t i = 0; i < tasks.size(); ++i) {
     ActiveWorkerSlot& slot = slots[i];
     slot.workerId = static_cast<int>(i + 1);
@@ -164,7 +199,6 @@ IpcCoordinatorReport SearchCoordinator::runIpcSearchWorkload(
     }
   }
 
-  // 2. Distribute tasks over Named Pipes (5000 ms timeout, fail-fast, no automatic retry)
   const auto ipcStart = std::chrono::steady_clock::now();
   for (auto& slot : slots) {
     if (!slot.pipeCreated || !slot.spawned) {
@@ -201,7 +235,6 @@ IpcCoordinatorReport SearchCoordinator::runIpcSearchWorkload(
     slot.taskSent = true;
   }
 
-  // 3. Collect and validate results from workers, synchronizing aggregation under Win32 Named Mutex
   std::vector<CollectedTaskResult> collectedResults;
   collectedResults.reserve(slots.size());
 
@@ -249,7 +282,6 @@ IpcCoordinatorReport SearchCoordinator::runIpcSearchWorkload(
 
     slot.pipeServer.close();
 
-    // Protect shared result aggregation with Win32 Named Mutex
     MutexAcquireResult lockRes = coordinatorMutex.acquire(options.timeoutMs);
     report.totalSyncWaitMs += lockRes.waitTimeMs;
     if (lockRes.abandoned) {
@@ -268,7 +300,6 @@ IpcCoordinatorReport SearchCoordinator::runIpcSearchWorkload(
   report.ipcCommunicationMs =
       std::chrono::duration<double, std::milli>(ipcEnd - ipcStart).count();
 
-  // 4. Wait for child processes to finish cleanly and correlate OS exit statuses
   processManager.waitForAllWorkers(options.timeoutMs);
   const auto& procWorkers = processManager.getWorkers();
 
@@ -302,7 +333,6 @@ IpcCoordinatorReport SearchCoordinator::runIpcSearchWorkload(
 
   report.results = std::move(collectedResults);
 
-  // 5. Release all child handles and Win32 Named Mutex
   processManager.cleanup();
   coordinatorMutex.close();
 
@@ -321,6 +351,551 @@ IpcCoordinatorReport SearchCoordinator::runIpcSearchWorkload(
       std::chrono::duration<double, std::milli>(totalEnd - totalStart).count();
 
   return report;
+}
+
+int SearchCoordinator::runPersistentServer(
+    const std::string& executablePath,
+    const PersistentServerConfig& config) {
+  if (config.workerCount <= 0 || config.runnerScriptPath.empty()) {
+    std::cerr << "[E3 Server] Invalid workerCount or missing E4 runnerScriptPath.\n";
+    return 1;
+  }
+
+  gServerStopRequested.store(false);
+  std::signal(SIGINT, handleShutdownSignal);
+  std::signal(SIGTERM, handleShutdownSignal);
+
+  const DWORD coordinatorPid = GetCurrentProcessId();
+  const unsigned long runId = gRunSequence.fetch_add(1);
+  const std::string mutexName = buildLocalMutexName(coordinatorPid, runId);
+
+  NamedMutex aggregationMutex;
+  std::string mutexErr;
+  if (!aggregationMutex.createOrOpen(mutexName, mutexErr)) {
+    std::cerr << "[E3 Server] Failed to create Win32 Named Mutex: " << mutexErr << '\n';
+    return 1;
+  }
+
+  CoordinatorPipeListener pipeListener;
+  std::string listenerErr;
+  if (!pipeListener.create(config.coordinatorPipeName, listenerErr)) {
+    std::cerr << "[E3 Server] Failed to create coordinator pipe "
+              << config.coordinatorPipeName << ": " << listenerErr << '\n';
+    return 1;
+  }
+
+  struct PersistentWorkerSlot {
+    int workerId = 0;
+    NamedPipeServer pipeServer;
+    std::string pipeName;
+    bool ready = false;
+  };
+
+  std::vector<PersistentWorkerSlot> workers(static_cast<size_t>(config.workerCount));
+  ProcessManager processManager;
+
+  auto startWorkerSlot = [&](PersistentWorkerSlot& slot) -> bool {
+    slot.pipeServer.close();
+    processManager.removeWorkerRecord(slot.workerId);
+
+    const unsigned long slotSeq = gRunSequence.fetch_add(1);
+    slot.pipeName = buildWorkerPipeName(coordinatorPid, slotSeq, slot.workerId);
+    std::string pipeErr;
+    if (!slot.pipeServer.create(slot.pipeName, pipeErr)) {
+      slot.ready = false;
+      return false;
+    }
+
+    WorkerLaunchOptions launchOpts;
+    launchOpts.persistent = true;
+    launchOpts.allowTestFaults = config.allowTestFaults;
+    launchOpts.taskMode = "normal";
+    launchOpts.pipeName = slot.pipeName;
+    launchOpts.mutexName = mutexName;
+    launchOpts.runnerScriptPath = config.runnerScriptPath;
+
+    if (!processManager.spawnWorkerWithOptions(executablePath, slot.workerId, launchOpts)) {
+      slot.pipeServer.close();
+      slot.ready = false;
+      return false;
+    }
+
+    IpcOperationResult connRes = slot.pipeServer.waitForClient(config.timeoutMs);
+    if (!connRes.ok) {
+      processManager.terminateWorker(slot.workerId, 124);
+      slot.pipeServer.close();
+      slot.ready = false;
+      return false;
+    }
+
+    slot.ready = true;
+    return true;
+  };
+
+  // Start all persistent C++ worker processes (each keeps 1 persistent Node E4 runner alive)
+  for (int i = 0; i < config.workerCount; ++i) {
+    workers[static_cast<size_t>(i)].workerId = i + 1;
+    if (!startWorkerSlot(workers[static_cast<size_t>(i)])) {
+      std::cerr << "[E3 Server] Failed to start persistent Worker " << (i + 1) << ".\n";
+      processManager.cleanup();
+      pipeListener.close();
+      aggregationMutex.close();
+      return 1;
+    }
+  }
+
+  std::cout << "[E3 Server] Listening on " << config.coordinatorPipeName
+            << " (PID=" << coordinatorPid << ", workers=" << config.workerCount
+            << ", timeout_ms=" << config.timeoutMs << ", retry=0).\n";
+  std::cout.flush();
+
+  unsigned long requestSeq = 1;
+
+  while (!gServerStopRequested.load()) {
+    IpcOperationResult acceptRes = pipeListener.acceptClient(250);
+    if (!acceptRes.ok) {
+      if (acceptRes.timedOut) {
+        continue;
+      }
+      std::cerr << "[E3 Server] Accept failed: " << acceptRes.errorMessage << '\n';
+      break;
+    }
+
+    std::string requestLine;
+    IpcOperationResult readRes = pipeListener.receiveLine(requestLine, config.timeoutMs);
+    if (!readRes.ok) {
+      pipeListener.sendLine(
+          buildErrorJson(readRes.timedOut ? 504 : 400,
+                         readRes.timedOut ? "REQUEST_TIMEOUT" : "VALIDATION_ERROR",
+                         readRes.errorMessage),
+          config.timeoutMs);
+      pipeListener.disconnectClient();
+      continue;
+    }
+
+    std::string op = "search";
+    jsonmini::extractTopLevelString(requestLine, "op", op);
+
+    if (op == "ping" || op == "health") {
+      std::ostringstream oss;
+      oss << "{\"ok\":true,\"status\":\"ready\",\"coordinator_pid\":" << coordinatorPid
+          << ",\"worker_count\":" << config.workerCount
+          << ",\"timeout_ms\":" << config.timeoutMs
+          << ",\"retry_count\":0}";
+      pipeListener.sendLine(oss.str(), config.timeoutMs);
+      pipeListener.disconnectClient();
+      continue;
+    }
+
+    if (op == "shutdown") {
+      pipeListener.sendLine("{\"ok\":true,\"shutdown\":true}", config.timeoutMs);
+      pipeListener.disconnectClient();
+      break;
+    }
+
+    // Extract search_request object (fall back to whole JSON if op=="search" wasn't wrapped)
+    std::string searchRequestJson;
+    if (!jsonmini::extractTopLevelRaw(requestLine, "search_request", searchRequestJson)) {
+      searchRequestJson = requestLine;
+    }
+
+    // Optional test fault configuration (active only when --allow-test-faults is enabled)
+    int faultWorkerId = 0;
+    std::string faultMode;
+    if (config.allowTestFaults) {
+      std::string faultJson;
+      if (jsonmini::extractTopLevelRaw(requestLine, "__test_fault", faultJson)) {
+        jsonmini::extractTopLevelInt(faultJson, "worker_id", faultWorkerId);
+        jsonmini::extractTopLevelString(faultJson, "mode", faultMode);
+      }
+    }
+
+    const auto searchStart = std::chrono::steady_clock::now();
+    const unsigned long currentReqId = requestSeq++;
+
+    // Ensure all persistent workers are alive before starting (never retrying failed requests!)
+    bool poolHealthy = true;
+    int unhealthyWorkerId = 0;
+    for (auto& slot : workers) {
+      if (!slot.ready || !processManager.isWorkerAlive(slot.workerId)) {
+        if (!startWorkerSlot(slot)) {
+          poolHealthy = false;
+          unhealthyWorkerId = slot.workerId;
+          break;
+        }
+      }
+    }
+
+    if (!poolHealthy) {
+      pipeListener.sendLine(
+          buildErrorJson(
+              503,
+              "ENGINE_UNAVAILABLE",
+              "Worker " + std::to_string(unhealthyWorkerId) + " is unavailable.",
+              unhealthyWorkerId),
+          config.timeoutMs);
+      pipeListener.disconnectClient();
+      continue;
+    }
+
+    // Step 1: Query E1 property IDs via Worker 1 so IDs can be partitioned across all workers
+    std::vector<int> allPropertyIds;
+    {
+      const std::string idTaskId = "req-" + std::to_string(currentReqId) + "-ids";
+      const std::string idPayload = encodePipeField("{\"op\":\"get_ids\"}");
+      const std::string taskFrame = serializeTaskMessage(TaskMessage{idTaskId, 1, idPayload});
+      IpcOperationResult sendRes = workers[0].pipeServer.sendMessage(taskFrame, config.timeoutMs);
+      std::string replyRaw;
+      IpcOperationResult recvRes = sendRes.ok
+          ? workers[0].pipeServer.receiveMessage(replyRaw, config.timeoutMs)
+          : sendRes;
+
+      if (!recvRes.ok) {
+        if (recvRes.timedOut) {
+          processManager.terminateWorker(1, 124);
+        }
+        workers[0].ready = false;
+        pipeListener.sendLine(
+            buildErrorJson(
+                recvRes.timedOut ? 504 : 503,
+                recvRes.timedOut ? "REQUEST_TIMEOUT" : "ENGINE_UNAVAILABLE",
+                "Worker 1 failed retrieving property IDs from E1: " + recvRes.errorMessage,
+                1),
+            config.timeoutMs);
+        pipeListener.disconnectClient();
+        continue;
+      }
+
+      ResultMessage idMsg;
+      std::string parseErr;
+      if (!parseResultMessage(replyRaw, idMsg, parseErr) || idMsg.taskId != idTaskId) {
+        workers[0].ready = false;
+        pipeListener.sendLine(
+            buildErrorJson(503, "ENGINE_UNAVAILABLE", "Invalid E1 property ID response from Worker 1.", 1),
+            config.timeoutMs);
+        pipeListener.disconnectClient();
+        continue;
+      }
+
+      const std::string idJson = decodePipeField(idMsg.summary);
+      if (idMsg.status != "OK") {
+        std::string errCode = "DATA_PROVIDER_ERROR";
+        std::string errMsg = "E1 property ID lookup failed.";
+        jsonmini::extractTopLevelString(idJson, "code", errCode);
+        jsonmini::extractTopLevelString(idJson, "message", errMsg);
+        int statusCode = (errCode == "DATABASE_UNAVAILABLE") ? 503 : 500;
+        pipeListener.sendLine(buildErrorJson(statusCode, errCode, errMsg, 1), config.timeoutMs);
+        pipeListener.disconnectClient();
+        continue;
+      }
+
+      jsonmini::extractTopLevelIntArray(idJson, "property_ids", allPropertyIds);
+    }
+
+    // Step 2: Partition property IDs evenly across workers (round-robin)
+    std::vector<std::vector<int>> shards(static_cast<size_t>(config.workerCount));
+    for (size_t idx = 0; idx < allPropertyIds.size(); ++idx) {
+      shards[idx % static_cast<size_t>(config.workerCount)].push_back(allPropertyIds[idx]);
+    }
+
+    // Step 3: Dispatch search_shard simultaneously to all workers over Windows Named Pipes
+    std::vector<std::string> taskIds(static_cast<size_t>(config.workerCount));
+    std::vector<bool> dispatched(static_cast<size_t>(config.workerCount), false);
+    bool dispatchFailed = false;
+    std::string failureJson;
+
+    for (int i = 0; i < config.workerCount; ++i) {
+      PersistentWorkerSlot& slot = workers[static_cast<size_t>(i)];
+      taskIds[static_cast<size_t>(i)] =
+          "req-" + std::to_string(currentReqId) + "-w" + std::to_string(slot.workerId);
+
+      std::ostringstream payloadOss;
+      payloadOss << "{\"op\":\"search_shard\",\"property_ids\":"
+                 << intVectorToJsonArray(shards[static_cast<size_t>(i)])
+                 << ",\"search_request\":" << searchRequestJson;
+      if (config.allowTestFaults && faultWorkerId == slot.workerId && !faultMode.empty()) {
+        payloadOss << ",\"__worker_fault\":\"" << jsonmini::escapeString(faultMode) << "\"";
+      }
+      payloadOss << "}";
+
+      const std::string taskFrame = serializeTaskMessage(TaskMessage{
+          taskIds[static_cast<size_t>(i)],
+          slot.workerId,
+          encodePipeField(payloadOss.str())});
+
+      IpcOperationResult sendRes = slot.pipeServer.sendMessage(taskFrame, config.timeoutMs);
+      if (!sendRes.ok) {
+        if (sendRes.timedOut) {
+          processManager.terminateWorker(slot.workerId, 124);
+        }
+        slot.ready = false;
+        dispatchFailed = true;
+        failureJson = buildErrorJson(
+            sendRes.timedOut ? 504 : 503,
+            sendRes.timedOut ? "REQUEST_TIMEOUT" : "ENGINE_UNAVAILABLE",
+            "Failed dispatching search task to Worker " + std::to_string(slot.workerId) +
+                ": " + sendRes.errorMessage,
+            slot.workerId);
+        break;
+      }
+      dispatched[static_cast<size_t>(i)] = true;
+    }
+
+    // Step 4: Collect responses (5000 ms timeout, no retry, Win32 Named Mutex for shared aggregation)
+    std::vector<std::string> aggregatedItemObjects;
+    std::vector<unsigned long> workerPids;
+    int abandonedRecoveries = 0;
+
+    for (int i = 0; i < config.workerCount; ++i) {
+      if (!dispatched[static_cast<size_t>(i)]) {
+        continue;
+      }
+
+      PersistentWorkerSlot& slot = workers[static_cast<size_t>(i)];
+      std::string rawReply;
+      IpcOperationResult recvRes = slot.pipeServer.receiveMessage(rawReply, config.timeoutMs);
+
+      if (dispatchFailed) {
+        // Drain remaining workers if an earlier worker already failed dispatch
+        if (!recvRes.ok) {
+          if (recvRes.timedOut) {
+            processManager.terminateWorker(slot.workerId, 124);
+          }
+          slot.ready = false;
+        }
+        continue;
+      }
+
+      if (!recvRes.ok) {
+        if (recvRes.timedOut) {
+          processManager.terminateWorker(slot.workerId, 124);
+        }
+        slot.ready = false;
+        dispatchFailed = true;
+        failureJson = buildErrorJson(
+            recvRes.timedOut ? 504 : 503,
+            recvRes.timedOut ? "REQUEST_TIMEOUT" : "ENGINE_UNAVAILABLE",
+            "Worker " + std::to_string(slot.workerId) +
+                (recvRes.timedOut ? " timed out after 5000 ms." : " disconnected or crashed: " + recvRes.errorMessage),
+            slot.workerId);
+        continue;
+      }
+
+      ResultMessage parsed;
+      std::string parseErr;
+      if (!parseResultMessage(rawReply, parsed, parseErr) ||
+          parsed.taskId != taskIds[static_cast<size_t>(i)] ||
+          parsed.workerId != slot.workerId) {
+        slot.ready = false;
+        dispatchFailed = true;
+        failureJson = buildErrorJson(
+            503,
+            "ENGINE_UNAVAILABLE",
+            "Worker " + std::to_string(slot.workerId) + " returned an invalid IPC message: " + parseErr,
+            slot.workerId);
+        continue;
+      }
+
+      const std::string replyJson = decodePipeField(parsed.summary);
+      if (parsed.status != "OK") {
+        std::string errCode = "ENGINE_UNAVAILABLE";
+        std::string errMsg = "Worker " + std::to_string(slot.workerId) + " failed executing search shard.";
+        jsonmini::extractTopLevelString(replyJson, "code", errCode);
+        jsonmini::extractTopLevelString(replyJson, "message", errMsg);
+        int statusCode = 503;
+        if (errCode == "VALIDATION_ERROR") statusCode = 400;
+        else if (errCode == "REQUEST_TIMEOUT") statusCode = 504;
+
+        dispatchFailed = true;
+        failureJson = buildErrorJson(statusCode, errCode, errMsg, slot.workerId);
+        continue;
+      }
+
+      std::string itemsRaw;
+      if (!jsonmini::extractTopLevelRaw(replyJson, "items", itemsRaw) ||
+          itemsRaw.size() < 2 || itemsRaw.front() != '[' || itemsRaw.back() != ']') {
+        dispatchFailed = true;
+        failureJson = buildErrorJson(
+            503,
+            "ENGINE_UNAVAILABLE",
+            "Worker " + std::to_string(slot.workerId) + " returned malformed items array.",
+            slot.workerId);
+        continue;
+      }
+
+      // Synchronize shared result aggregation using Win32 Named Mutex
+      MutexAcquireResult lockRes = aggregationMutex.acquire(config.timeoutMs);
+      if (lockRes.abandoned) {
+        abandonedRecoveries += 1;
+      }
+      if (!lockRes.acquired) {
+        dispatchFailed = true;
+        failureJson = buildErrorJson(
+            504,
+            "REQUEST_TIMEOUT",
+            "Failed acquiring Win32 Named Mutex during result aggregation: " + lockRes.errorMessage,
+            slot.workerId);
+        continue;
+      }
+
+      workerPids.push_back(parsed.processId);
+      const std::string inner = itemsRaw.substr(1, itemsRaw.size() - 2);
+      if (!inner.empty()) {
+        // Split top-level objects inside items JSON array
+        size_t pos = 0;
+        while (pos < inner.size()) {
+          pos = jsonmini::skipWhitespace(inner, pos);
+          if (pos >= inner.size()) break;
+          if (inner[pos] == ',') {
+            pos += 1;
+            continue;
+          }
+          size_t objEnd = jsonmini::findValueEnd(inner, pos);
+          if (objEnd == std::string::npos) break;
+          aggregatedItemObjects.push_back(inner.substr(pos, objEnd - pos));
+          pos = objEnd;
+        }
+      }
+
+      aggregationMutex.release();
+    }
+
+    if (dispatchFailed) {
+      pipeListener.sendLine(failureJson, config.timeoutMs);
+      pipeListener.disconnectClient();
+      // Respawn any dead worker slots for subsequent requests (without retrying the failed search)
+      for (auto& slot : workers) {
+        if (!slot.ready || !processManager.isWorkerAlive(slot.workerId)) {
+          startWorkerSlot(slot);
+        }
+      }
+      continue;
+    }
+
+    // Step 5: Combine aggregated items using E4 PropertyHashTable + Quick Sort (when requested)
+    std::ostringstream combinedItemsArray;
+    combinedItemsArray << "[";
+    for (size_t k = 0; k < aggregatedItemObjects.size(); ++k) {
+      if (k > 0) combinedItemsArray << ",";
+      combinedItemsArray << aggregatedItemObjects[k];
+    }
+    combinedItemsArray << "]";
+
+    std::ostringstream combinePayload;
+    combinePayload << "{\"op\":\"combine\",\"search_request\":" << searchRequestJson
+                   << ",\"items\":" << combinedItemsArray.str() << "}";
+
+    const std::string combineTaskId = "req-" + std::to_string(currentReqId) + "-combine";
+    const std::string combineFrame = serializeTaskMessage(TaskMessage{
+        combineTaskId,
+        1,
+        encodePipeField(combinePayload.str())});
+
+    IpcOperationResult combSend = workers[0].pipeServer.sendMessage(combineFrame, config.timeoutMs);
+    std::string combRawReply;
+    IpcOperationResult combRecv = combSend.ok
+        ? workers[0].pipeServer.receiveMessage(combRawReply, config.timeoutMs)
+        : combSend;
+
+    if (!combRecv.ok) {
+      if (combRecv.timedOut) {
+        processManager.terminateWorker(1, 124);
+      }
+      workers[0].ready = false;
+      pipeListener.sendLine(
+          buildErrorJson(
+              combRecv.timedOut ? 504 : 503,
+              combRecv.timedOut ? "REQUEST_TIMEOUT" : "ENGINE_UNAVAILABLE",
+              "Failed during E4 result combination on Worker 1: " + combRecv.errorMessage,
+              1),
+          config.timeoutMs);
+      pipeListener.disconnectClient();
+      continue;
+    }
+
+    ResultMessage combParsed;
+    std::string combParseErr;
+    if (!parseResultMessage(combRawReply, combParsed, combParseErr) ||
+        combParsed.taskId != combineTaskId ||
+        combParsed.status != "OK") {
+      pipeListener.sendLine(
+          buildErrorJson(503, "ENGINE_UNAVAILABLE", "E4 combination failed on Worker 1.", 1),
+          config.timeoutMs);
+      pipeListener.disconnectClient();
+      continue;
+    }
+
+    const std::string combJson = decodePipeField(combParsed.summary);
+    std::string totalResultsRaw = "0";
+    std::string pageRaw = "1";
+    std::string limitRaw = "20";
+    std::string sortAppliedRaw = "null";
+    std::string dsaMetaRaw = "{}";
+    std::string finalItemsRaw = "[]";
+    std::string queryStr;
+
+    jsonmini::extractTopLevelRaw(combJson, "total_results", totalResultsRaw);
+    jsonmini::extractTopLevelRaw(combJson, "page", pageRaw);
+    jsonmini::extractTopLevelRaw(combJson, "limit", limitRaw);
+    jsonmini::extractTopLevelRaw(combJson, "sort_applied", sortAppliedRaw);
+    jsonmini::extractTopLevelRaw(combJson, "dsa_metadata", dsaMetaRaw);
+    jsonmini::extractTopLevelRaw(combJson, "items", finalItemsRaw);
+    jsonmini::extractTopLevelString(searchRequestJson, "query", queryStr);
+
+    const auto searchEnd = std::chrono::steady_clock::now();
+    const double totalMs =
+        std::chrono::duration<double, std::milli>(searchEnd - searchStart).count();
+
+    std::ostringstream workerPidsJson;
+    workerPidsJson << "[";
+    for (size_t idx = 0; idx < workerPids.size(); ++idx) {
+      if (idx > 0) workerPidsJson << ",";
+      workerPidsJson << workerPids[idx];
+    }
+    workerPidsJson << "]";
+
+    std::ostringstream finalResponse;
+    finalResponse << "{\"ok\":true,\"data\":{"
+                  << "\"query\":\"" << jsonmini::escapeString(queryStr) << "\","
+                  << "\"total_results\":" << totalResultsRaw << ","
+                  << "\"page\":" << pageRaw << ","
+                  << "\"limit\":" << limitRaw << ","
+                  << "\"sort_applied\":" << sortAppliedRaw << ","
+                  << "\"engine_source\":\"E3_Multiprocess_Search -> E4_Search_and_Ranking -> E1_Persistent_Index_Management\","
+                  << "\"ipc_mechanism\":\"WINDOWS_NAMED_PIPES\","
+                  << "\"sync_mechanism\":\"WIN32_NAMED_MUTEX\","
+                  << "\"worker_count\":" << config.workerCount << ","
+                  << "\"worker_pids\":" << workerPidsJson.str() << ","
+                  << "\"abandoned_mutex_recoveries\":" << abandonedRecoveries << ","
+                  << "\"dsa_metadata\":" << dsaMetaRaw << ","
+                  << "\"execution_time_ms\":" << totalMs << ","
+                  << "\"items\":" << finalItemsRaw
+                  << "}}";
+
+    pipeListener.sendLine(finalResponse.str(), config.timeoutMs);
+    pipeListener.disconnectClient();
+  }
+
+  // Graceful shutdown of all persistent workers and Node.js E4 runners
+  for (auto& slot : workers) {
+    if (slot.ready && slot.pipeServer.isOpen()) {
+      const std::string stopFrame = serializeTaskMessage(TaskMessage{
+          "shutdown-" + std::to_string(slot.workerId),
+          slot.workerId,
+          "SHUTDOWN"});
+      slot.pipeServer.sendMessage(stopFrame, 1000);
+      std::string dummy;
+      slot.pipeServer.receiveMessage(dummy, 1000);
+    }
+    slot.pipeServer.close();
+  }
+
+  processManager.waitForAllWorkers(2000);
+  processManager.cleanup();
+  pipeListener.close();
+  aggregationMutex.close();
+  std::cout << "[E3 Server] Stopped gracefully.\n";
+  return 0;
 }
 
 } // namespace e3

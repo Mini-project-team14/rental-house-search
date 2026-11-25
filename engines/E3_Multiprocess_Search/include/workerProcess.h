@@ -11,7 +11,10 @@ struct WorkerTaskConfig {
   std::string pipeName;
   std::string mutexName;
   std::string sharedLogPath;
+  std::string runnerScriptPath;
   int syncIterations = 1;
+  bool persistent = false;
+  bool allowTestFaults = false;
 };
 
 /**
@@ -20,14 +23,14 @@ struct WorkerTaskConfig {
 bool isWorkerInvocation(int argc, char* argv[]);
 
 /**
- * Parses worker CLI flags (--worker-id, --task-mode, --pipe, --mutex, --shared-log, --sync-iters).
+ * Parses worker CLI flags.
  */
 bool parseWorkerArgs(int argc, char* argv[], WorkerTaskConfig& outConfig, std::string& outError);
 
 /**
  * Executes the worker task inside an independent OS child process.
- * When `pipeName` is set, receives TaskMessage via Named Pipe, optionally writes to a
- * shared resource synchronized by Win32 Named Mutex, and sends ResultMessage back.
+ * In persistent mode, launches one persistent Node.js E4 runner via Win32 CreateProcessW
+ * and processes multiple tasks over Named Pipes.
  */
 int executeWorkerTask(const WorkerTaskConfig& config);
 

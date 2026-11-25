@@ -21,14 +21,26 @@ export async function search(req, res, next) {
         bhk_room_type: searchParams.bhk_room_type || undefined,
         city: searchParams.city || undefined,
         area: searchParams.area || undefined,
+        pincode: searchParams.pincode || undefined,
+        location: searchParams.location || undefined,
+        amenities: searchParams.amenities,
         min_rent: searchParams.min_rent,
         max_rent: searchParams.max_rent
       },
+      sort: searchParams.sort || (
+        searchParams.sort_by
+          ? { by: searchParams.sort_by, order: searchParams.sort_order || 'asc' }
+          : undefined
+      ),
       pagination: {
         page: searchParams.page ?? 1,
         limit: searchParams.limit ?? 20
       }
     };
+
+    if (searchParams.__test_fault) {
+      searchRequest.__test_fault = searchParams.__test_fault;
+    }
 
     const searchResult = await searchService.executeSearch(searchRequest);
     return successResponse(res, searchResult, 'Search executed successfully.');

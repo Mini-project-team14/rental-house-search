@@ -19,6 +19,7 @@ before(async () => {
 
 after(async () => {
   searchService.resetSearchAdapter();
+  searchService.setCoordinatorPipeOverride(null);
   await new Promise((resolve) => server.close(resolve));
 });
 
@@ -82,6 +83,7 @@ test('D4. Search Routes: GET /api/search rejects negative min_rent', async () =>
 
 test('D5. Search Routes: Returns 503 ENGINE_UNAVAILABLE when downstream engine is not connected', async () => {
   searchService.resetSearchAdapter();
+  searchService.setCoordinatorPipeOverride('\\\\.\\pipe\\e3_test_unavailable_pipe');
 
   const res = await fetch(`${baseUrl}/api/search?query=apartment`);
   assert.equal(res.status, 503);

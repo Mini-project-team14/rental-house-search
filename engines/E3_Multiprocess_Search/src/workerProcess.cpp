@@ -1,5 +1,7 @@
 #include "workerProcess.h"
 #include "ipcManager.h"
+#include "jsonMini.h"
+#include "nodeBridge.h"
 #include "synchronizationManager.h"
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -80,6 +82,155 @@ bool appendSynchronizedRecord(
   return true;
 }
 
+int runPersistentWorker(const WorkerTaskConfig& config, DWORD pid) {
+  if (config.pipeName.empty() || config.runnerScriptPath.empty()) {
+    std::cerr << "[Worker " << config.workerId
+              << "] Persistent mode requires --pipe and --runner.\n";
+    return 1;
+  }
+
+  // Launch ONE persistent Node.js E4 runner via Win32 CreateProcessW + anonymous pipes
+  NodeBridge nodeBridge;
+  std::string bridgeErr;
+  if (!nodeBridge.start(config.runnerScriptPath, bridgeErr)) {
+    std::cerr << "[Worker " << config.workerId << "] Failed to start Node E4 runner: "
+              << bridgeErr << '\n';
+    return 3;
+  }
+
+  // Warm-up ping to ensure Node.js runner is responsive
+  std::string pingReply;
+  bool pingTimedOut = false;
+  if (!nodeBridge.sendJsonRequest("{\"op\":\"ping\"}", pingReply, kDefaultIpcTimeoutMs, pingTimedOut, bridgeErr)) {
+    std::cerr << "[Worker " << config.workerId << "] Node E4 ping failed: " << bridgeErr << '\n';
+    nodeBridge.stop();
+    return 3;
+  }
+
+  NamedPipeClient pipeClient;
+  IpcOperationResult connRes = pipeClient.connect(config.pipeName, kDefaultIpcTimeoutMs);
+  if (!connRes.ok) {
+    std::cerr << "[Worker " << config.workerId << "] Named Pipe connect failed: "
+              << connRes.errorMessage << '\n';
+    nodeBridge.stop();
+    return 3;
+  }
+
+  std::cout << "[Worker " << config.workerId << "] Persistent worker ready (C++ PID="
+            << pid << ", Node E4 PID=" << nodeBridge.nodeProcessId() << ").\n";
+
+  while (true) {
+    std::string rawTask;
+    IpcOperationResult recvRes = pipeClient.receiveMessage(rawTask, INFINITE);
+    if (!recvRes.ok) {
+      break;
+    }
+
+    TaskMessage task;
+    std::string parseError;
+    if (!parseTaskMessage(rawTask, task, parseError)) {
+      ResultMessage errRes{
+          "unknown",
+          config.workerId,
+          pid,
+          "FAIL",
+          encodePipeField("{\"ok\":false,\"code\":\"VALIDATION_ERROR\",\"message\":\"" +
+                          jsonmini::escapeString(parseError) + "\"}")};
+      pipeClient.sendMessage(serializeResultMessage(errRes), kDefaultIpcTimeoutMs);
+      continue;
+    }
+
+    const std::string decodedPayload = decodePipeField(task.payload);
+
+    if (decodedPayload == "SHUTDOWN") {
+      ResultMessage ack{
+          task.taskId,
+          config.workerId,
+          pid,
+          "OK",
+          encodePipeField("{\"ok\":true,\"shutdown\":true}")};
+      pipeClient.sendMessage(serializeResultMessage(ack), kDefaultIpcTimeoutMs);
+      break;
+    }
+
+    // Controlled fault injection only when explicitly enabled for Step 10 failure tests
+    if (config.allowTestFaults) {
+      std::string faultMode;
+      if (jsonmini::extractTopLevelString(decodedPayload, "__worker_fault", faultMode)) {
+        if (faultMode == "hang") {
+          Sleep(6500);
+          continue;
+        }
+        if (faultMode == "crash") {
+          TerminateProcess(GetCurrentProcess(), 99);
+          return 99;
+        }
+        if (faultMode == "invalid_msg") {
+          pipeClient.sendMessage("CORRUPT_WORKER_IPC_FRAME\n", kDefaultIpcTimeoutMs);
+          continue;
+        }
+        if (faultMode == "fail") {
+          ResultMessage failRes{
+              task.taskId,
+              config.workerId,
+              pid,
+              "FAIL",
+              encodePipeField("{\"ok\":false,\"code\":\"ENGINE_UNAVAILABLE\",\"message\":\"Simulated worker execution failure\"}")};
+          pipeClient.sendMessage(serializeResultMessage(failRes), kDefaultIpcTimeoutMs);
+          continue;
+        }
+      }
+    }
+
+    // Forward JSON command to the persistent Node.js E4 runner
+    std::string nodeReply;
+    bool timedOut = false;
+    std::string nodeErr;
+    bool ok = nodeBridge.sendJsonRequest(
+        decodedPayload,
+        nodeReply,
+        kDefaultIpcTimeoutMs,
+        timedOut,
+        nodeErr);
+
+    if (!ok) {
+      const std::string code = timedOut ? "REQUEST_TIMEOUT" : "ENGINE_UNAVAILABLE";
+      const std::string errJson =
+          "{\"ok\":false,\"code\":\"" + code + "\",\"message\":\"" +
+          jsonmini::escapeString(nodeErr) + "\"}";
+      ResultMessage failRes{
+          task.taskId,
+          config.workerId,
+          pid,
+          "FAIL",
+          encodePipeField(errJson)};
+      pipeClient.sendMessage(serializeResultMessage(failRes), kDefaultIpcTimeoutMs);
+      continue;
+    }
+
+    bool replyOk = false;
+    jsonmini::extractTopLevelBool(nodeReply, "ok", replyOk);
+
+    ResultMessage msg{
+        task.taskId,
+        config.workerId,
+        pid,
+        replyOk ? "OK" : "FAIL",
+        encodePipeField(nodeReply)};
+
+    IpcOperationResult sendRes = pipeClient.sendMessage(
+        serializeResultMessage(msg),
+        kDefaultIpcTimeoutMs);
+    if (!sendRes.ok) {
+      break;
+    }
+  }
+
+  pipeClient.close();
+  nodeBridge.stop();
+  return 0;
+}
+
 } // namespace
 
 bool isWorkerInvocation(int argc, char* argv[]) {
@@ -99,6 +250,10 @@ bool parseWorkerArgs(int argc, char* argv[], WorkerTaskConfig& outConfig, std::s
     std::string arg = argv[i];
     if (arg == "--worker") {
       continue;
+    } else if (arg == "--persistent") {
+      outConfig.persistent = true;
+    } else if (arg == "--allow-test-faults") {
+      outConfig.allowTestFaults = true;
     } else if (arg == "--worker-id") {
       if (i + 1 >= argc) {
         outError = "Missing value after --worker-id.";
@@ -144,6 +299,12 @@ bool parseWorkerArgs(int argc, char* argv[], WorkerTaskConfig& outConfig, std::s
         return false;
       }
       outConfig.sharedLogPath = argv[++i];
+    } else if (arg == "--runner") {
+      if (i + 1 >= argc) {
+        outError = "Missing value after --runner.";
+        return false;
+      }
+      outConfig.runnerScriptPath = argv[++i];
     } else if (arg == "--sync-iters") {
       if (i + 1 >= argc) {
         outError = "Missing value after --sync-iters.";
@@ -177,6 +338,11 @@ int executeWorkerTask(const WorkerTaskConfig& config) {
   }
 
   const DWORD pid = GetCurrentProcessId();
+
+  if (config.persistent) {
+    return runPersistentWorker(config, pid);
+  }
+
   std::cout << "[Worker " << config.workerId << "] Started independent OS process (PID="
             << pid << ", mode=" << config.taskMode << ").\n";
 
@@ -233,7 +399,7 @@ int executeWorkerTask(const WorkerTaskConfig& config) {
     return 0;
   }
 
-  // Step 9 IPC Mode: Connect to Coordinator Named Pipe
+  // Step 9 single-task IPC Mode
   NamedPipeClient pipeClient;
   IpcOperationResult connRes = pipeClient.connect(config.pipeName, kDefaultIpcTimeoutMs);
   if (!connRes.ok) {
@@ -242,7 +408,6 @@ int executeWorkerTask(const WorkerTaskConfig& config) {
     return 3;
   }
 
-  // Receive TaskMessage from Coordinator
   std::string rawTask;
   IpcOperationResult recvRes = pipeClient.receiveMessage(rawTask, kDefaultIpcTimeoutMs);
   if (!recvRes.ok) {
@@ -264,7 +429,6 @@ int executeWorkerTask(const WorkerTaskConfig& config) {
     return 2;
   }
 
-  // Failure simulations requested by tests
   if (config.taskMode == "abnormal") {
     std::cerr.flush();
     TerminateProcess(GetCurrentProcess(), 99);
@@ -272,7 +436,6 @@ int executeWorkerTask(const WorkerTaskConfig& config) {
   }
 
   if (config.taskMode == "hang") {
-    // Exceeds approved 5000 ms timeout so coordinator tests timeout detection
     Sleep(6500);
     return 0;
   }
@@ -307,7 +470,6 @@ int executeWorkerTask(const WorkerTaskConfig& config) {
     return 2;
   }
 
-  // Execute bounded test task and synchronize optional shared resource write
   long long checksum = 0;
   const int startVal = (config.workerId - 1) * 100 + 1;
   const int endVal = config.workerId * 100;

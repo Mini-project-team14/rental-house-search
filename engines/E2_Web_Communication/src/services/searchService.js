@@ -1,8 +1,10 @@
+import net from 'node:net';
 import serverConfig from '../config/serverConfig.js';
+import { DatabaseOperationError } from '../../../E1_Persistent_Index_Management/src/services/propertyService.js';
+import { ValidationError } from '../../../E1_Persistent_Index_Management/src/validation/propertyValidation.js';
 
 /**
- * Mock adapter for isolated testing and development only.
- * Clearly identified per Task 8 requirements.
+ * Mock adapter for isolated unit testing only.
  */
 export const mockSearchAdapter = {
   name: 'MOCK_SEARCH_ADAPTER',
@@ -11,7 +13,6 @@ export const mockSearchAdapter = {
     const query = searchRequest.query || '';
     const filters = searchRequest.filters || {};
 
-    // Mock response following the exact E3/E4 contract
     const mockItems = [
       {
         property_id: 1,
@@ -27,8 +28,7 @@ export const mockSearchAdapter = {
           area: filters.area || 'BTM Layout',
           city: filters.city || 'Bengaluru',
           pincode: '560076'
-        },
-        relevance_score: 0.95
+        }
       }
     ];
 
@@ -45,10 +45,8 @@ export const mockSearchAdapter = {
 };
 
 let activeSearchAdapter = null;
+let overrideCoordinatorPipe = null;
 
-/**
- * Allows registering a custom or mock search adapter.
- */
 export function setSearchAdapter(adapter) {
   activeSearchAdapter = adapter;
 }
@@ -57,35 +55,147 @@ export function resetSearchAdapter() {
   activeSearchAdapter = null;
 }
 
+export function setCoordinatorPipeOverride(pipePath) {
+  overrideCoordinatorPipe = pipePath || null;
+}
+
 /**
- * Dispatches a validated search request to the downstream engine (E3 -> E4 -> E1).
- *
- * If E3/E4 are not yet connected and mock mode is not enabled,
- * throws an ENGINE_UNAVAILABLE error with code 503.
- *
- * @param {Object} searchRequest - Standard search request payload
- * @returns {Promise<Object>} Formatted search results
+ * Sends a single search request to the persistent E3 Coordinator Named Pipe server
+ * (`\\.\pipe\e3_coordinator`) using Node.js `net.connect()` with a 5000 ms timeout
+ * and zero automatic retries.
+ */
+export function queryE3Coordinator(searchRequest, options = {}) {
+  const pipePath =
+    options.pipePath || overrideCoordinatorPipe || serverConfig.e3CoordinatorPipe;
+  const timeoutMs = options.timeoutMs || serverConfig.e3TimeoutMs || 5000;
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let buffer = '';
+
+    const socket = net.connect(pipePath);
+
+    const finishError = (err) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      reject(err);
+    };
+
+    const finishSuccess = (data) => {
+      if (settled) return;
+      settled = true;
+      socket.end();
+      resolve(data);
+    };
+
+    // E3 enforces the strict 5000 ms worker timeout; allow E2 socket slightly more headroom
+    // for E1 get_ids + worker timeout error reporting so E3's failed_worker_id arrives cleanly.
+    socket.setTimeout(timeoutMs + 2500);
+
+    socket.on('timeout', () => {
+      const err = new Error(
+        `E3 Coordinator timed out after ${timeoutMs} ms waiting for search response.`
+      );
+      err.code = 'REQUEST_TIMEOUT';
+      err.details = { pipe: pipePath, timeout_ms: timeoutMs };
+      finishError(err);
+    });
+
+    socket.on('error', (sockErr) => {
+      const err = new Error(
+        `Unable to contact E3 Multiprocess Search Coordinator at '${pipePath}': ${sockErr.message}`
+      );
+      err.code = 'ENGINE_UNAVAILABLE';
+      err.details = { pipe: pipePath, reason: sockErr.code || sockErr.message };
+      finishError(err);
+    });
+
+    socket.on('connect', () => {
+      const cleanRequest = {
+        query: searchRequest.query || '',
+        filters: searchRequest.filters || {},
+        pagination: searchRequest.pagination,
+        sort: searchRequest.sort
+      };
+
+      const envelope = {
+        op: 'search',
+        search_request: cleanRequest
+      };
+      if (searchRequest.__test_fault) {
+        envelope.__test_fault = searchRequest.__test_fault;
+      }
+
+      socket.write(`${JSON.stringify(envelope)}\n`);
+    });
+
+    socket.on('data', (chunk) => {
+      buffer += chunk.toString('utf8');
+      const nlIdx = buffer.indexOf('\n');
+      if (nlIdx === -1) {
+        return;
+      }
+
+      const line = buffer.slice(0, nlIdx).trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(line);
+      } catch {
+        const err = new Error('Received malformed JSON response from E3 Coordinator.');
+        err.code = 'ENGINE_UNAVAILABLE';
+        return finishError(err);
+      }
+
+      if (parsed.ok) {
+        return finishSuccess(parsed.data);
+      }
+
+      const code = parsed.code || 'ENGINE_UNAVAILABLE';
+      const details = parsed.failed_worker_id
+        ? { failed_worker_id: parsed.failed_worker_id, reason: parsed.message }
+        : { reason: parsed.message };
+
+      if (code === 'REQUEST_TIMEOUT') {
+        const err = new Error(parsed.message || 'Search worker timed out after 5000 ms.');
+        err.code = 'REQUEST_TIMEOUT';
+        err.details = details;
+        return finishError(err);
+      }
+      if (code === 'DATABASE_UNAVAILABLE') {
+        return finishError(new DatabaseOperationError(parsed.message, 'DATABASE_UNAVAILABLE'));
+      }
+      if (code === 'VALIDATION_ERROR') {
+        return finishError(new ValidationError(parsed.message, details));
+      }
+
+      const err = new Error(parsed.message || 'E3 Multiprocess Search Coordinator failed.');
+      err.code = 'ENGINE_UNAVAILABLE';
+      err.details = details;
+      return finishError(err);
+    });
+
+    socket.on('end', () => {
+      if (!settled) {
+        const err = new Error('E3 Coordinator closed connection before returning a search result.');
+        err.code = 'ENGINE_UNAVAILABLE';
+        finishError(err);
+      }
+    });
+  });
+}
+
+/**
+ * Dispatches a validated search request to the persistent E3 Coordinator over Named Pipes.
  */
 export async function executeSearch(searchRequest) {
-  // If a test adapter is explicitly registered, use it
   if (activeSearchAdapter) {
     return activeSearchAdapter.executeSearch(searchRequest);
   }
 
-  // If mock mode is explicitly enabled via environment, use mock adapter
   if (serverConfig.enableSearchMock) {
     return mockSearchAdapter.executeSearch(searchRequest);
   }
 
-  // In live mode without connected E3/E4, return engine unavailable
-  const error = new Error(
-    'Downstream search engine (E3 Multiprocess Search Engine) is not yet connected. E3 IPC approval and implementation are pending in Step 6.'
-  );
-  error.code = 'ENGINE_UNAVAILABLE';
-  error.details = {
-    pending_engine: 'E3_Multiprocess_Search',
-    owner: 'Kempanna',
-    ipc_status: 'PENDING_APPROVAL'
-  };
-  throw error;
+  return queryE3Coordinator(searchRequest);
 }

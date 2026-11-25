@@ -34,7 +34,10 @@ struct WorkerLaunchOptions {
   std::string pipeName;
   std::string mutexName;
   std::string sharedLogPath;
+  std::string runnerScriptPath;
   int syncIterations = 1;
+  bool persistent = false;
+  bool allowTestFaults = false;
 };
 
 /**
@@ -60,8 +63,11 @@ public:
       int workerId,
       const WorkerLaunchOptions& options);
 
+  bool isWorkerAlive(int workerId) const;
+  DWORD getWorkerProcessId(int workerId) const;
   void waitForAllWorkers(DWORD timeoutMs = 15000);
   void terminateWorker(int workerId, DWORD exitCode = 124);
+  void removeWorkerRecord(int workerId);
   void cleanup();
 
   const std::vector<WorkerProcessInfo>& getWorkers() const;

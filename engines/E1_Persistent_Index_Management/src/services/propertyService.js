@@ -141,6 +141,35 @@ export async function getAllProperties() {
 }
 
 /**
+ * READ B2: Retrieves ordered property IDs for multiprocess shard partitioning.
+ */
+export async function getAllPropertyIds() {
+  try {
+    return await propertyRepository.findAllPropertyIds();
+  } catch (error) {
+    throw mapDatabaseError(error);
+  }
+}
+
+/**
+ * READ B3: Retrieves properties matching an explicit list of property IDs.
+ */
+export async function getPropertiesByIds(propertyIds = []) {
+  if (!Array.isArray(propertyIds)) {
+    throw new ValidationError('propertyIds must be an array.');
+  }
+  const validIds = propertyIds.map((id) => validatePositiveId(id, 'property_id'));
+  if (validIds.length === 0) {
+    return [];
+  }
+  try {
+    return await propertyRepository.findPropertiesByIds(validIds);
+  } catch (error) {
+    throw mapDatabaseError(error);
+  }
+}
+
+/**
  * READ C: Retrieves all properties listed by a specific property owner.
  */
 export async function getPropertiesByOwner(ownerId) {

@@ -1,9 +1,37 @@
 #include "searchCoordinator.h"
 #include "workerProcess.h"
 
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <vector>
+
+namespace {
+
+std::string getEnvOrDefault(const char* name, const std::string& fallback) {
+  const char* val = std::getenv(name);
+  return (val && *val) ? std::string(val) : fallback;
+}
+
+std::string resolveDefaultRunnerPath(const std::string& exePath) {
+  const std::string fromEnv = getEnvOrDefault("E4_RUNNER_PATH", "");
+  if (!fromEnv.empty()) {
+    return fromEnv;
+  }
+
+  // Resolve relative to <repo>/engines/E3_Multiprocess_Search/build/e3_coordinator.exe
+  size_t pos = exePath.rfind("\\engines\\E3_Multiprocess_Search\\");
+  if (pos == std::string::npos) {
+    pos = exePath.rfind("/engines/E3_Multiprocess_Search/");
+  }
+  if (pos != std::string::npos) {
+    return exePath.substr(0, pos) +
+           "\\engines\\E4_Search_and_Ranking\\src\\workerRunner.js";
+  }
+  return "..\\E4_Search_and_Ranking\\src\\workerRunner.js";
+}
+
+} // namespace
 
 int main(int argc, char* argv[]) {
   if (e3::isWorkerInvocation(argc, argv)) {
@@ -16,20 +44,34 @@ int main(int argc, char* argv[]) {
     return e3::executeWorkerTask(config);
   }
 
+  bool serveMode = false;
   bool useIpc = true;
-  int workerCount = 3;
+  bool allowTestFaults = (getEnvOrDefault("E3_ALLOW_TEST_FAULTS", "0") == "1");
+  int workerCount = std::stoi(getEnvOrDefault("E3_WORKER_COUNT", "2"));
+  std::string pipeName = getEnvOrDefault("E3_COORDINATOR_PIPE", "\\\\.\\pipe\\e3_coordinator");
+  std::string runnerPath;
 
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
-    if (arg == "--no-ipc") {
+    if (arg == "--serve") {
+      serveMode = true;
+    } else if (arg == "--no-ipc") {
       useIpc = false;
     } else if (arg == "--ipc") {
       useIpc = true;
+    } else if (arg == "--allow-test-faults") {
+      allowTestFaults = true;
+    } else if ((arg == "--workers" || arg == "-w") && i + 1 < argc) {
+      workerCount = std::stoi(argv[++i]);
+    } else if (arg == "--pipe" && i + 1 < argc) {
+      pipeName = argv[++i];
+    } else if (arg == "--runner" && i + 1 < argc) {
+      runnerPath = argv[++i];
     } else {
       try {
         workerCount = std::stoi(arg);
       } catch (...) {
-        std::cerr << "[Coordinator] Invalid worker count argument: " << arg << '\n';
+        std::cerr << "[Coordinator] Unknown or invalid argument: " << arg << '\n';
         return 1;
       }
     }
@@ -47,6 +89,16 @@ int main(int argc, char* argv[]) {
   }
 
   e3::SearchCoordinator coordinator;
+
+  if (serveMode) {
+    e3::PersistentServerConfig srvCfg;
+    srvCfg.coordinatorPipeName = pipeName;
+    srvCfg.workerCount = workerCount;
+    srvCfg.timeoutMs = static_cast<DWORD>(std::stoul(getEnvOrDefault("E3_TIMEOUT_MS", "5000")));
+    srvCfg.runnerScriptPath = runnerPath.empty() ? resolveDefaultRunnerPath(exePath) : runnerPath;
+    srvCfg.allowTestFaults = allowTestFaults;
+    return coordinator.runPersistentServer(exePath, srvCfg);
+  }
 
   if (!useIpc) {
     const e3::CoordinatorReport report = coordinator.runTestWorkload(exePath, workerCount, "normal");
