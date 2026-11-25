@@ -3,18 +3,20 @@ import Icon from '../components/Icon.jsx';
 import Loading from '../components/Loading.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import { formatPropertyLocation, formatRupees } from '../utils/searchValidation.js';
+import { getPropertyCoverFallback } from '../utils/stitchAssets.js';
 
-function GalleryTile({ image, label }) {
-  const [failed, setFailed] = useState(false);
+function GalleryTile({ image, fallbackSrc, label }) {
+  const [stage, setStage] = useState(0);
+  const src = stage === 0 && image?.image_url ? image.image_url : stage <= 1 ? fallbackSrc : null;
+
+  const handleErr = () => {
+    setStage((prev) => (prev === 0 && image?.image_url ? 1 : 2));
+  };
 
   return (
     <div className="rf-details-img-box">
-      {image?.image_url && !failed ? (
-        <img
-          src={image.image_url}
-          alt={image.image_name || label}
-          onError={() => setFailed(true)}
-        />
+      {src ? (
+        <img src={src} alt={image?.image_name || label} onError={handleErr} />
       ) : (
         <div className="rf-prop-fallback">
           <Icon name="image" size={30} />
@@ -39,11 +41,21 @@ export default function PropertyDetails({
   const owner = property?.owner || {};
   const images = Array.isArray(property?.images) ? property.images : [];
   const amenities = Array.isArray(property?.amenities) ? property.amenities : [];
+  const coverFallback = getPropertyCoverFallback(property || {});
 
   return (
     <section className="rf-details-layout">
       <div className="rf-container">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '1.25rem',
+            gap: '0.75rem',
+            flexWrap: 'wrap'
+          }}
+        >
           <button type="button" className="rf-btn rf-btn-outline" onClick={onBack}>
             <Icon name="arrow_back" size={17} />
             <span>Back to Search Results</span>
@@ -74,10 +86,16 @@ export default function PropertyDetails({
           <article className="rf-details-card">
             <header className="rf-details-top">
               <div>
-                <span className="rf-id-chip" style={{ marginBottom: '0.5rem', display: 'inline-block' }}>
-                  {property.property_type || 'Property'} • ID #{property.property_id}
-                </span>
-                <h1 style={{ margin: '0.35rem 0 0.25rem', fontSize: 'clamp(22px, 3vw, 28px)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.45rem' }}>
+                  <span className="rf-id-chip">
+                    {property.property_type || 'Property'} • ID #{property.property_id}
+                  </span>
+                  <span className="rf-verified-note">
+                    <Icon name="verified" size={15} />
+                    <span>Verified PostgreSQL Record</span>
+                  </span>
+                </div>
+                <h1 style={{ margin: '0.2rem 0 0.25rem', fontSize: 'clamp(22px, 3vw, 30px)' }}>
                   {property.bhk_room_type ? `${property.bhk_room_type} ` : ''}
                   {property.property_type || 'Rental Property'} in{' '}
                   {locationDetails.area || locationDetails.city || 'City'}
@@ -88,7 +106,7 @@ export default function PropertyDetails({
                 </p>
               </div>
 
-              <div className="rf-price-pill tabular-nums" style={{ fontSize: '22px', padding: '0.45rem 1rem' }}>
+              <div className="rf-price-pill tabular-nums" style={{ fontSize: '22px', padding: '0.5rem 1.05rem' }}>
                 {formatRupees(property.rent)}
                 <span className="rf-price-unit">/ month</span>
               </div>
@@ -100,23 +118,26 @@ export default function PropertyDetails({
                   <GalleryTile
                     key={image.image_id || image.image_url || image.image_name}
                     image={image}
+                    fallbackSrc={coverFallback}
                     label={property.property_type || 'Property'}
                   />
                 ))
               ) : (
-                <div className="rf-details-img-box">
-                  <div className="rf-prop-fallback">
-                    <Icon name="apartment" size={34} />
-                    <span>No images attached to this listing</span>
-                  </div>
-                </div>
+                <GalleryTile
+                  image={null}
+                  fallbackSrc={coverFallback}
+                  label={property.property_type || 'Property'}
+                />
               )}
             </div>
 
             <div className="rf-details-grid">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <section className="rf-detail-panel">
-                  <h2>Property Overview &amp; Specifications</h2>
+                  <h2>Property Overview &amp; Description</h2>
+                  <p style={{ margin: '0 0 1rem', color: 'var(--rf-on-variant)', lineHeight: 1.6 }}>
+                    {property.description || 'No description provided for this property.'}
+                  </p>
                   <div className="rf-detail-row">
                     <span>Property Type</span>
                     <strong>{property.property_type || 'Not specified'}</strong>
@@ -128,12 +149,6 @@ export default function PropertyDetails({
                   <div className="rf-detail-row">
                     <span>Monthly Rent</span>
                     <strong className="tabular-nums">{formatRupees(property.rent)}</strong>
-                  </div>
-                  <div className="rf-detail-row">
-                    <span>Description</span>
-                    <strong style={{ textAlign: 'right', maxWidth: '60%' }}>
-                      {property.description || 'No description provided.'}
-                    </strong>
                   </div>
                 </section>
 
@@ -156,9 +171,7 @@ export default function PropertyDetails({
                     <strong className="tabular-nums">{locationDetails.pincode || 'Not specified'}</strong>
                   </div>
                 </section>
-              </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <section className="rf-detail-panel">
                   <h2>Included Amenities</h2>
                   {amenities.length > 0 ? (
@@ -176,13 +189,20 @@ export default function PropertyDetails({
                     </p>
                   )}
                 </section>
+              </div>
 
-                <section className="rf-detail-panel">
-                  <h2>Owner Contact Information</h2>
-                  <div className="rf-detail-row">
-                    <span>Owner Name</span>
-                    <strong>{owner.owner_name || 'Not provided'}</strong>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <section className="rf-detail-panel" style={{ position: 'sticky', top: '100px', border: '1px solid #e2e8f0', backgroundColor: 'var(--rf-surface-lowest)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
+                    <div className="rf-avatar-circle" style={{ width: '44px', height: '44px' }}>
+                      <Icon name="person" size={22} />
+                    </div>
+                    <div>
+                      <div className="rf-eyebrow" style={{ marginBottom: 0 }}>VERIFIED PROPERTY OWNER</div>
+                      <h2 style={{ margin: 0 }}>{owner.owner_name || 'Owner Details'}</h2>
+                    </div>
                   </div>
+
                   <div className="rf-detail-row">
                     <span>Phone</span>
                     <strong className="tabular-nums">{owner.phone || 'Not provided'}</strong>
@@ -192,25 +212,25 @@ export default function PropertyDetails({
                     <strong>{owner.email || 'Not provided'}</strong>
                   </div>
                   <div className="rf-detail-row">
-                    <span>Contact Notes</span>
+                    <span>Availability</span>
                     <strong>{owner.contact_information || 'Not provided'}</strong>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '0.65rem', marginTop: '1rem', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '1.15rem' }}>
                     {owner.phone ? (
-                      <a href={`tel:${owner.phone}`} className="rf-btn rf-btn-secondary" style={{ flex: 1 }}>
-                        <Icon name="call" size={16} />
-                        <span>Call Owner</span>
+                      <a href={`tel:${owner.phone}`} className="rf-btn rf-btn-secondary" style={{ width: '100%' }}>
+                        <Icon name="call" size={17} />
+                        <span>Call Owner Now</span>
                       </a>
                     ) : null}
                     <button
                       type="button"
                       className="rf-btn rf-btn-primary"
-                      style={{ flex: 1 }}
+                      style={{ width: '100%' }}
                       onClick={onOpenChat}
                     >
-                      <Icon name="chat" size={16} />
-                      <span>Open Chat</span>
+                      <Icon name="chat" size={17} />
+                      <span>Open Chat Workspace</span>
                     </button>
                   </div>
                 </section>

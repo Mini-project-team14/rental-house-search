@@ -467,3 +467,49 @@ body {
     gap: 1.5rem;
   }
 }
+
+/* Stitch Inverse Notification Toast */
+.rf-toast {
+  position: fixed;
+  bottom: 1.75rem;
+  right: 1.75rem;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-color: #213145;
+  color: #eaf1ff;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  box-shadow: var(--rf-shadow-3);
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 420px;
+}
+
+.rf-toast .material-symbols-outlined:first-child {
+  color: var(--rf-secondary-fixed);
+}
+
+.rf-toast.error {
+  background-color: var(--rf-on-error-container);
+  color: #ffffff;
+}
+
+.rf-toast.error .material-symbols-outlined:first-child {
+  color: #ffdada;
+}
+
+.rf-toast-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+  padding: 0.15rem;
+  display: inline-flex;
+}
+
+.rf-toast-close:hover {
+  opacity: 1;
+}

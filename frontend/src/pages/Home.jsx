@@ -4,9 +4,7 @@ import SearchBar from '../components/SearchBar.jsx';
 import PropertyList from '../components/PropertyList.jsx';
 import Loading from '../components/Loading.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
-
-const HERO_BG =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuDHuR9LmB099nuCEw19SACylishzuoVkyltvStJacppT7bAB35LcNkCWUCAeJ1Fi4aBDQiWV3HYb2p7UxLBaSpzZ-2xVkn5iOKd5mbYoR_FYTdyq340J-wceQuHXQhHeIxEjxnFxzf05W6kuxKFK1D25P8ER59huMbX-h61usdWyV5Dq9vqAsqQl-_Si2I7Yrdn_9s9mvYkNqGLhxnnh78v24tI4DK6DuruCIDZUyg';
+import { STITCH_ASSETS } from '../utils/stitchAssets.js';
 
 const CATEGORIES = [
   {
@@ -15,8 +13,7 @@ const CATEGORIES = [
     icon: 'cottage',
     desc: 'Spacious independent houses and family units with verified location and owner details.',
     cta: 'Browse Houses',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBgmByeZu6Dx-OpqQ2jiwKxq3bDQMwWMrPkZ2bUPLI-3E0FAF_jTqNIU9M93eTPU11qm-Un-RBXD8ebvgkAdSSo38PC17OPui2xCXq1wrTgV3fxbzaMqMH45b9igWZ63eNvQfxFSnq5eCUQMtf2ZNJz7B9qW_TRosK0OB2a9yXM_MUlIaOg7MpuaV7KEfJV6LoruVrgAC-mTxlTZPrzrnC3f7Pji1Ln4EMSEJZMwwc',
+    image: STITCH_ASSETS.villaCat,
     criteria: { property_type: 'Rental House' }
   },
   {
@@ -25,8 +22,7 @@ const CATEGORIES = [
     icon: 'domain',
     desc: 'Multi-room apartments and rental houses across Bengaluru, Pune, and residential hubs.',
     cta: 'Browse 2 BHK',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCUbxPjPwZVOWmn2zDqALjTX_RpaqVmR65LcXu_c8HqXXAJ-L7AE1MVlyajEI1bV_B-AU8UMR2_dMyvLXkFJqCyKvK6k4TxRCE9S1F-D4dvl7a-FiUpOtRGyliny6XG5TivyZqCB4C7TVNiQYdhnHlzpfkvqhmoLlreZUazN2wukjtxARb6zcYKRhNP4GwYZusHrKIfi2YFWdGnswE52MofGbUDiEh3G2kbg8Rmshk',
+    image: STITCH_ASSETS.apartmentCat,
     criteria: { bhk_room_type: '2 BHK' }
   },
   {
@@ -35,8 +31,7 @@ const CATEGORIES = [
     icon: 'bed',
     desc: 'Single and double sharing accommodations tailored for students and professionals.',
     cta: 'Browse Sharing Rooms',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBWMrLyy6f9mXHf5iujX3PFRBwzcQPnbB2hgHCMPDB2nnBsfZK1hWwBVfDY_0mPFdDgDQpb04kzmGmouMkiRk4rlX9n_LZ1R3zFEYacxD4Ag3f5N4EvXCp69h32ALhHXEJkx-aFXq-TPRmfTbgE_Hm6-HrbQ8GjWbVa6_9tcUo5DrpzCLSF-lBOsutaDls0Cy0Rhype9_G2_wX8chQE7l5a3YdimITsLOwUy5lqegg',
+    image: STITCH_ASSETS.privateRoom,
     criteria: { bhk_room_type: 'Double Sharing' }
   },
   {
@@ -45,8 +40,7 @@ const CATEGORIES = [
     icon: 'group',
     desc: 'Budget-friendly paying guest listings with Wi-Fi connectivity and daily meal options.',
     cta: 'Browse PGs',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCu-TcrEIzwNPxOHM9RSMn15Q6b3vN52x_XK3IX0BUafddfWssGQs_O-iqD4V4CWmGq3AX73WWzIDOqHdEhw3JuU_152SfoTRdZogm-X4PXxQtnQxxzoww1Z0aTc8Ji4RuItaU22rK5N6Gd_Xw4_0wQk7iZjdAw181y6o5B_mSqtWiXQahPOPbSJg8acovHi-H3BOIPNXURL40mn6lcFjy9p02v_xcaWOc0D5aOz_g',
+    image: STITCH_ASSETS.pgCat,
     criteria: { property_type: 'PG' }
   }
 ];
@@ -113,7 +107,7 @@ export default function Home({
     <div>
       {/* HERO SECTION */}
       <section className="rf-hero">
-        <div className="rf-hero-bg" style={{ backgroundImage: `url('${HERO_BG}')` }} />
+        <div className="rf-hero-bg" style={{ backgroundImage: `url('${STITCH_ASSETS.heroBg}')` }} />
         <div className="rf-hero-scrim" />
 
         <div className="rf-container rf-hero-inner">

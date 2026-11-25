@@ -3,6 +3,7 @@ import Icon from '../components/Icon.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import { createPropertyApi } from '../services/searchService.js';
 import { formatRupees } from '../utils/searchValidation.js';
+import { getPropertyCoverFallback } from '../utils/stitchAssets.js';
 
 export default function OwnerAddProperty({
   currentUser,
@@ -62,6 +63,18 @@ export default function OwnerAddProperty({
     );
   };
 
+  // Calculate dynamic Stitch listing readiness score from actual form inputs
+  const readinessChecks = [
+    { label: 'Core Configuration', ok: Boolean(propertyType && bhkRoomType.trim()) },
+    { label: 'Location Selected', ok: Boolean(locationId) },
+    { label: 'Monthly Rent Set', ok: Number(rent) > 0 },
+    { label: 'Description Added', ok: description.trim().length > 10 },
+    { label: 'Amenities Linked', ok: selectedAmenityIds.length > 0 }
+  ];
+  const scorePct = Math.round(
+    (readinessChecks.filter((c) => c.ok).length / readinessChecks.length) * 100
+  );
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -91,6 +104,8 @@ export default function OwnerAddProperty({
     }
   };
 
+  const previewCover = imageUrl.trim() || getPropertyCoverFallback({ property_type: propertyType, bhk_room_type: bhkRoomType });
+
   return (
     <div>
       <div className="rf-page-head">
@@ -102,6 +117,30 @@ export default function OwnerAddProperty({
         <button type="button" className="rf-btn rf-btn-outline" onClick={onCancel}>
           Back to My Properties
         </button>
+      </div>
+
+      {/* 5-STEP STITCH PROGRESS INDICATOR */}
+      <div className="rf-stepper-grid" aria-label="Listing progress">
+        {[
+          { n: 1, title: '1. Basic Info', ok: readinessChecks[0].ok },
+          { n: 2, title: '2. Location', ok: readinessChecks[1].ok },
+          { n: 3, title: '3. Pricing', ok: readinessChecks[2].ok },
+          { n: 4, title: '4. Amenities', ok: readinessChecks[4].ok },
+          { n: 5, title: '5. Media', ok: Boolean(imageUrl.trim()) }
+        ].map((step) => (
+          <div
+            key={step.n}
+            className={`rf-step-pill${step.ok ? ' done' : step.n === 4 ? ' active' : ''}`}
+          >
+            <div className="rf-step-circle">{step.ok ? '✓' : step.n}</div>
+            <div>
+              <div style={{ fontSize: '12px', fontWeight: 700 }}>{step.title}</div>
+              <div style={{ fontSize: '11px', opacity: 0.75 }}>
+                {step.ok ? 'Completed' : 'Optional / Pending'}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
 
       {error ? (
@@ -117,6 +156,29 @@ export default function OwnerAddProperty({
         >
           <div className="rf-surface-card">
             <h3>1. Basic Information</h3>
+
+            <div className="rf-field" style={{ marginBottom: '1rem' }}>
+              <span className="rf-label">Property Type *</span>
+              <div className="rf-type-tile-grid">
+                <button
+                  type="button"
+                  className={`rf-type-tile${propertyType === 'Rental House' ? ' active' : ''}`}
+                  onClick={() => setPropertyType('Rental House')}
+                >
+                  <Icon name="cottage" size={24} />
+                  <span>Rental House</span>
+                </button>
+                <button
+                  type="button"
+                  className={`rf-type-tile${propertyType === 'PG' ? ' active' : ''}`}
+                  onClick={() => setPropertyType('PG')}
+                >
+                  <Icon name="hotel" size={24} />
+                  <span>PG / Co-living</span>
+                </button>
+              </div>
+            </div>
+
             <div className="rf-form-grid-2">
               <div className="rf-field">
                 <label className="rf-label" htmlFor="add-owner-id">
@@ -134,21 +196,6 @@ export default function OwnerAddProperty({
               </div>
 
               <div className="rf-field">
-                <label className="rf-label" htmlFor="add-prop-type">
-                  Property Type *
-                </label>
-                <select
-                  id="add-prop-type"
-                  className="rf-input-box"
-                  value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value)}
-                >
-                  <option value="Rental House">Rental House</option>
-                  <option value="PG">PG</option>
-                </select>
-              </div>
-
-              <div className="rf-field">
                 <label className="rf-label" htmlFor="add-bhk">
                   BHK / Room Type
                 </label>
@@ -161,30 +208,15 @@ export default function OwnerAddProperty({
                   placeholder="e.g. 2 BHK, Single Sharing, Double Sharing"
                 />
               </div>
-
-              <div className="rf-field">
-                <label className="rf-label" htmlFor="add-rent">
-                  Monthly Rent (INR) *
-                </label>
-                <input
-                  id="add-rent"
-                  className="rf-input-box"
-                  type="number"
-                  min="0"
-                  required
-                  value={rent}
-                  onChange={(e) => setRent(e.target.value)}
-                />
-              </div>
             </div>
           </div>
 
           <div className="rf-surface-card">
-            <h3>2. Location &amp; Address</h3>
+            <h3>2. Location &amp; Geographics</h3>
             <div className="rf-form-grid-2">
               <div className="rf-field">
                 <label className="rf-label" htmlFor="add-location-id">
-                  Registered Location ID *
+                  Registered Location *
                 </label>
                 <select
                   id="add-location-id"
@@ -217,8 +249,40 @@ export default function OwnerAddProperty({
           </div>
 
           <div className="rf-surface-card">
-            <h3>3. Available Amenities</h3>
-            <div className="rf-amenity-check-grid">
+            <h3>3. Monthly Rent &amp; Details</h3>
+            <div className="rf-field" style={{ marginBottom: '0.9rem' }}>
+              <label className="rf-label" htmlFor="add-rent">
+                Monthly Rent (INR ₹) *
+              </label>
+              <input
+                id="add-rent"
+                className="rf-input-box"
+                type="number"
+                min="0"
+                required
+                value={rent}
+                onChange={(e) => setRent(e.target.value)}
+              />
+            </div>
+
+            <div className="rf-field">
+              <label className="rf-label" htmlFor="add-desc">
+                Detailed Description
+              </label>
+              <textarea
+                id="add-desc"
+                className="rf-input-box"
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe furnishing, nearby transit, and house highlights..."
+              />
+            </div>
+          </div>
+
+          <div className="rf-surface-card">
+            <h3>4. Available Amenities &amp; 5. Photo URL</h3>
+            <div className="rf-amenity-check-grid" style={{ marginBottom: '1rem' }}>
               {knownAmenities.map((amenity) => {
                 const checked = selectedAmenityIds.includes(amenity.amenity_id);
                 return (
@@ -235,23 +299,6 @@ export default function OwnerAddProperty({
                   </label>
                 );
               })}
-            </div>
-          </div>
-
-          <div className="rf-surface-card">
-            <h3>4. Description &amp; Optional Photo URL</h3>
-            <div className="rf-field" style={{ marginBottom: '0.9rem' }}>
-              <label className="rf-label" htmlFor="add-desc">
-                Detailed Description
-              </label>
-              <textarea
-                id="add-desc"
-                className="rf-input-box"
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe furnishing, nearby transit, and house highlights..."
-              />
             </div>
 
             <div className="rf-form-grid-2">
@@ -295,46 +342,56 @@ export default function OwnerAddProperty({
           </div>
         </form>
 
-        {/* LIVE PUBLIC CARD PREVIEW */}
-        <aside className="rf-surface-card" style={{ position: 'sticky', top: '100px' }}>
-          <div className="rf-eyebrow">PUBLIC CARD PREVIEW</div>
-          <div className="rf-prop-card" style={{ marginTop: '0.75rem' }}>
-            <div className="rf-prop-media">
-              {imageUrl ? (
-                <img src={imageUrl} alt="Preview" />
-              ) : (
-                <div className="rf-prop-fallback">
-                  <Icon name={propertyType === 'PG' ? 'group' : 'cottage'} size={34} />
-                  <span>{bhkRoomType || propertyType}</span>
+        {/* RIGHT STICKY COLUMN: PREVIEW + READINESS SCORE */}
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', position: 'sticky', top: '100px' }}>
+          <div className="rf-surface-card">
+            <div className="rf-eyebrow">PUBLIC CARD PREVIEW</div>
+            <div className="rf-prop-card" style={{ marginTop: '0.75rem' }}>
+              <div className="rf-prop-media">
+                <img src={previewCover} alt="Listing preview" />
+                <span className={`rf-prop-type-overlay${propertyType === 'PG' ? ' pg' : ''}`}>
+                  {bhkRoomType || propertyType}
+                </span>
+              </div>
+              <div className="rf-prop-body">
+                <div>
+                  <div className="rf-prop-price-row">
+                    <span className="rf-price-pill tabular-nums">
+                      {formatRupees(rent)}
+                      <span className="rf-price-unit">/mo</span>
+                    </span>
+                    <span className="rf-id-chip">{propertyType}</span>
+                  </div>
+                  <h3 className="rf-prop-title">
+                    {bhkRoomType ? `${bhkRoomType} ` : ''}
+                    {propertyType} in {selectedLocObj?.area || 'Locality'}
+                  </h3>
+                  <p className="rf-prop-loc">
+                    <Icon name="place" size={15} />
+                    <span>
+                      {selectedLocObj
+                        ? `${selectedLocObj.area}, ${selectedLocObj.city}, ${selectedLocObj.pincode}`
+                        : locationText || 'Select location'}
+                    </span>
+                  </p>
                 </div>
-              )}
-              <span className={`rf-prop-type-overlay${propertyType === 'PG' ? ' pg' : ''}`}>
-                {bhkRoomType || propertyType}
-              </span>
-            </div>
-            <div className="rf-prop-body">
-              <div>
-                <div className="rf-prop-price-row">
-                  <span className="rf-price-pill tabular-nums">
-                    {formatRupees(rent)}
-                    <span className="rf-price-unit">/mo</span>
-                  </span>
-                  <span className="rf-id-chip">{propertyType}</span>
-                </div>
-                <h3 className="rf-prop-title">
-                  {bhkRoomType ? `${bhkRoomType} ` : ''}
-                  {propertyType} in {selectedLocObj?.area || 'Locality'}
-                </h3>
-                <p className="rf-prop-loc">
-                  <Icon name="place" size={15} />
-                  <span>
-                    {selectedLocObj
-                      ? `${selectedLocObj.area}, ${selectedLocObj.city}, ${selectedLocObj.pincode}`
-                      : locationText || 'Select location'}
-                  </span>
-                </p>
               </div>
             </div>
+          </div>
+
+          <div className="rf-surface-card">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+              <h3 style={{ margin: 0 }}>Listing Health Score</h3>
+              <span className="rf-nav-badge">{scorePct}%</span>
+            </div>
+            {readinessChecks.map((check) => (
+              <div key={check.label} className="rf-detail-row">
+                <span>{check.label}</span>
+                <strong style={{ color: check.ok ? 'var(--rf-secondary)' : 'var(--rf-outline)' }}>
+                  {check.ok ? 'Done' : 'Optional'}
+                </strong>
+              </div>
+            ))}
           </div>
         </aside>
       </div>

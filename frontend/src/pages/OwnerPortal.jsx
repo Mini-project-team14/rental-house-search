@@ -11,14 +11,16 @@ import {
 } from '../services/searchService.js';
 import { getOwnerByIdApi } from '../services/userService.js';
 import { formatPropertyLocation, formatRupees } from '../utils/searchValidation.js';
+import { getPropertyCoverFallback } from '../utils/stitchAssets.js';
 
 export default function OwnerPortal({
-  activeTab, // 'owner-dashboard' | 'owner-properties' | 'owner-add-property' | 'owner-inquiries' | 'owner-profile' | 'owner-settings'
+  activeTab,
   currentUser,
   onNavigate,
   onViewProperty,
   onOpenAuth,
-  onLogout
+  onLogout,
+  onNotify
 }) {
   const [properties, setProperties] = useState([]);
   const [ownerProfile, setOwnerProfile] = useState(null);
@@ -26,6 +28,7 @@ export default function OwnerPortal({
   const [error, setError] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [filterText, setFilterText] = useState('');
+  const [typeFilter, setTypeFilter] = useState('all'); // 'all' | 'house' | 'pg'
   const [editingProp, setEditingProp] = useState(null);
   const [editRent, setEditRent] = useState('');
   const [editDesc, setEditDesc] = useState('');
@@ -62,6 +65,7 @@ export default function OwnerPortal({
     try {
       await deletePropertyApi(propertyId);
       setProperties((prev) => prev.filter((p) => p.property_id !== propertyId));
+      onNotify?.(`Property #${propertyId} deleted from PostgreSQL.`);
     } catch (err) {
       setActionError(err);
     }
@@ -80,12 +84,19 @@ export default function OwnerPortal({
         prev.map((p) => (p.property_id === updated.property_id ? updated : p))
       );
       setEditingProp(null);
+      onNotify?.(`Property #${updated.property_id} updated successfully.`);
     } catch (err) {
       setActionError(err);
     }
   };
 
   const filteredProps = properties.filter((p) => {
+    if (typeFilter === 'house' && !String(p.property_type || '').toLowerCase().includes('house')) {
+      return false;
+    }
+    if (typeFilter === 'pg' && !String(p.property_type || '').toLowerCase().includes('pg')) {
+      return false;
+    }
     if (!filterText.trim()) return true;
     const q = filterText.toLowerCase();
     return (
@@ -177,6 +188,35 @@ export default function OwnerPortal({
       </aside>
 
       <div className="rf-owner-main">
+        {/* STITCH OWNER TOPBAR */}
+        <div className="rf-owner-topbar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, minWidth: '220px' }}>
+            <strong style={{ fontSize: '15px', whiteSpace: 'nowrap' }}>
+              {activeTab === 'owner-dashboard'
+                ? 'Owner Dashboard'
+                : activeTab === 'owner-add-property'
+                  ? 'Add Property'
+                  : 'Owner Suite'}
+            </strong>
+            <input
+              type="search"
+              className="rf-input-box"
+              style={{ maxWidth: '340px', padding: '0.45rem 0.75rem', fontSize: '13px' }}
+              value={filterText}
+              onChange={(e) => setFilterText(e.target.value)}
+              placeholder="Search listings, locality, city..."
+            />
+          </div>
+          <button
+            type="button"
+            className="rf-btn rf-btn-secondary"
+            onClick={() => onNavigate('owner-add-property')}
+          >
+            <Icon name="add" size={17} />
+            <span>Add Property</span>
+          </button>
+        </div>
+
         {actionError ? (
           <div style={{ marginBottom: '1rem' }}>
             <ErrorMessage error={actionError} />
@@ -189,6 +229,7 @@ export default function OwnerPortal({
             knownProperties={properties}
             onCreated={(created) => {
               setProperties((prev) => [created, ...prev]);
+              onNotify?.(`Property #${created.property_id} published to PostgreSQL & E1!`);
               onNavigate('owner-properties');
             }}
             onCancel={() => onNavigate('owner-properties')}
@@ -275,7 +316,6 @@ export default function OwnerPortal({
             )}
           </div>
         ) : (
-          /* DASHBOARD OVERVIEW OR MY PROPERTIES */
           <div>
             <div className="rf-page-head">
               <div>
@@ -293,14 +333,29 @@ export default function OwnerPortal({
                     : 'Displaying all live properties in PostgreSQL (sign in as Owner to filter by owner_id).'}
                 </p>
               </div>
-              <button
-                type="button"
-                className="rf-btn rf-btn-secondary"
-                onClick={() => onNavigate('owner-add-property')}
-              >
-                <Icon name="add_circle" size={18} />
-                <span>Add New Property</span>
-              </button>
+
+              <div className="rf-tabs-bar">
+                {[
+                  { key: 'all', label: `All (${properties.length})` },
+                  {
+                    key: 'house',
+                    label: `Houses (${properties.filter((p) => String(p.property_type).toLowerCase().includes('house')).length})`
+                  },
+                  {
+                    key: 'pg',
+                    label: `PGs (${properties.filter((p) => String(p.property_type).toLowerCase().includes('pg')).length})`
+                  }
+                ].map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    className={`rf-tab-btn${typeFilter === t.key ? ' active' : ''}`}
+                    onClick={() => setTypeFilter(t.key)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {loading ? (
@@ -357,17 +412,6 @@ export default function OwnerPortal({
                   </div>
                 </div>
 
-                <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-                  <input
-                    type="search"
-                    className="rf-input-box"
-                    style={{ maxWidth: '380px' }}
-                    value={filterText}
-                    onChange={(e) => setFilterText(e.target.value)}
-                    placeholder="Filter properties by type, BHK, area, or city..."
-                  />
-                </div>
-
                 <div className="rf-table-wrap">
                   <table className="rf-table">
                     <thead>
@@ -390,14 +434,25 @@ export default function OwnerPortal({
                         filteredProps.map((prop) => (
                           <tr key={prop.property_id}>
                             <td>
-                              <strong>#{prop.property_id} {prop.property_type}</strong>
-                              <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>
-                                {prop.description || 'No description'}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                <img
+                                  className="rf-table-thumb"
+                                  src={getPropertyCoverFallback(prop)}
+                                  alt={prop.property_type || 'Property'}
+                                />
+                                <div>
+                                  <strong>#{prop.property_id} {prop.property_type}</strong>
+                                  <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>
+                                    {prop.description || 'No description'}
+                                  </div>
+                                </div>
                               </div>
                             </td>
                             <td>{prop.bhk_room_type || '—'}</td>
-                            <td className="tabular-nums" style={{ fontWeight: 700, color: 'var(--rf-secondary)' }}>
-                              {formatRupees(prop.rent)}/mo
+                            <td>
+                              <span className="rf-price-pill tabular-nums" style={{ fontSize: '14px', padding: '0.2rem 0.6rem' }}>
+                                {formatRupees(prop.rent)}/mo
+                              </span>
                             </td>
                             <td>{formatPropertyLocation(prop)}</td>
                             <td>

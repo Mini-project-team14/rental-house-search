@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import Icon from './components/Icon.jsx';
+import Toast from './components/Toast.jsx';
 import Home from './pages/Home.jsx';
 import SearchResults from './pages/SearchResults.jsx';
 import PropertyDetails from './pages/PropertyDetails.jsx';
@@ -84,6 +85,16 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(() => readStorage('rf_user', null));
   const [authModalMode, setAuthModalMode] = useState(null); // 'login' | 'register' | null
   const [contactOwnerProp, setContactOwnerProp] = useState(null);
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((message, type = 'success') => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ message, type });
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3600);
+  }, []);
 
   const searchAbortRef = useRef(null);
   const featuredAbortRef = useRef(null);
@@ -278,8 +289,10 @@ export default function App() {
     setSavedProperties((prev) => {
       const exists = prev.some((p) => p.property_id === property.property_id);
       if (exists) {
+        showToast(`Removed #${property.property_id} from Wishlist.`);
         return prev.filter((p) => p.property_id !== property.property_id);
       }
+      showToast(`Saved #${property.property_id} to Wishlist.`);
       return [property, ...prev];
     });
   };
@@ -291,6 +304,7 @@ export default function App() {
       // Stateless logout fallback
     }
     setCurrentUser(null);
+    showToast('Signed out cleanly.');
     if (route.page.startsWith('owner-')) {
       navigateTo('home');
     }
@@ -370,7 +384,11 @@ export default function App() {
         ) : route.page === 'chat' ? (
           <ChatPage onBrowseProperties={() => navigateTo('results')} />
         ) : route.page === 'profile' ? (
-          <ProfilePage currentUser={currentUser} onOpenAuth={(m) => setAuthModalMode(m)} />
+          <ProfilePage
+            currentUser={currentUser}
+            onOpenAuth={(m) => setAuthModalMode(m)}
+            onApplyPreferencesSearch={(patch) => handleCategorySearch(patch)}
+          />
         ) : route.page === 'about' ? (
           <AboutUs onNavigate={navigateTo} />
         ) : route.page === 'contact' ? (
@@ -383,6 +401,7 @@ export default function App() {
             onViewProperty={(id) => navigateTo('details', id)}
             onOpenAuth={(m) => setAuthModalMode(m)}
             onLogout={handleLogout}
+            onNotify={showToast}
           />
         ) : null}
       </main>
@@ -402,12 +421,21 @@ export default function App() {
           onClose={() => setAuthModalMode(null)}
           onAuthSuccess={(user) => {
             setCurrentUser(user);
+            showToast(
+              `Welcome, ${user?.owner_name || user?.tenant_name || user?.email}!`
+            );
             if (user?.role === 'OWNER') {
               navigateTo('owner-dashboard');
             }
           }}
         />
       ) : null}
+
+      <Toast
+        message={toast?.message}
+        type={toast?.type}
+        onDismiss={() => setToast(null)}
+      />
 
       {contactOwnerProp ? (
         <div

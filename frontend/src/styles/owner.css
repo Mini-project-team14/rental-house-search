@@ -353,3 +353,129 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Enhanced Stitch Owner Suite Controls */
+.rf-owner-topbar {
+  background-color: var(--rf-surface-lowest);
+  border: 1px solid #f1f5f9;
+  border-radius: 0.85rem;
+  padding: 0.75rem 1.15rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--rf-shadow-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.rf-stepper-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.55rem;
+  margin-bottom: 1.35rem;
+}
+
+.rf-step-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.65rem;
+  background-color: var(--rf-surface-low);
+  border: 1px solid #e2e8f0;
+}
+
+.rf-step-pill.done {
+  background-color: #e6f7f5;
+  border-color: #99f6e4;
+}
+
+.rf-step-pill.active {
+  background-color: var(--rf-primary-container);
+  border-color: var(--rf-primary-container);
+  color: #ffffff;
+}
+
+.rf-step-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: var(--rf-surface-highest);
+  color: var(--rf-on-surface);
+  flex-shrink: 0;
+}
+
+.rf-step-pill.done .rf-step-circle {
+  background-color: var(--rf-secondary);
+  color: #ffffff;
+}
+
+.rf-step-pill.active .rf-step-circle {
+  background-color: var(--rf-secondary-fixed);
+  color: var(--rf-on-surface);
+}
+
+.rf-type-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.rf-type-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--rf-surface-low);
+  border: 1.5px solid #e2e8f0;
+  color: var(--rf-on-surface);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.16s ease;
+}
+
+.rf-type-tile.active {
+  background-color: var(--rf-primary-container);
+  border-color: var(--rf-primary-container);
+  color: #ffffff;
+}
+
+.rf-table-thumb {
+  width: 56px;
+  height: 44px;
+  border-radius: 0.45rem;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: var(--rf-surface-container);
+}
+
+.rf-profile-hero {
+  background-color: var(--rf-surface-lowest);
+  border: 1px solid #f1f5f9;
+  border-radius: 0.9rem;
+  padding: 1.4rem;
+  box-shadow: var(--rf-shadow-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .rf-stepper-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

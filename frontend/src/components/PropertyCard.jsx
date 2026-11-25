@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icon from './Icon.jsx';
 import { formatPropertyLocation, formatRupees } from '../utils/searchValidation.js';
+import { getPropertyCoverFallback } from '../utils/stitchAssets.js';
 
 export default function PropertyCard({
   property,
@@ -10,20 +11,27 @@ export default function PropertyCard({
   onContactOwner,
   variant = 'grid'
 }) {
-  const [imgFailed, setImgFailed] = useState(false);
+  const [stage, setStage] = useState(0); // 0 = db image, 1 = stitch fallback photo, 2 = gradient block
   const images = Array.isArray(property.images) ? property.images : [];
   const firstImage = images.length > 0 ? images[0] : null;
   const amenities = Array.isArray(property.amenities) ? property.amenities : [];
   const isPg = String(property.property_type || '').toLowerCase().includes('pg');
 
+  const stitchCover = getPropertyCoverFallback(property);
+  const activeSrc = stage === 0 && firstImage?.image_url ? firstImage.image_url : stage <= 1 ? stitchCover : null;
+
+  const handleImgError = () => {
+    setStage((prev) => (prev === 0 && firstImage?.image_url ? 1 : 2));
+  };
+
   return (
     <article className={`rf-prop-card${variant === 'list' ? ' list-row' : ''}`}>
       <div className="rf-prop-media">
-        {firstImage?.image_url && !imgFailed ? (
+        {activeSrc ? (
           <img
-            src={firstImage.image_url}
-            alt={firstImage.image_name || `${property.property_type || 'Property'} photo`}
-            onError={() => setImgFailed(true)}
+            src={activeSrc}
+            alt={firstImage?.image_name || `${property.property_type || 'Property'} photo`}
+            onError={handleImgError}
           />
         ) : (
           <div className="rf-prop-fallback">
@@ -52,7 +60,9 @@ export default function PropertyCard({
 
         <div className="rf-photo-count">
           <Icon name="photo_camera" size={14} />
-          <span>{images.length > 0 ? `${images.length} Photo${images.length > 1 ? 's' : ''}` : 'Listing Preview'}</span>
+          <span>
+            {images.length > 0 ? `${images.length} Photo${images.length > 1 ? 's' : ''}` : 'Listing Preview'}
+          </span>
         </div>
       </div>
 
