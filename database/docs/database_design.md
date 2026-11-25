@@ -39,10 +39,20 @@
 
 ## 3. Execution Order
 
+### Option A: Local PostgreSQL (`rental_house_pg_db`)
+
 ```powershell
 psql -U postgres -f database/schema/01_create_database.sql
 psql -U postgres -d rental_house_pg_db -f database/schema/02_create_tables.sql
 psql -U postgres -d rental_house_pg_db -f database/schema/03_primary_foreign_keys.sql
 psql -U postgres -d rental_house_pg_db -f database/schema/04_constraints.sql
 psql -U postgres -d rental_house_pg_db -f database/seeds/sample_data.sql
+```
+
+### Option B: Cloud PostgreSQL (e.g., Neon `DATABASE_URL` in `.env`)
+
+*(When using a managed cloud database like Neon, the target database `neondb` is already created, so skip `01_create_database.sql` and run the remaining scripts against your `DATABASE_URL`.)*
+
+```powershell
+psql "$env:DATABASE_URL" -f database/schema/02_create_tables.sql -f database/schema/03_primary_foreign_keys.sql -f database/schema/04_constraints.sql -f database/seeds/sample_data.sql
 ```
