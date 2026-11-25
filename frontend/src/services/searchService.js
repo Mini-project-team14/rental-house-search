@@ -15,11 +15,17 @@ export class ApiClientError extends Error {
 }
 
 export function getApiBaseUrl() {
-  const envUrl = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_API_URL : '';
-  if (envUrl && typeof envUrl === 'string') {
-    return envUrl.replace(/\/+$/, '');
-  }
-  return 'http://localhost:5000';
+  const fromVite =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL
+      : undefined;
+  const fromProcess =
+    typeof process !== 'undefined' && process.env
+      ? process.env.VITE_API_BASE_URL || process.env.VITE_API_URL
+      : undefined;
+
+  const raw = fromVite || fromProcess || 'http://localhost:5000';
+  return String(raw).replace(/\/+$/, '');
 }
 
 export function normalizeApiError(status, body) {
