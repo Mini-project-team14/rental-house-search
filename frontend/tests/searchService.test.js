@@ -17,7 +17,11 @@ import {
   registerOwnerApi,
   registerTenantApi
 } from '../src/services/userService.js';
-import { buildSearchPayload, validateSearchForm } from '../src/utils/searchValidation.js';
+import {
+  buildSearchPayload,
+  hasActiveSearchCriteria,
+  validateSearchForm
+} from '../src/utils/searchValidation.js';
 
 function createMockResponse(status, body) {
   return {
@@ -41,6 +45,11 @@ test('validateSearchForm rejects negative rent and invalid min > max rent range'
   const validResult = validateSearchForm({ min_rent: '5000', max_rent: '20000' });
   assert.equal(validResult.isValid, true);
   assert.deepEqual(validResult.errors, {});
+
+  assert.equal(hasActiveSearchCriteria({}), false);
+  assert.equal(hasActiveSearchCriteria({ query: '   ', min_rent: '' }), false);
+  assert.equal(hasActiveSearchCriteria({ location: 'Bengaluru' }), true);
+  assert.equal(hasActiveSearchCriteria({ sort_by: 'rent', sort_order: 'asc' }), true);
 });
 
 test('buildSearchPayload omits empty fields and parses numeric rents and comma-separated amenities', () => {

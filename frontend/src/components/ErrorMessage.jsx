@@ -13,9 +13,11 @@ export default function ErrorMessage({ error, onRetry }) {
       : 'Request Could Not Be Completed';
 
   const message =
-    typeof error === 'string'
-      ? error
-      : error.message || 'Unable to complete your request right now.';
+    error.kind === 'unavailable'
+      ? `${error.message || 'Search coordinator unavailable.'} Make sure E2 Backend (http://localhost:5000) and E3 Coordinator (e3_coordinator.exe --serve --workers 2) are running.`
+      : typeof error === 'string'
+        ? error
+        : error.message || 'Unable to complete your request right now.';
 
   return (
     <div className={`rf-alert ${isTimeout ? 'rf-alert-timeout' : 'rf-alert-error'}`} role="alert">

@@ -81,13 +81,13 @@ export default function SearchResults({
                     : `Showing ${items.length} of ${totalResults} Available Propert${totalResults === 1 ? 'y' : 'ies'}`}
                 </h2>
                 <p>
-                  {searchResult
+                  {searchResult?.engine_mode === 'E3_MULTIPROCESS'
                     ? `${searchResult.worker_count ?? 2} E3 workers • ${
                         typeof searchResult.execution_time_ms === 'number'
                           ? `${searchResult.execution_time_ms} ms`
                           : 'indexed search'
-                      }`
-                    : 'Live query execution via E2 API'}
+                      } • Multiprocess Search`
+                    : 'Catalog view (E2/E1) • Enter a query or apply filters above to run E3 multiprocess search'}
                 </p>
               </div>
             </div>

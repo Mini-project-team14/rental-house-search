@@ -133,3 +133,25 @@ export function formatPropertyLocation(property = {}) {
   }
   return property.location || 'Location not specified';
 }
+
+const SEARCH_CRITERIA_KEYS = [
+  'query',
+  'location',
+  'city',
+  'area',
+  'pincode',
+  'property_type',
+  'bhk_room_type',
+  'min_rent',
+  'max_rent',
+  'amenities',
+  'sort_by'
+];
+
+/**
+ * Returns true only when the user has entered or applied at least one search query, filter, or sort.
+ */
+export function hasActiveSearchCriteria(values = {}) {
+  const payload = buildSearchPayload(values);
+  return SEARCH_CRITERIA_KEYS.some((key) => payload[key] !== undefined);
+}

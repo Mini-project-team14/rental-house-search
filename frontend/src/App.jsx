@@ -13,10 +13,15 @@ import ProfilePage from './pages/ProfilePage.jsx';
 import AboutUs from './pages/AboutUs.jsx';
 import ContactUs from './pages/ContactUs.jsx';
 import OwnerPortal from './pages/OwnerPortal.jsx';
-import { fetchPropertyByIdApi, searchPropertiesApi } from './services/searchService.js';
+import {
+  fetchAllPropertiesApi,
+  fetchPropertyByIdApi,
+  searchPropertiesApi
+} from './services/searchService.js';
 import { logoutUserApi } from './services/userService.js';
 import {
   INITIAL_SEARCH_FILTERS,
+  hasActiveSearchCriteria,
   validateSearchForm
 } from './utils/searchValidation.js';
 
@@ -122,9 +127,14 @@ export default function App() {
     setFeaturedLoading(true);
     setFeaturedError(null);
     try {
-      const data = await searchPropertiesApi({}, { signal: controller.signal });
+      const items = await fetchAllPropertiesApi({ signal: controller.signal });
       if (featuredAbortRef.current === controller) {
-        setFeaturedResult(data);
+        const list = Array.isArray(items) ? items : [];
+        setFeaturedResult({
+          items: list,
+          total_results: list.length,
+          engine_mode: 'E2_CATALOG'
+        });
         setFeaturedLoading(false);
       }
     } catch (err) {
@@ -151,10 +161,24 @@ export default function App() {
     setSearchError(null);
 
     try {
-      const data = await searchPropertiesApi(criteriaToRun, { signal: controller.signal });
-      if (searchAbortRef.current === controller) {
-        setSearchResult(data);
-        setSearchLoading(false);
+      // Run E3 Multiprocess Search Engine ONLY when at least one query, filter, or sort is applied.
+      if (hasActiveSearchCriteria(criteriaToRun)) {
+        const data = await searchPropertiesApi(criteriaToRun, { signal: controller.signal });
+        if (searchAbortRef.current === controller) {
+          setSearchResult({ ...data, engine_mode: 'E3_MULTIPROCESS' });
+          setSearchLoading(false);
+        }
+      } else {
+        const items = await fetchAllPropertiesApi({ signal: controller.signal });
+        if (searchAbortRef.current === controller) {
+          const list = Array.isArray(items) ? items : [];
+          setSearchResult({
+            items: list,
+            total_results: list.length,
+            engine_mode: 'E2_CATALOG'
+          });
+          setSearchLoading(false);
+        }
       }
       return true;
     } catch (err) {
