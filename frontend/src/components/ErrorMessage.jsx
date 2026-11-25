@@ -9,16 +9,16 @@ export default function ErrorMessage({ error, onRetry }) {
   const heading = isTimeout
     ? 'Search Request Timed Out (504)'
     : error.kind === 'database'
-      ? 'Database Unavailable (503)'
+      ? 'Database Service Temporarily Unavailable'
       : error.kind === 'unavailable'
-        ? 'Search Service Unavailable (503)'
+        ? 'Search Service Temporarily Unavailable'
         : 'Request Could Not Be Completed';
 
   const message =
     error.kind === 'database'
-      ? error.message || 'Database service is currently unavailable. Please check PostgreSQL / Neon connectivity.'
+      ? error.message || 'Database service is currently unavailable. Please try again shortly.'
       : error.kind === 'unavailable'
-        ? `${error.message || 'Search coordinator unavailable.'} Make sure E2 Backend (http://localhost:5000) and E3 Coordinator (e3_coordinator.exe --serve --workers 2) are running.`
+        ? error.message || 'The search service is temporarily offline. Please refresh or try again in a few moments.'
         : typeof error === 'string'
           ? error
           : error.message || 'Unable to complete your request right now.';

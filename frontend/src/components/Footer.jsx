@@ -14,16 +14,16 @@ export default function Footer({ onNavigate, onFilterByType }) {
             </div>
             <p>
               Rental House and PG Search Engine connecting tenants and property owners with fast
-              indexed multiprocess search and transparent property specifications.
+              verified search and transparent property specifications.
             </p>
             <div className="rf-footer-pills">
               <span className="rf-footer-pill">
                 <Icon name="verified" size={14} />
-                <span>PostgreSQL + E1 Index</span>
+                <span>Verified Properties</span>
               </span>
               <span className="rf-footer-pill">
                 <Icon name="bolt" size={14} />
-                <span>E3 Multiprocess Workers</span>
+                <span>Direct Owner Contact</span>
               </span>
             </div>
           </div>
@@ -102,34 +102,28 @@ export default function Footer({ onNavigate, onFilterByType }) {
                 <button
                   type="button"
                   className="rf-footer-link-btn"
-                  onClick={() => onFilterByType('PG', 'Double Sharing')}
+                  onClick={() => onFilterByType('', 'Single Room')}
                 >
-                  Sharing PG Rooms
+                  Single Room PGs
                 </button>
               </li>
             </ul>
           </div>
 
           <div className="rf-footer-col">
-            <h4>Support &amp; Hubs</h4>
-            <div className="rf-footer-support-item">
-              <Icon name="mail" size={16} />
-              <span>support@rentfinder.app</span>
-            </div>
-            <div className="rf-footer-support-item">
-              <Icon name="call" size={16} />
-              <span>+91 800-456-7890</span>
-            </div>
-            <div className="rf-footer-support-item">
-              <Icon name="location_on" size={16} />
-              <span>Bengaluru • Pune • Hyderabad • Delhi NCR</span>
-            </div>
+            <h4>Localities</h4>
+            <ul className="rf-footer-links">
+              <li><span>BTM Layout, Bengaluru</span></li>
+              <li><span>Indiranagar, Bengaluru</span></li>
+              <li><span>Koramangala, Bengaluru</span></li>
+              <li><span>Kothrud, Pune</span></li>
+            </ul>
           </div>
         </div>
 
         <div className="rf-footer-bottom">
-          <span>© 2026 RentFinder — Rental House and PG Search Engine.</span>
-          <span>All rent values displayed in Indian Rupee (INR / ₹) via E2 API.</span>
+          <span>© 2026 RentFinder — Rental House and PG Search.</span>
+          <span>All rent values displayed in Indian Rupee (INR / ₹). Zero brokerage fees.</span>
         </div>
       </div>
     </footer>

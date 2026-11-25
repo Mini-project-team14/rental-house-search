@@ -66,14 +66,15 @@ export default function AuthModal({ initialMode = 'login', onClose, onAuthSucces
 
         <div className="rf-eyebrow">
           <Icon name="verified_user" size={15} />
-          <span>RentFinder Identity</span>
+          <span>RentFinder Account</span>
         </div>
         <h2 style={{ margin: '0.2rem 0 0.35rem', fontSize: '22px' }}>
           {mode === 'login' ? 'Sign In to RentFinder' : 'Create Your Account'}
         </h2>
         <p style={{ margin: '0 0 1rem', fontSize: '13px', color: 'var(--rf-on-variant)' }}>
-          Connected to E2 user endpoints. Uses approved email &amp; role lookup (password column is
-          pending schema approval).
+          {mode === 'login'
+            ? 'Sign in with your registered email address to access your profile.'
+            : 'Register your details to save favorites or publish rental listings.'}
         </p>
 
         <div className="rf-tabs-bar" style={{ width: '100%', marginBottom: '0.85rem' }}>
@@ -101,131 +102,131 @@ export default function AuthModal({ initialMode = 'login', onClose, onAuthSucces
           </button>
         </div>
 
-        <div className="rf-field" style={{ marginBottom: '0.9rem' }}>
-          <span className="rf-label">Select Role</span>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-            <button
-              type="button"
-              className={`rf-btn ${role === 'TENANT' ? 'rf-btn-primary' : 'rf-btn-outline'}`}
-              onClick={() => setRole('TENANT')}
-            >
-              <Icon name="person" size={16} />
-              <span>Tenant</span>
-            </button>
-            <button
-              type="button"
-              className={`rf-btn ${role === 'OWNER' ? 'rf-btn-primary' : 'rf-btn-outline'}`}
-              onClick={() => setRole('OWNER')}
-            >
-              <Icon name="real_estate_agent" size={16} />
-              <span>Property Owner</span>
-            </button>
+        {errorMsg ? (
+          <div className="rf-alert rf-alert-error" style={{ marginBottom: '0.85rem' }}>
+            <p style={{ margin: 0 }}>{errorMsg}</p>
           </div>
-        </div>
+        ) : null}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-          {mode === 'register' ? (
-            <div className="rf-field">
-              <label className="rf-label" htmlFor="auth-name">
-                {role === 'OWNER' ? 'Owner Name' : 'Full Name'}
-              </label>
-              <input
-                id="auth-name"
-                className="rf-input-box"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={role === 'OWNER' ? 'e.g. Rajesh Sharma' : 'e.g. Aditi Rao'}
-              />
-            </div>
-          ) : null}
-
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          {/* Account Role Selector */}
           <div className="rf-field">
-            <label className="rf-label" htmlFor="auth-email">
-              Registered Email Address
-            </label>
-            <input
-              id="auth-email"
-              className="rf-input-box"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
-            />
+            <label className="rf-label">Account Role</label>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button
+                type="button"
+                className={`rf-filter-chip${role === 'TENANT' ? ' active' : ''}`}
+                style={{ flex: 1, justifyContent: 'center' }}
+                onClick={() => setRole('TENANT')}
+              >
+                <Icon name="person" size={16} />
+                <span>Tenant / Renter</span>
+              </button>
+              <button
+                type="button"
+                className={`rf-filter-chip${role === 'OWNER' ? ' active' : ''}`}
+                style={{ flex: 1, justifyContent: 'center' }}
+                onClick={() => setRole('OWNER')}
+              >
+                <Icon name="real_estate_agent" size={16} />
+                <span>Property Owner</span>
+              </button>
+            </div>
           </div>
 
           {mode === 'register' ? (
             <>
               <div className="rf-field">
+                <label className="rf-label" htmlFor="auth-name">
+                  {role === 'OWNER' ? 'Owner Full Name *' : 'Tenant Full Name *'}
+                </label>
+                <input
+                  id="auth-name"
+                  type="text"
+                  required
+                  className="rf-input-box"
+                  placeholder="e.g. Ramesh Kumar"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+
+              <div className="rf-field">
                 <label className="rf-label" htmlFor="auth-phone">
-                  Phone Number
+                  Phone Number *
                 </label>
                 <input
                   id="auth-phone"
-                  className="rf-input-box"
-                  type="text"
+                  type="tel"
                   required
+                  className="rf-input-box"
+                  placeholder="e.g. 9876543210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="9876543210"
                 />
               </div>
 
               {role === 'OWNER' ? (
                 <div className="rf-field">
                   <label className="rf-label" htmlFor="auth-contact-info">
-                    Contact Availability (Optional)
+                    Visiting Hours / Notes
                   </label>
                   <input
                     id="auth-contact-info"
-                    className="rf-input-box"
                     type="text"
+                    className="rf-input-box"
+                    placeholder="e.g. Available daily 9 AM - 7 PM"
                     value={contactInfo}
                     onChange={(e) => setContactInfo(e.target.value)}
-                    placeholder="Available 9 AM - 8 PM"
                   />
                 </div>
               ) : null}
             </>
           ) : null}
 
-          {errorMsg ? <p className="rf-field-error">{errorMsg}</p> : null}
+          <div className="rf-field">
+            <label className="rf-label" htmlFor="auth-email">
+              Registered Email *
+            </label>
+            <input
+              id="auth-email"
+              type="email"
+              required
+              className="rf-input-box"
+              placeholder="e.g. ramesh.demo@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
 
-          <button type="submit" className="rf-btn rf-btn-secondary" disabled={loading}>
-            {loading
-              ? 'Please wait...'
-              : mode === 'login'
-                ? `Continue as ${role === 'OWNER' ? 'Owner' : 'Tenant'}`
-                : `Register as ${role === 'OWNER' ? 'Owner' : 'Tenant'}`}
+          <button
+            type="submit"
+            className="rf-btn rf-btn-secondary"
+            disabled={loading}
+            style={{ width: '100%', marginTop: '0.35rem' }}
+          >
+            {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
         </form>
 
-        <div
-          style={{
-            marginTop: '1rem',
-            paddingTop: '0.85rem',
-            borderTop: '1px solid #f1f5f9',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-            alignItems: 'center',
-            justifyContent: 'space-between'
-          }}
-        >
-          <span style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>Seeded demo accounts:</span>
-          <div style={{ display: 'flex', gap: '0.4rem' }}>
+        {/* Demo Fast Login */}
+        <div style={{ marginTop: '1rem', borderTop: '1px solid #f1f5f9', paddingTop: '0.85rem' }}>
+          <div style={{ fontSize: '11px', color: 'var(--rf-on-variant)', marginBottom: '0.5rem', fontWeight: 600 }}>
+            QUICK DEMO SIGN IN:
+          </div>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button
               type="button"
-              className="rf-pill-btn"
+              className="rf-btn rf-btn-soft"
+              style={{ flex: 1, fontSize: '12px', padding: '0.35rem' }}
               onClick={() => fillSeededDemo('TENANT')}
             >
               Demo Tenant
             </button>
             <button
               type="button"
-              className="rf-pill-btn"
+              className="rf-btn rf-btn-soft"
+              style={{ flex: 1, fontSize: '12px', padding: '0.35rem' }}
               onClick={() => fillSeededDemo('OWNER')}
             >
               Demo Owner

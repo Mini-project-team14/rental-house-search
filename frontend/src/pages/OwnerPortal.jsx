@@ -33,18 +33,18 @@ export default function OwnerPortal({
   const [editRent, setEditRent] = useState('');
   const [editDesc, setEditDesc] = useState('');
 
-  const ownerIdFilter = currentUser?.role === 'OWNER' ? currentUser.owner_id : null;
+  const isOwner = currentUser?.role === 'OWNER';
+  const ownerIdFilter = isOwner ? currentUser.owner_id : null;
 
   const loadOwnerData = useCallback(async (signal) => {
+    if (!ownerIdFilter) return;
     setLoading(true);
     setError(null);
     try {
       const list = await fetchAllPropertiesApi({ ownerId: ownerIdFilter, signal });
       setProperties(Array.isArray(list) ? list : []);
-      if (ownerIdFilter) {
-        const ownerData = await getOwnerByIdApi(ownerIdFilter, { signal });
-        setOwnerProfile(ownerData);
-      }
+      const ownerData = await getOwnerByIdApi(ownerIdFilter, { signal });
+      setOwnerProfile(ownerData);
     } catch (err) {
       if (err?.name !== 'AbortError') {
         setError(err);
@@ -55,17 +55,19 @@ export default function OwnerPortal({
   }, [ownerIdFilter]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    loadOwnerData(controller.signal);
-    return () => controller.abort();
-  }, [loadOwnerData]);
+    if (ownerIdFilter) {
+      const controller = new AbortController();
+      loadOwnerData(controller.signal);
+      return () => controller.abort();
+    }
+  }, [ownerIdFilter, loadOwnerData]);
 
   const handleDelete = async (propertyId) => {
     setActionError(null);
     try {
       await deletePropertyApi(propertyId);
       setProperties((prev) => prev.filter((p) => p.property_id !== propertyId));
-      onNotify?.(`Property #${propertyId} deleted from PostgreSQL.`);
+      onNotify?.(`Property #${propertyId} deleted successfully.`);
     } catch (err) {
       setActionError(err);
     }
@@ -120,11 +122,55 @@ export default function OwnerPortal({
     {
       label: 'ACCOUNT',
       items: [
-        { key: 'owner-profile', icon: 'person_outline', label: 'My Profile' },
+        { key: 'owner-profile', icon: 'person_outline', label: 'Owner Profile' },
         { key: 'owner-settings', icon: 'settings', label: 'Settings' }
       ]
     }
   ];
+
+  // If user is not authenticated as an Owner, guard the owner suite securely!
+  if (!isOwner) {
+    return (
+      <div className="rf-container" style={{ padding: '3rem 1rem', maxWidth: '600px', margin: '0 auto' }}>
+        <div className="rf-status-card" style={{ padding: '2.5rem 1.5rem', textAlign: 'center' }}>
+          <div className="rf-status-icon" style={{ margin: '0 auto 1rem' }}>
+            <Icon name="real_estate_agent" size={36} />
+          </div>
+          <h2 style={{ margin: '0 0 0.5rem', fontSize: '24px' }}>Owner Suite Access Required</h2>
+          <p style={{ color: 'var(--rf-on-variant)', margin: '0 0 1.5rem', lineHeight: 1.6 }}>
+            {currentUser?.role === 'TENANT'
+              ? 'You are currently logged in as a Tenant. To list and manage rental accommodations, please sign in with your Property Owner account.'
+              : 'Please sign in or register as a Property Owner to manage your rental listings, update pricing, and view tenant inquiries.'}
+          </p>
+
+          <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="rf-btn rf-btn-secondary"
+              onClick={() => onOpenAuth('login')}
+            >
+              <Icon name="login" size={17} />
+              <span>Sign In as Property Owner</span>
+            </button>
+            <button
+              type="button"
+              className="rf-btn rf-btn-outline"
+              onClick={() => onOpenAuth('register')}
+            >
+              <span>Register as Owner</span>
+            </button>
+            <button
+              type="button"
+              className="rf-btn rf-btn-soft"
+              onClick={() => onNavigate('home')}
+            >
+              <span>Back to Home</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rf-owner-shell">
@@ -133,9 +179,7 @@ export default function OwnerPortal({
           <div style={{ padding: '0 0.75rem 1rem', borderBottom: '1px solid #f1f5f9', marginBottom: '1rem' }}>
             <div style={{ fontWeight: 700, fontSize: '15px' }}>RentFinder Owner Suite</div>
             <div style={{ fontSize: '12px', color: 'var(--rf-secondary)', fontWeight: 600 }}>
-              {ownerIdFilter
-                ? `Signed in: ${currentUser.owner_name} (#${ownerIdFilter})`
-                : 'Preview Mode (All Owners)'}
+              Logged in: {currentUser.owner_name}
             </div>
           </div>
 
@@ -166,37 +210,28 @@ export default function OwnerPortal({
           <button type="button" className="rf-owner-nav-btn" onClick={() => onNavigate('home')}>
             <span className="rf-owner-nav-left">
               <Icon name="open_in_new" size={18} />
-              <span>View Public Site</span>
+              <span>View Public Search</span>
             </span>
           </button>
-          {currentUser ? (
-            <button type="button" className="rf-owner-nav-btn" style={{ color: 'var(--rf-error)' }} onClick={onLogout}>
-              <span className="rf-owner-nav-left">
-                <Icon name="logout" size={18} />
-                <span>Logout</span>
-              </span>
-            </button>
-          ) : (
-            <button type="button" className="rf-owner-nav-btn" onClick={() => onOpenAuth('login')}>
-              <span className="rf-owner-nav-left">
-                <Icon name="login" size={18} />
-                <span>Owner Sign In</span>
-              </span>
-            </button>
-          )}
+          <button type="button" className="rf-owner-nav-btn" style={{ color: 'var(--rf-error)' }} onClick={onLogout}>
+            <span className="rf-owner-nav-left">
+              <Icon name="logout" size={18} />
+              <span>Logout</span>
+            </span>
+          </button>
         </div>
       </aside>
 
       <div className="rf-owner-main">
-        {/* STITCH OWNER TOPBAR */}
+        {/* OWNER TOPBAR */}
         <div className="rf-owner-topbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, minWidth: '220px' }}>
             <strong style={{ fontSize: '15px', whiteSpace: 'nowrap' }}>
               {activeTab === 'owner-dashboard'
                 ? 'Owner Dashboard'
                 : activeTab === 'owner-add-property'
-                  ? 'Add Property'
-                  : 'Owner Suite'}
+                  ? 'Add New Property'
+                  : 'My Properties'}
             </strong>
             <input
               type="search"
@@ -204,7 +239,7 @@ export default function OwnerPortal({
               style={{ maxWidth: '340px', padding: '0.45rem 0.75rem', fontSize: '13px' }}
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
-              placeholder="Search listings, locality, city..."
+              placeholder="Filter my listings by type, locality..."
             />
           </div>
           <button
@@ -229,7 +264,7 @@ export default function OwnerPortal({
             knownProperties={properties}
             onCreated={(created) => {
               setProperties((prev) => [created, ...prev]);
-              onNotify?.(`Property #${created.property_id} published to PostgreSQL & E1!`);
+              onNotify?.(`Property #${created.property_id} published successfully!`);
               onNavigate('owner-properties');
             }}
             onCancel={() => onNavigate('owner-properties')}
@@ -238,28 +273,28 @@ export default function OwnerPortal({
           <div>
             <div className="rf-page-head">
               <div>
-                <div className="rf-eyebrow">LEASE OPERATIONS</div>
+                <div className="rf-eyebrow">LEAD INQUIRIES</div>
                 <h1>Property Inquiries</h1>
-                <p>Manage prospective tenant conversations and site visit requests.</p>
+                <p>Manage prospective tenant inquiries and viewing requests for your listed properties.</p>
               </div>
             </div>
             <PendingIntegrationBanner
-              feature="Owner Inquiries & Leads Feed"
-              description="PostgreSQL conversation & chat_message tables exist, but E2 endpoints for fetching/replying to owner inquiries are pending integration."
+              feature="Direct Tenant Inquiries Feed"
+              description="Direct tenant-to-owner messaging and lead management will be available in the upcoming release."
             />
           </div>
         ) : activeTab === 'owner-settings' ? (
           <div>
             <div className="rf-page-head">
               <div>
-                <div className="rf-eyebrow">CONTROL CENTER</div>
+                <div className="rf-eyebrow">ACCOUNT SETTINGS</div>
                 <h1>Owner Settings</h1>
-                <p>Configure notification preferences and host visibility controls.</p>
+                <p>Configure notification preferences and visibility settings.</p>
               </div>
             </div>
             <PendingIntegrationBanner
-              feature="Owner Preferences & Notification Persistence"
-              description="Dedicated host notification & privacy preference APIs are pending approval in E2."
+              feature="Notification & Contact Preferences"
+              description="Owner notification preferences and availability schedules will be configurable in the next update."
             />
           </div>
         ) : activeTab === 'owner-profile' ? (
@@ -268,69 +303,55 @@ export default function OwnerPortal({
               <div>
                 <div className="rf-eyebrow">ACCOUNT CENTER</div>
                 <h1>Owner Profile</h1>
-                <p>Personal host contact details retrieved from E2 /api/users/owners/:id.</p>
+                <p>Your registered contact details displayed to prospective tenants.</p>
               </div>
             </div>
 
-            {!ownerIdFilter ? (
-              <div className="rf-status-card">
-                <Icon name="real_estate_agent" size={30} />
-                <h3 style={{ margin: 0 }}>Sign in as a Property Owner</h3>
-                <p style={{ margin: 0, color: 'var(--rf-on-variant)' }}>
-                  Use demo owner email ramesh.demo@example.com to inspect live owner details.
-                </p>
-                <button type="button" className="rf-btn rf-btn-secondary" onClick={() => onOpenAuth('login')}>
-                  Sign In as Owner
-                </button>
-              </div>
-            ) : (
-              <div className="rf-two-col">
-                <div className="rf-surface-card">
-                  <h3>Registered Owner Details</h3>
-                  <div className="rf-detail-row">
-                    <span>Owner ID</span>
-                    <strong>#{ownerProfile?.owner_id || currentUser.owner_id}</strong>
-                  </div>
-                  <div className="rf-detail-row">
-                    <span>Name</span>
-                    <strong>{ownerProfile?.owner_name || currentUser.owner_name}</strong>
-                  </div>
-                  <div className="rf-detail-row">
-                    <span>Email</span>
-                    <strong>{ownerProfile?.email || currentUser.email}</strong>
-                  </div>
-                  <div className="rf-detail-row">
-                    <span>Phone</span>
-                    <strong className="tabular-nums">{ownerProfile?.phone || currentUser.phone}</strong>
-                  </div>
-                  <div className="rf-detail-row">
-                    <span>Contact Info</span>
-                    <strong>{ownerProfile?.contact_information || currentUser.contact_information || 'Not set'}</strong>
-                  </div>
+            <div className="rf-two-col">
+              <div className="rf-surface-card">
+                <h3>Registered Owner Profile</h3>
+                <div className="rf-detail-row">
+                  <span>Owner Account ID</span>
+                  <strong>#{ownerProfile?.owner_id || currentUser.owner_id}</strong>
                 </div>
-                <PendingIntegrationBanner
-                  feature="KYC Verification, Payout Bank & Password Update"
-                  description="KYC, bank payout, and password endpoints are outside current ER schema approval."
-                />
+                <div className="rf-detail-row">
+                  <span>Full Name</span>
+                  <strong>{ownerProfile?.owner_name || currentUser.owner_name}</strong>
+                </div>
+                <div className="rf-detail-row">
+                  <span>Registered Email</span>
+                  <strong>{ownerProfile?.email || currentUser.email}</strong>
+                </div>
+                <div className="rf-detail-row">
+                  <span>Phone Number</span>
+                  <strong className="tabular-nums">{ownerProfile?.phone || currentUser.phone}</strong>
+                </div>
+                <div className="rf-detail-row">
+                  <span>Availability / Notes</span>
+                  <strong>{ownerProfile?.contact_information || currentUser.contact_information || 'Not specified'}</strong>
+                </div>
               </div>
-            )}
+              <PendingIntegrationBanner
+                feature="Profile Photo & Verification Badge"
+                description="Verified landlord badges and digital document verification are coming soon."
+              />
+            </div>
           </div>
         ) : (
+          /* DASHBOARD & PROPERTIES OVERVIEW */
           <div>
             <div className="rf-page-head">
               <div>
                 <div className="rf-eyebrow">
-                  {activeTab === 'owner-dashboard' ? 'OWNER DASHBOARD' : 'MANAGEMENT / MY PROPERTIES'}
+                  {activeTab === 'owner-dashboard' ? 'PORTFOLIO DASHBOARD' : 'MY LISTINGS'}
                 </div>
                 <h1>
                   {activeTab === 'owner-dashboard'
                     ? `Welcome back, ${currentUser?.owner_name || 'Property Owner'}`
-                    : 'My Properties'}
+                    : 'My Listed Properties'}
                 </h1>
                 <p>
-                  {ownerIdFilter
-                    ? 'Live portfolio synchronized via E2 /api/properties?owner_id.'
-                    : 'Displaying all live properties in PostgreSQL (sign in as Owner to filter by owner_id).'}
+                  Manage your active rental houses and PG accommodations.
                 </p>
               </div>
 
@@ -359,7 +380,7 @@ export default function OwnerPortal({
             </div>
 
             {loading ? (
-              <Loading message="Loading properties from E2..." />
+              <Loading message="Loading your properties..." />
             ) : error ? (
               <ErrorMessage error={error} onRetry={() => loadOwnerData()} />
             ) : (
@@ -372,7 +393,7 @@ export default function OwnerPortal({
                     </div>
                     <div className="rf-kpi-val tabular-nums">{properties.length}</div>
                     <div style={{ fontSize: '12px', color: 'var(--rf-secondary)', fontWeight: 600 }}>
-                      Synced with PostgreSQL
+                      Active on Platform
                     </div>
                   </div>
 
@@ -384,30 +405,30 @@ export default function OwnerPortal({
                     <div className="rf-kpi-val tabular-nums">
                       {properties.filter((p) => String(p.property_type).toLowerCase().includes('house')).length}
                     </div>
-                    <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>Indexed in E1</div>
+                    <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>Live Listings</div>
                   </div>
 
                   <div className="rf-kpi-card">
                     <div className="rf-kpi-top">
-                      <span>PG Listings</span>
+                      <span>PG Accommodations</span>
                       <Icon name="group" size={18} />
                     </div>
                     <div className="rf-kpi-val tabular-nums">
                       {properties.filter((p) => String(p.property_type).toLowerCase().includes('pg')).length}
                     </div>
-                    <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>Indexed in E1</div>
+                    <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>Live Listings</div>
                   </div>
 
                   <div className="rf-kpi-card">
                     <div className="rf-kpi-top">
-                      <span>Analytics &amp; Leads</span>
-                      <Icon name="analytics" size={18} />
+                      <span>Tenant Views</span>
+                      <Icon name="visibility" size={18} />
                     </div>
                     <div className="rf-kpi-val" style={{ fontSize: '16px', marginTop: '0.7rem' }}>
-                      Pending API
+                      Active
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>
-                      Views/Leads endpoint pending
+                      Available for bookings
                     </div>
                   </div>
                 </div>
@@ -427,7 +448,7 @@ export default function OwnerPortal({
                       {filteredProps.length === 0 ? (
                         <tr>
                           <td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: 'var(--rf-on-variant)' }}>
-                            No properties found matching your filter.
+                            No properties found. Click &quot;Add Property&quot; to publish your first listing!
                           </td>
                         </tr>
                       ) : (
@@ -443,7 +464,7 @@ export default function OwnerPortal({
                                 <div>
                                   <strong>#{prop.property_id} {prop.property_type}</strong>
                                   <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>
-                                    {prop.description || 'No description'}
+                                    {prop.description || 'No description provided'}
                                   </div>
                                 </div>
                               </div>
@@ -475,7 +496,7 @@ export default function OwnerPortal({
                                     setEditDesc(prop.description || '');
                                   }}
                                 >
-                                  Edit
+                                  Edit Rent
                                 </button>
                                 <button
                                   type="button"
@@ -508,7 +529,7 @@ export default function OwnerPortal({
               <form onSubmit={handleSaveEdit} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
                 <div className="rf-field">
                   <label className="rf-label" htmlFor="edit-rent">
-                    Monthly Rent (INR)
+                    Monthly Rent (INR ₹)
                   </label>
                   <input
                     id="edit-rent"

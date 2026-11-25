@@ -1,55 +1,54 @@
-import { buildSearchPayload } from '../utils/searchValidation.js';
-
 /**
- * Resolves the E2 Backend API base URL from Vite environment variables.
- * Never hardcodes database credentials or secrets.
+ * Frontend Search Service
+ * Connects to the backend REST API endpoints for property queries and CRUD operations.
  */
+
+export class ApiClientError extends Error {
+  constructor(message, { status = 500, code = 'INTERNAL_ERROR', kind = 'general', details = null } = {}) {
+    super(message);
+    this.name = 'ApiClientError';
+    this.status = status;
+    this.code = code;
+    this.kind = kind;
+    this.details = details;
+  }
+}
+
 export function getApiBaseUrl() {
   const fromVite =
     typeof import.meta !== 'undefined' && import.meta.env
-      ? import.meta.env.VITE_API_BASE_URL
+      ? import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL
       : undefined;
   const fromProcess =
     typeof process !== 'undefined' && process.env
-      ? process.env.VITE_API_BASE_URL
+      ? process.env.VITE_API_BASE_URL || process.env.VITE_API_URL
       : undefined;
 
   const raw = fromVite || fromProcess || 'http://localhost:5000';
   return String(raw).replace(/\/+$/, '');
 }
 
-export class ApiClientError extends Error {
-  constructor(message, { status = 500, code = 'BACKEND_ERROR', kind = 'backend', details = null } = {}) {
-    super(message);
-    this.name = 'ApiClientError';
-    this.status = status;
-    this.code = code;
-    this.kind = kind; // 'timeout' | 'unavailable' | 'validation' | 'not_found' | 'conflict' | 'backend'
-    this.details = details;
-  }
-}
-
-export function mapHttpError(status, body) {
-  const code = body?.error?.code || 'BACKEND_ERROR';
+export function normalizeApiError(status, body) {
+  const code = body?.error?.code || 'UNKNOWN_ERROR';
   const details = body?.error?.details || null;
 
   if (status === 504 || code === 'REQUEST_TIMEOUT') {
     return new ApiClientError(
-      'The search service did not respond in time. Please try again in a moment.',
+      body?.message || 'Search request timed out. Please try again with simpler filters.',
       { status: 504, code, kind: 'timeout', details }
     );
   }
 
   if (status === 503 && code === 'DATABASE_UNAVAILABLE') {
     return new ApiClientError(
-      body?.message || 'Database service is currently unavailable. Please check PostgreSQL / Neon connectivity.',
+      body?.message || 'Database service is currently unavailable. Please try again shortly.',
       { status: 503, code, kind: 'database', details }
     );
   }
 
   if (status === 503 || code === 'ENGINE_UNAVAILABLE') {
     return new ApiClientError(
-      body?.message || 'The E3 multiprocess search coordinator is temporarily unavailable.',
+      body?.message || 'The search service is temporarily offline. Please refresh or try again in a few moments.',
       { status: 503, code, kind: 'unavailable', details }
     );
   }
@@ -90,7 +89,7 @@ export async function requestJson(url, options = {}, fetchImpl = globalThis.fetc
       throw networkErr;
     }
     throw new ApiClientError(
-      'Unable to connect to the E2 backend server. Please verify it is running at ' + getApiBaseUrl() + '.',
+      'Unable to connect to the server. Please verify the backend is running at ' + getApiBaseUrl() + '.',
       { status: 503, code: 'NETWORK_ERROR', kind: 'unavailable' }
     );
   }
@@ -99,22 +98,39 @@ export async function requestJson(url, options = {}, fetchImpl = globalThis.fetc
   try {
     parsed = await response.json();
   } catch {
-    parsed = null;
+    if (!response.ok) {
+      throw new ApiClientError(
+        `Server returned error status ${response.status} (${response.statusText || 'Error'}).`,
+        { status: response.status, code: 'HTTP_ERROR', kind: 'backend' }
+      );
+    }
+    return {};
   }
 
-  if (!response.ok || !parsed?.success) {
-    throw mapHttpError(response.status, parsed);
+  if (!response.ok || parsed.success === false) {
+    throw normalizeApiError(response.status, parsed);
   }
 
-  return parsed.data;
+  return parsed.data !== undefined ? parsed.data : parsed;
 }
 
-/**
- * Calls E2 POST /api/search -> E3 -> E4 -> E1 -> PostgreSQL.
- */
 export async function searchPropertiesApi(criteria = {}, { signal, baseUrl, fetchImpl } = {}) {
   const apiRoot = (baseUrl || getApiBaseUrl()).replace(/\/+$/, '');
-  const payload = buildSearchPayload(criteria);
+  const payload = {
+    query: criteria.query?.trim() || undefined,
+    city: criteria.city?.trim() || undefined,
+    area: criteria.area?.trim() || undefined,
+    pincode: criteria.pincode?.trim() || undefined,
+    property_type: criteria.property_type?.trim() || undefined,
+    bhk_room_type: criteria.bhk_room_type?.trim() || undefined,
+    min_rent: criteria.min_rent !== '' && criteria.min_rent !== undefined ? Number(criteria.min_rent) : undefined,
+    max_rent: criteria.max_rent !== '' && criteria.max_rent !== undefined ? Number(criteria.max_rent) : undefined,
+    amenities: Array.isArray(criteria.amenities) && criteria.amenities.length > 0 ? criteria.amenities : undefined,
+    sort_by: criteria.sort_by || undefined,
+    sort_order: criteria.sort_order || undefined,
+    page: criteria.page !== undefined && criteria.page !== '' ? Number(criteria.page) : undefined,
+    limit: criteria.limit !== undefined && criteria.limit !== '' ? Number(criteria.limit) : undefined
+  };
 
   return requestJson(
     `${apiRoot}/api/search`,
@@ -128,13 +144,10 @@ export async function searchPropertiesApi(criteria = {}, { signal, baseUrl, fetc
   );
 }
 
-/**
- * Calls E2 GET /api/properties/:id.
- */
 export async function fetchPropertyByIdApi(propertyId, { signal, baseUrl, fetchImpl } = {}) {
-  const id = Number(propertyId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new ApiClientError('Invalid property ID.', {
+  const idNum = Number(propertyId);
+  if (!Number.isInteger(idNum) || idNum <= 0) {
+    throw new ApiClientError('Property ID must be a positive integer.', {
       status: 400,
       code: 'VALIDATION_ERROR',
       kind: 'validation'
@@ -142,86 +155,65 @@ export async function fetchPropertyByIdApi(propertyId, { signal, baseUrl, fetchI
   }
 
   const apiRoot = (baseUrl || getApiBaseUrl()).replace(/\/+$/, '');
-  return requestJson(
-    `${apiRoot}/api/properties/${id}`,
-    {
-      method: 'GET',
-      signal
-    },
-    fetchImpl
-  );
+  return requestJson(`${apiRoot}/api/properties/${idNum}`, { method: 'GET', signal }, fetchImpl);
 }
 
-/**
- * Calls E2 GET /api/properties (optionally filtered by owner_id).
- */
 export async function fetchAllPropertiesApi({ ownerId, signal, baseUrl, fetchImpl } = {}) {
   const apiRoot = (baseUrl || getApiBaseUrl()).replace(/\/+$/, '');
-  const query = ownerId ? `?owner_id=${encodeURIComponent(ownerId)}` : '';
-  return requestJson(`${apiRoot}/api/properties${query}`, { method: 'GET', signal }, fetchImpl);
+  const url = new URL(`${apiRoot}/api/properties`);
+  if (ownerId) {
+    url.searchParams.set('owner_id', String(ownerId));
+  }
+  return requestJson(url.toString(), { method: 'GET', signal }, fetchImpl);
 }
 
-/**
- * Calls E2 POST /api/properties to create a new listing via E1.
- */
-export async function createPropertyApi(propertyData, { signal, baseUrl, fetchImpl } = {}) {
+export async function createPropertyApi(propertyInput, { signal, baseUrl, fetchImpl } = {}) {
   const apiRoot = (baseUrl || getApiBaseUrl()).replace(/\/+$/, '');
   return requestJson(
     `${apiRoot}/api/properties`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(propertyData),
+      body: JSON.stringify(propertyInput),
       signal
     },
     fetchImpl
   );
 }
 
-/**
- * Calls E2 PATCH /api/properties/:id to update an existing listing via E1.
- */
-export async function updatePropertyApi(propertyId, updateData, { signal, baseUrl, fetchImpl } = {}) {
-  const id = Number(propertyId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new ApiClientError('Invalid property ID.', {
+export async function updatePropertyApi(propertyId, updateInput, { signal, baseUrl, fetchImpl } = {}) {
+  const idNum = Number(propertyId);
+  if (!Number.isInteger(idNum) || idNum <= 0) {
+    throw new ApiClientError('Property ID must be a positive integer.', {
       status: 400,
       code: 'VALIDATION_ERROR',
       kind: 'validation'
     });
   }
+
   const apiRoot = (baseUrl || getApiBaseUrl()).replace(/\/+$/, '');
   return requestJson(
-    `${apiRoot}/api/properties/${id}`,
+    `${apiRoot}/api/properties/${idNum}`,
     {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updateData),
+      body: JSON.stringify(updateInput),
       signal
     },
     fetchImpl
   );
 }
 
-/**
- * Calls E2 DELETE /api/properties/:id.
- */
 export async function deletePropertyApi(propertyId, { signal, baseUrl, fetchImpl } = {}) {
-  const id = Number(propertyId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new ApiClientError('Invalid property ID.', {
+  const idNum = Number(propertyId);
+  if (!Number.isInteger(idNum) || idNum <= 0) {
+    throw new ApiClientError('Property ID must be a positive integer.', {
       status: 400,
       code: 'VALIDATION_ERROR',
       kind: 'validation'
     });
   }
+
   const apiRoot = (baseUrl || getApiBaseUrl()).replace(/\/+$/, '');
-  return requestJson(
-    `${apiRoot}/api/properties/${id}`,
-    {
-      method: 'DELETE',
-      signal
-    },
-    fetchImpl
-  );
+  return requestJson(`${apiRoot}/api/properties/${idNum}`, { method: 'DELETE', signal }, fetchImpl);
 }

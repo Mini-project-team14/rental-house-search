@@ -133,7 +133,7 @@ export default function App() {
         setFeaturedResult({
           items: list,
           total_results: list.length,
-          engine_mode: 'E2_CATALOG'
+          engine_mode: 'CATALOG'
         });
         setFeaturedLoading(false);
       }
@@ -161,11 +161,10 @@ export default function App() {
     setSearchError(null);
 
     try {
-      // Run E3 Multiprocess Search Engine ONLY when at least one query, filter, or sort is applied.
       if (hasActiveSearchCriteria(criteriaToRun)) {
         const data = await searchPropertiesApi(criteriaToRun, { signal: controller.signal });
         if (searchAbortRef.current === controller) {
-          setSearchResult({ ...data, engine_mode: 'E3_MULTIPROCESS' });
+          setSearchResult({ ...data, engine_mode: 'SEARCH' });
           setSearchLoading(false);
         }
       } else {
@@ -175,7 +174,7 @@ export default function App() {
           setSearchResult({
             items: list,
             total_results: list.length,
-            engine_mode: 'E2_CATALOG'
+            engine_mode: 'CATALOG'
           });
           setSearchLoading(false);
         }
@@ -335,6 +334,8 @@ export default function App() {
   };
 
   const savedIds = savedProperties.map((p) => p.property_id);
+  const isOwner = currentUser?.role === 'OWNER';
+  const isTenant = currentUser?.role === 'TENANT';
   const isOwnerRoute = route.page.startsWith('owner-');
 
   return (
@@ -366,6 +367,7 @@ export default function App() {
             onViewDetails={(id) => navigateTo('details', id)}
             onContactOwner={(prop) => setContactOwnerProp(prop)}
             onNavigate={navigateTo}
+            currentUser={currentUser}
           />
         ) : route.page === 'results' ? (
           <SearchResults
@@ -396,37 +398,101 @@ export default function App() {
             onOpenChat={() => navigateTo('chat')}
           />
         ) : route.page === 'wishlist' ? (
-          <Wishlist
-            savedProperties={savedProperties}
-            savedIds={savedIds}
-            onToggleSave={handleToggleSave}
-            onClearWishlist={() => setSavedProperties([])}
-            onViewDetails={(id) => navigateTo('details', id)}
-            onContactOwner={(prop) => setContactOwnerProp(prop)}
-            onBrowseProperties={() => navigateTo('results')}
-          />
+          isOwner ? (
+            /* Owners do not have rental wishlists */
+            <div className="rf-container" style={{ padding: '3rem 1rem', maxWidth: '600px', margin: '0 auto' }}>
+              <div className="rf-status-card" style={{ padding: '2.5rem 1.5rem', textAlign: 'center' }}>
+                <Icon name="real_estate_agent" size={36} />
+                <h2 style={{ margin: '0.5rem 0' }}>Owner Account Active</h2>
+                <p style={{ color: 'var(--rf-on-variant)', margin: '0 0 1.5rem', lineHeight: 1.6 }}>
+                  The Wishlist is designed for prospective tenants to save favorite rentals. As a Property Owner, you can view, edit, and publish your listings in the Owner Suite.
+                </p>
+                <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
+                  <button type="button" className="rf-btn rf-btn-secondary" onClick={() => navigateTo('owner-dashboard')}>
+                    <span>Open Owner Dashboard</span>
+                  </button>
+                  <button type="button" className="rf-btn rf-btn-outline" onClick={() => navigateTo('owner-properties')}>
+                    <span>My Properties</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <Wishlist
+              savedProperties={savedProperties}
+              savedIds={savedIds}
+              onToggleSave={handleToggleSave}
+              onClearWishlist={() => setSavedProperties([])}
+              onViewDetails={(id) => navigateTo('details', id)}
+              onContactOwner={(prop) => setContactOwnerProp(prop)}
+              onBrowseProperties={() => navigateTo('results')}
+            />
+          )
         ) : route.page === 'chat' ? (
           <ChatPage onBrowseProperties={() => navigateTo('results')} />
         ) : route.page === 'profile' ? (
-          <ProfilePage
-            currentUser={currentUser}
-            onOpenAuth={(m) => setAuthModalMode(m)}
-            onApplyPreferencesSearch={(patch) => handleCategorySearch(patch)}
-          />
+          isOwner ? (
+            /* Redirect owner to owner profile */
+            <OwnerPortal
+              activeTab="owner-profile"
+              currentUser={currentUser}
+              onNavigate={navigateTo}
+              onViewProperty={(id) => navigateTo('details', id)}
+              onOpenAuth={(m) => setAuthModalMode(m)}
+              onLogout={handleLogout}
+              onNotify={showToast}
+            />
+          ) : (
+            <ProfilePage
+              currentUser={currentUser}
+              onOpenAuth={(m) => setAuthModalMode(m)}
+              onApplyPreferencesSearch={(patch) => handleCategorySearch(patch)}
+            />
+          )
         ) : route.page === 'about' ? (
           <AboutUs onNavigate={navigateTo} />
         ) : route.page === 'contact' ? (
           <ContactUs onNavigate={navigateTo} />
         ) : isOwnerRoute ? (
-          <OwnerPortal
-            activeTab={route.page}
-            currentUser={currentUser}
-            onNavigate={navigateTo}
-            onViewProperty={(id) => navigateTo('details', id)}
-            onOpenAuth={(m) => setAuthModalMode(m)}
-            onLogout={handleLogout}
-            onNotify={showToast}
-          />
+          isTenant ? (
+            /* Tenant accessing owner route */
+            <div className="rf-container" style={{ padding: '3rem 1rem', maxWidth: '600px', margin: '0 auto' }}>
+              <div className="rf-status-card" style={{ padding: '2.5rem 1.5rem', textAlign: 'center' }}>
+                <Icon name="info" size={36} />
+                <h2 style={{ margin: '0.5rem 0' }}>Owner Portal Reserved</h2>
+                <p style={{ color: 'var(--rf-on-variant)', margin: '0 0 1.5rem', lineHeight: 1.6 }}>
+                  You are currently signed in as a <strong>Tenant</strong> ({currentUser.tenant_name || currentUser.email}).
+                  The Owner Portal is for property owners to list and manage rental accommodations.
+                </p>
+                <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
+                  <button type="button" className="rf-btn rf-btn-secondary" onClick={() => navigateTo('results')}>
+                    <Icon name="search" size={17} />
+                    <span>Search Rental Properties</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="rf-btn rf-btn-outline"
+                    onClick={() => {
+                      handleLogout();
+                      setAuthModalMode('login');
+                    }}
+                  >
+                    <span>Switch to Owner Account</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <OwnerPortal
+              activeTab={route.page}
+              currentUser={currentUser}
+              onNavigate={navigateTo}
+              onViewProperty={(id) => navigateTo('details', id)}
+              onOpenAuth={(m) => setAuthModalMode(m)}
+              onLogout={handleLogout}
+              onNotify={showToast}
+            />
+          )
         ) : null}
       </main>
 
@@ -450,6 +516,8 @@ export default function App() {
             );
             if (user?.role === 'OWNER') {
               navigateTo('owner-dashboard');
+            } else {
+              navigateTo('home');
             }
           }}
         />
@@ -477,7 +545,7 @@ export default function App() {
             >
               <Icon name="close" size={20} />
             </button>
-            <div className="rf-eyebrow">VERIFIED OWNER CREDENTIALS</div>
+            <div className="rf-eyebrow">VERIFIED OWNER DETAILS</div>
             <h2 style={{ margin: '0.25rem 0 0.75rem' }}>
               {contactOwnerProp.owner?.owner_name || 'Property Owner'}
             </h2>
@@ -491,7 +559,7 @@ export default function App() {
               <div className="rf-detail-row">
                 <span>Phone</span>
                 <strong className="tabular-nums">
-                  {contactOwnerProp.owner?.phone || 'Open details to view'}
+                  {contactOwnerProp.owner?.phone || 'Not provided'}
                 </strong>
               </div>
               <div className="rf-detail-row">
@@ -499,7 +567,7 @@ export default function App() {
                 <strong>{contactOwnerProp.owner?.email || 'Not provided'}</strong>
               </div>
               <div className="rf-detail-row">
-                <span>Notes</span>
+                <span>Visiting Hours / Notes</span>
                 <strong>{contactOwnerProp.owner?.contact_information || 'Standard hours'}</strong>
               </div>
             </div>
