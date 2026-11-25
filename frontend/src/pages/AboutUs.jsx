@@ -1,10 +1,10 @@
 import Icon from '../components/Icon.jsx';
 
 const ADVANTAGES = [
-  { icon: 'manage_search', title: 'Fast Search', desc: 'C++ E3 multiprocess workers search partitioned property IDs via Windows Named Pipes.' },
-  { icon: 'domain', title: 'Houses & PGs', desc: 'Unified discovery for independent rental houses, apartments, and paying guest rooms.' },
-  { icon: 'payments', title: 'Budget Filtering', desc: 'Transparent Indian Rupee (₹) rent range filters and E4 Quick Sort ordering.' },
-  { icon: 'forum', title: 'Owner Contact', desc: 'Direct access to owner name, phone, email, and availability notes without brokers.' }
+  { icon: 'manage_search', title: 'High-Speed Search', desc: 'Scan and match thousands of rental houses and PG accommodations in milliseconds.' },
+  { icon: 'domain', title: 'Houses & PGs', desc: 'Unified discovery for independent rental houses, family apartments, and paying guest rooms.' },
+  { icon: 'payments', title: 'Transparent Rent', desc: 'Clear Indian Rupee (₹) rent values without hidden charges, deposits, or surprise brokerage.' },
+  { icon: 'forum', title: 'Direct Landlord Connect', desc: 'Access verified owner phone numbers, emails, and availability notes directly.' }
 ];
 
 export default function AboutUs({ onNavigate }) {
@@ -21,8 +21,8 @@ export default function AboutUs({ onNavigate }) {
               Making Your Rental Search <span style={{ color: 'var(--rf-secondary)' }}>Simpler.</span>
             </h1>
             <p style={{ color: 'var(--rf-on-variant)', fontSize: '17px', margin: '0 0 1.4rem' }}>
-              RentFinder is a Multiprocess Search Engine with Persistent Index designed to connect
-              tenants and students directly with Rental House and PG listings.
+              RentFinder is a modern rental discovery platform designed to connect
+              tenants, students, and working professionals directly with verified Rental House and PG accommodations.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
               <button type="button" className="rf-btn rf-btn-secondary" onClick={() => onNavigate('results')}>
@@ -43,8 +43,8 @@ export default function AboutUs({ onNavigate }) {
                 <span>INR Transparent</span>
               </div>
               <div className="rf-prop-spec-item">
-                <Icon name="bolt" size={18} />
-                <span>E1–E4 Architecture</span>
+                <Icon name="verified" size={18} />
+                <span>Verified Listings</span>
               </div>
             </div>
           </div>
@@ -64,7 +64,7 @@ export default function AboutUs({ onNavigate }) {
                 <div className="rf-cat-icon">
                   <Icon name="apartment" size={18} />
                 </div>
-                <span>E1 Persistent Index + E3 C++ Search</span>
+                <span>Verified Rental Houses &amp; PGs</span>
               </div>
             </div>
           </div>
@@ -73,7 +73,7 @@ export default function AboutUs({ onNavigate }) {
         <div>
           <div className="rf-section-head">
             <div>
-              <div className="rf-eyebrow">Core Architecture</div>
+              <div className="rf-eyebrow">Our Promise</div>
               <h2>Core Platform Advantages</h2>
             </div>
           </div>
@@ -96,19 +96,18 @@ export default function AboutUs({ onNavigate }) {
           <div>
             <h2>Ready to Find Your Next Home?</h2>
             <p>
-              Search rental houses and PG accommodations across approved database records right now.
+              Search rental houses and PG accommodations across verified listings right now.
             </p>
           </div>
           <div className="rf-owner-banner-actions">
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <button type="button" className="rf-btn rf-btn-secondary" onClick={() => onNavigate('results')}>
-                <Icon name="search" size={18} />
-                <span>Explore Properties</span>
-              </button>
-              <button type="button" className="rf-btn rf-btn-outline" onClick={() => onNavigate('contact')}>
-                <span>Contact Support</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              className="rf-btn rf-btn-secondary"
+              onClick={() => onNavigate('results')}
+            >
+              <span>Explore Listings</span>
+              <Icon name="east" size={16} />
+            </button>
           </div>
         </div>
       </div>

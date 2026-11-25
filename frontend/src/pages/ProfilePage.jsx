@@ -50,14 +50,14 @@ export default function ProfilePage({ currentUser, onOpenAuth, onApplyPreference
       <div className="rf-container">
         <div className="rf-page-head">
           <div>
-            <div className="rf-eyebrow">ACCOUNT OVERVIEW • TENANT PORTAL</div>
-            <h1>My Profile</h1>
-            <p>Manage your registered tenant account record and launch personalized searches.</p>
+            <div className="rf-eyebrow">MY ACCOUNT • TENANT PROFILE</div>
+            <h1>Tenant Profile</h1>
+            <p>Manage your registered tenant account details and launch personalized searches.</p>
           </div>
           {profile ? (
             <span className="rf-footer-pill">
               <Icon name="shield_person" size={16} />
-              <span>Registered Tenant Record</span>
+              <span>Verified Tenant Account</span>
             </span>
           ) : null}
         </div>
@@ -76,134 +76,95 @@ export default function ProfilePage({ currentUser, onOpenAuth, onApplyPreference
             </button>
           </div>
         ) : loading ? (
-          <Loading message="Fetching tenant profile from E2..." />
+          <Loading message="Loading your profile..." />
         ) : error ? (
           <ErrorMessage error={error} />
         ) : (
-          <>
-            {/* STITCH HERO BENTO PROFILE CARD */}
-            <div className="rf-profile-hero">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1.15rem', flexWrap: 'wrap' }}>
-                <div className="rf-avatar-circle" style={{ width: '72px', height: '72px', fontSize: '26px', fontWeight: 700 }}>
-                  {(profile?.tenant_name || 'T').slice(0, 1).toUpperCase()}
-                </div>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                    <h2 style={{ margin: 0, fontSize: '22px' }}>{profile?.tenant_name || 'Tenant'}</h2>
-                    <span className="rf-id-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                      <Icon name="verified" filled size={14} />
-                      <span>Active Tenant Profile</span>
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginTop: '0.4rem', fontSize: '13px', color: 'var(--rf-on-variant)' }}>
-                    <span>Tenant ID #{profile?.tenant_id}</span>
-                    <span>•</span>
-                    <span>{profile?.email}</span>
-                  </div>
-                </div>
+          <div className="rf-two-col">
+            <div className="rf-surface-card">
+              <h3>Registered Tenant Details</h3>
+              <div className="rf-detail-row">
+                <span>Tenant ID</span>
+                <strong>#{profile?.tenant_id || currentUser.tenant_id || '—'}</strong>
               </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', backgroundColor: 'var(--rf-surface-low)', padding: '0.65rem 1rem', borderRadius: '0.65rem' }}>
-                <span style={{ fontSize: '13px', color: 'var(--rf-on-variant)', fontWeight: 600 }}>Profile Completeness</span>
-                <strong style={{ color: 'var(--rf-secondary)', fontSize: '15px' }}>100%</strong>
+              <div className="rf-detail-row">
+                <span>Full Name</span>
+                <strong>{profile?.tenant_name || currentUser.tenant_name || 'Guest'}</strong>
+              </div>
+              <div className="rf-detail-row">
+                <span>Email Address</span>
+                <strong>{profile?.email || currentUser.email}</strong>
+              </div>
+              <div className="rf-detail-row">
+                <span>Phone Number</span>
+                <strong className="tabular-nums">{profile?.phone || currentUser.phone || 'Not provided'}</strong>
+              </div>
+              <div className="rf-detail-row">
+                <span>Account Role</span>
+                <span className="rf-badge" style={{ backgroundColor: '#e0f2fe', color: '#0369a1' }}>
+                  Tenant / Renter
+                </span>
               </div>
             </div>
 
-            <div className="rf-two-col">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <div className="rf-surface-card">
-                  <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Icon name="badge" size={21} />
-                    <span>Profile Information</span>
-                  </h2>
-                  <div className="rf-detail-row">
-                    <span>Full Name</span>
-                    <strong>{profile?.tenant_name || 'Not set'}</strong>
-                  </div>
-                  <div className="rf-detail-row">
-                    <span>Email Address</span>
-                    <strong>{profile?.email || 'Not set'}</strong>
-                  </div>
-                  <div className="rf-detail-row">
-                    <span>Phone Number</span>
-                    <strong className="tabular-nums">{profile?.phone || 'Not set'}</strong>
-                  </div>
-                </div>
-
-                {/* INTERACTIVE RENTAL PREFERENCES */}
-                <div className="rf-surface-card">
-                  <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Icon name="tune" size={21} />
-                    <span>Quick Search Preferences</span>
-                  </h2>
-                  <p style={{ fontSize: '13px', color: 'var(--rf-on-variant)', marginTop: 0 }}>
-                    Select your preferred city, accommodation type, and rent ceiling to run a live search.
-                  </p>
-                  <div className="rf-form-grid-2" style={{ marginBottom: '1rem' }}>
-                    <div className="rf-field">
-                      <label className="rf-label" htmlFor="pref-city">
-                        Preferred City
-                      </label>
-                      <input
-                        id="pref-city"
-                        className="rf-input-box"
-                        type="text"
-                        value={prefCity}
-                        onChange={(e) => setPrefCity(e.target.value)}
-                      />
-                    </div>
-                    <div className="rf-field">
-                      <label className="rf-label" htmlFor="pref-max-rent">
-                        Max Monthly Budget (₹)
-                      </label>
-                      <input
-                        id="pref-max-rent"
-                        className="rf-input-box"
-                        type="number"
-                        min="0"
-                        value={prefMaxRent}
-                        onChange={(e) => setPrefMaxRent(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="rf-filter-group" style={{ marginBottom: '1rem' }}>
-                    <span className="rf-label">Property Type:</span>
-                    {['', 'Rental House', 'PG'].map((t) => (
-                      <button
-                        key={t || 'Any'}
-                        type="button"
-                        className={`rf-pill-btn${prefType === t ? ' active' : ''}`}
-                        onClick={() => setPrefType(t)}
-                      >
-                        {t || 'All Types'}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className="rf-btn rf-btn-secondary"
-                    onClick={() =>
-                      onApplyPreferencesSearch?.({
-                        city: prefCity,
-                        property_type: prefType,
-                        max_rent: prefMaxRent
-                      })
-                    }
+            <div className="rf-surface-card">
+              <h3>Rental Search Preferences</h3>
+              <p style={{ margin: '0 0 1rem', fontSize: '13px', color: 'var(--rf-on-variant)' }}>
+                Configure your preferred city, accommodation type, and rent budget.
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                <div className="rf-field">
+                  <label className="rf-label" htmlFor="pref-city">Target City</label>
+                  <select
+                    id="pref-city"
+                    className="rf-input-box"
+                    value={prefCity}
+                    onChange={(e) => setPrefCity(e.target.value)}
                   >
-                    <Icon name="search" size={17} />
-                    <span>Search with My Preferences</span>
-                  </button>
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Pune">Pune</option>
+                  </select>
                 </div>
-              </div>
-
-              <div>
-                <PendingIntegrationBanner
-                  feature="Profile Update, Password & Session Management"
-                  description="PUT /api/users/tenants/:id, password hashing, and active device management are pending schema & backend approval."
-                />
+                <div className="rf-field">
+                  <label className="rf-label" htmlFor="pref-type">Property Category</label>
+                  <select
+                    id="pref-type"
+                    className="rf-input-box"
+                    value={prefType}
+                    onChange={(e) => setPrefType(e.target.value)}
+                  >
+                    <option value="">Any (Rental Houses &amp; PGs)</option>
+                    <option value="Rental House">Rental House Only</option>
+                    <option value="PG">PG Accommodation Only</option>
+                  </select>
+                </div>
+                <div className="rf-field">
+                  <label className="rf-label" htmlFor="pref-rent">Maximum Monthly Rent (INR ₹)</label>
+                  <input
+                    id="pref-rent"
+                    type="number"
+                    className="rf-input-box"
+                    value={prefMaxRent}
+                    onChange={(e) => setPrefMaxRent(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="rf-btn rf-btn-secondary"
+                  onClick={() =>
+                    onApplyPreferencesSearch({
+                      city: prefCity,
+                      property_type: prefType,
+                      max_rent: prefMaxRent
+                    })
+                  }
+                >
+                  <Icon name="search" size={17} />
+                  <span>Launch Search with Preferences</span>
+                </button>
               </div>
             </div>
-          </>
+          </div>
         )}
       </div>
     </section>

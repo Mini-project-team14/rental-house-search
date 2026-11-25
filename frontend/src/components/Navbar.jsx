@@ -18,22 +18,43 @@ export default function Navbar({
     onNavigate(page);
   };
 
-  const navItems = [
-    { key: 'home', label: 'Home' },
-    { key: 'results', label: 'Search Properties' },
-    { key: 'wishlist', label: 'Wishlist', badge: wishlistCount },
-    { key: 'chat', label: 'Chat', badge: 0, badgeSolid: true },
-    { key: 'about', label: 'About Us' },
-    { key: 'contact', label: 'Contact Us' },
-    {
-      key: currentUser?.role === 'OWNER' ? 'owner-dashboard' : 'owner-add-property',
-      label: currentUser?.role === 'OWNER' ? 'Owner Portal' : 'List Your Property'
-    }
-  ];
+  const isOwner = currentUser?.role === 'OWNER';
+  const isTenant = currentUser?.role === 'TENANT';
+
+  // Role-specific navigation items:
+  // - Owners see property management links; they DO NOT see a rental wishlist.
+  // - Tenants see search, wishlist, and messages; they DO NOT see owner listing links.
+  // - Guests see search, wishlist, and an invitation to list their property.
+  const navItems = isOwner
+    ? [
+        { key: 'owner-dashboard', label: 'Owner Dashboard' },
+        { key: 'owner-properties', label: 'My Properties' },
+        { key: 'owner-add-property', label: '+ Add Property' },
+        { key: 'owner-inquiries', label: 'Inquiries' },
+        { key: 'about', label: 'About Us' },
+        { key: 'contact', label: 'Contact Us' }
+      ]
+    : isTenant
+      ? [
+          { key: 'home', label: 'Home' },
+          { key: 'results', label: 'Search Properties' },
+          { key: 'wishlist', label: 'My Wishlist', badge: wishlistCount },
+          { key: 'chat', label: 'Messages' },
+          { key: 'about', label: 'About Us' },
+          { key: 'contact', label: 'Contact Us' }
+        ]
+      : [
+          { key: 'home', label: 'Home' },
+          { key: 'results', label: 'Search Properties' },
+          { key: 'wishlist', label: 'Wishlist', badge: wishlistCount },
+          { key: 'about', label: 'About Us' },
+          { key: 'contact', label: 'Contact Us' },
+          { key: 'owner-add-property', label: 'List Your Property' }
+        ];
 
   const displayName =
     currentUser?.owner_name || currentUser?.tenant_name || currentUser?.email || 'Guest';
-  const roleLabel = currentUser?.role === 'OWNER' ? 'Property Owner' : 'Tenant';
+  const roleLabel = isOwner ? 'Property Owner' : isTenant ? 'Tenant' : 'Guest';
 
   return (
     <header className="rf-header">
@@ -41,7 +62,7 @@ export default function Navbar({
         <button
           type="button"
           className="rf-brand-btn"
-          onClick={() => handleNav('home')}
+          onClick={() => handleNav(isOwner ? 'owner-dashboard' : 'home')}
           aria-label="RentFinder Home"
         >
           <div className="rf-brand-icon">
@@ -50,7 +71,9 @@ export default function Navbar({
           <div className="rf-brand-text">
             <div className="rf-brand-title-row">
               <span className="rf-brand-name">RentFinder</span>
-              <span className="rf-brand-tag">Rental &amp; PG Finder</span>
+              <span className="rf-brand-tag">
+                {isOwner ? 'Owner Suite' : 'Rental & PG Finder'}
+              </span>
             </div>
           </div>
         </button>
@@ -88,7 +111,7 @@ export default function Navbar({
                 aria-expanded={dropdownOpen}
               >
                 <div className="rf-avatar-circle">
-                  <Icon name="person" size={18} />
+                  <Icon name={isOwner ? 'real_estate_agent' : 'person'} size={18} />
                 </div>
                 <div className="rf-user-meta">
                   <span className="rf-user-name">{displayName}</span>
@@ -99,42 +122,80 @@ export default function Navbar({
 
               {dropdownOpen ? (
                 <div className="rf-user-dropdown" role="menu">
-                  <button
-                    type="button"
-                    className="rf-dropdown-item"
-                    onClick={() =>
-                      handleNav(currentUser.role === 'OWNER' ? 'owner-profile' : 'profile')
-                    }
-                  >
-                    <Icon name="account_circle" size={17} />
-                    <span>My Profile</span>
-                  </button>
-                  {currentUser.role === 'OWNER' ? (
-                    <button
-                      type="button"
-                      className="rf-dropdown-item"
-                      onClick={() => handleNav('owner-dashboard')}
-                    >
-                      <Icon name="dashboard" size={17} />
-                      <span>Owner Dashboard</span>
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="rf-dropdown-item"
-                    onClick={() => handleNav('wishlist')}
-                  >
-                    <Icon name="favorite" size={17} />
-                    <span>Wishlist ({wishlistCount})</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="rf-dropdown-item"
-                    onClick={() => handleNav('owner-settings')}
-                  >
-                    <Icon name="settings" size={17} />
-                    <span>Settings</span>
-                  </button>
+                  {/* Owner-specific menu */}
+                  {isOwner ? (
+                    <>
+                      <button
+                        type="button"
+                        className="rf-dropdown-item"
+                        onClick={() => handleNav('owner-profile')}
+                      >
+                        <Icon name="account_circle" size={17} />
+                        <span>Owner Profile</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="rf-dropdown-item"
+                        onClick={() => handleNav('owner-dashboard')}
+                      >
+                        <Icon name="dashboard" size={17} />
+                        <span>Owner Dashboard</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="rf-dropdown-item"
+                        onClick={() => handleNav('owner-properties')}
+                      >
+                        <Icon name="apartment" size={17} />
+                        <span>My Properties</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="rf-dropdown-item"
+                        onClick={() => handleNav('owner-add-property')}
+                      >
+                        <Icon name="add_circle_outline" size={17} />
+                        <span>Add New Property</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="rf-dropdown-item"
+                        onClick={() => handleNav('owner-settings')}
+                      >
+                        <Icon name="settings" size={17} />
+                        <span>Settings</span>
+                      </button>
+                    </>
+                  ) : (
+                    /* Tenant-specific menu */
+                    <>
+                      <button
+                        type="button"
+                        className="rf-dropdown-item"
+                        onClick={() => handleNav('profile')}
+                      >
+                        <Icon name="account_circle" size={17} />
+                        <span>My Profile</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="rf-dropdown-item"
+                        onClick={() => handleNav('wishlist')}
+                      >
+                        <Icon name="favorite" size={17} />
+                        <span>Saved Wishlist ({wishlistCount})</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="rf-dropdown-item"
+                        onClick={() => handleNav('chat')}
+                      >
+                        <Icon name="chat" size={17} />
+                        <span>My Inquiries</span>
+                      </button>
+                    </>
+                  )}
+
                   <div className="rf-dropdown-divider" />
                   <button
                     type="button"

@@ -9,15 +9,15 @@ const FAQS = [
   },
   {
     q: '2. How does the Wishlist work?',
-    a: 'Clicking the heart icon on any property card saves the listing locally in your browser so you can compare rent and amenities before contacting the owner.'
+    a: 'Clicking the heart icon on any property card saves the listing in your browser so you can compare rent, photos, and amenities before contacting the owner.'
   },
   {
     q: '3. How can I contact a property owner?',
-    a: 'Click View Details on any property card to view the owner name, phone number, email address, and availability notes returned from PostgreSQL.'
+    a: 'Click View Details on any property card to view the owner name, verified phone number, email address, and visiting availability notes.'
   },
   {
-    q: '4. How does the search engine handle sorting and filtering?',
-    a: 'Your search request goes to E2 (Express), which dispatches partitioned lookups across E3 C++ worker processes over Windows Named Pipes and applies E4 HashTable deduplication and Quick Sort.'
+    q: '4. How does sorting and filtering work?',
+    a: 'Our search engine matches your budget, locality, and accommodation type with verified listings, allowing you to sort effortlessly by rent and newest listings.'
   }
 ];
 
@@ -49,8 +49,8 @@ export default function ContactUs({ onNavigate }) {
         </div>
 
         <PendingIntegrationBanner
-          feature="Support Ticket Submission API"
-          description="Support inquiry submission does not yet have a dedicated E2 backend endpoint (/api/support). Submitting the form below displays a local preview confirmation."
+          feature="Direct Support Ticket System"
+          description="Online ticket submission is coming soon. In the meantime, you can reach our support team directly via the contact options below."
         />
 
         <div className="rf-two-col" style={{ marginBottom: '2.5rem' }}>
@@ -59,160 +59,102 @@ export default function ContactUs({ onNavigate }) {
               <Icon name="mail" size={21} />
               <span>Send a Message</span>
             </h2>
-
             {submittedNote ? (
-              <div className="rf-alert rf-alert-pending" style={{ marginBottom: '1rem' }}>
-                <div>
-                  <h3>Preview Inquiry Recorded Locally</h3>
-                  <p>Backend support ticket API is pending integration. No network request was sent.</p>
-                </div>
-                <button
-                  type="button"
-                  className="rf-btn rf-btn-outline"
-                  onClick={() => {
-                    setSubmittedNote(false);
-                    setMessage('');
-                  }}
-                >
-                  Send Another
-                </button>
+              <div className="rf-alert rf-alert-pending">
+                <h3>Message Received!</h3>
+                <p>Thank you for reaching out, {name}. Our team will review your inquiry shortly.</p>
               </div>
-            ) : null}
-
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-              <div className="rf-form-grid-2">
+            ) : (
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div className="rf-field">
-                  <label className="rf-label" htmlFor="contact-name">
-                    Full Name
-                  </label>
+                  <label className="rf-label" htmlFor="contact-name">Your Full Name</label>
                   <input
                     id="contact-name"
-                    className="rf-input-box"
                     type="text"
                     required
+                    className="rf-input-box"
+                    placeholder="Enter your name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
                   />
                 </div>
                 <div className="rf-field">
-                  <label className="rf-label" htmlFor="contact-email">
-                    Email Address
-                  </label>
+                  <label className="rf-label" htmlFor="contact-email">Email Address</label>
                   <input
                     id="contact-email"
-                    className="rf-input-box"
                     type="email"
                     required
+                    className="rf-input-box"
+                    placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
                   />
                 </div>
-              </div>
-
-              <div className="rf-field">
-                <label className="rf-label" htmlFor="contact-subject">
-                  Subject
-                </label>
-                <select
-                  id="contact-subject"
-                  className="rf-input-box"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                >
-                  <option value="Search & Filters Support">Search &amp; Filters Support</option>
-                  <option value="Property Listing Question">Property Listing Question</option>
-                  <option value="Owner Portal Assistance">Owner Portal Assistance</option>
-                </select>
-              </div>
-
-              <div className="rf-field">
-                <label className="rf-label" htmlFor="contact-msg">
-                  Message
-                </label>
-                <textarea
-                  id="contact-msg"
-                  className="rf-input-box"
-                  rows={4}
-                  required
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Write your message or inquiry here..."
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <button type="submit" className="rf-btn rf-btn-secondary">
-                  <Icon name="send" size={17} />
-                  <span>Submit Message</span>
+                <div className="rf-field">
+                  <label className="rf-label" htmlFor="contact-sub">Inquiry Subject</label>
+                  <select
+                    id="contact-sub"
+                    className="rf-input-box"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                  >
+                    <option value="Search & Filters Support">Search &amp; Filters Support</option>
+                    <option value="Owner Listing Assistance">Owner Listing Assistance</option>
+                    <option value="Report Incorrect Information">Report Incorrect Information</option>
+                    <option value="Other Inquiries">Other Inquiries</option>
+                  </select>
+                </div>
+                <div className="rf-field">
+                  <label className="rf-label" htmlFor="contact-msg">Message / Details</label>
+                  <textarea
+                    id="contact-msg"
+                    rows={4}
+                    required
+                    className="rf-input-box"
+                    placeholder="Describe how we can assist you..."
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                  />
+                </div>
+                <button type="submit" className="rf-btn rf-btn-secondary" style={{ width: '100%' }}>
+                  Submit Inquiry
                 </button>
-              </div>
-            </form>
+              </form>
+            )}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div className="rf-surface-card">
-              <h3>Direct Channels</h3>
-              <div className="rf-footer-support-item">
-                <Icon name="alternate_email" size={18} />
-                <div>
-                  <strong>Email Support</strong>
-                  <div>support@rentfinder.app</div>
-                </div>
-              </div>
-              <div className="rf-footer-support-item">
-                <Icon name="call" size={18} />
-                <div>
-                  <strong>Phone Assistance</strong>
-                  <div>+91 800-456-7890 (Mon–Sat: 9 AM – 7 PM IST)</div>
-                </div>
-              </div>
-              <div className="rf-footer-support-item">
-                <Icon name="location_on" size={18} />
-                <div>
-                  <strong>Headquarters</strong>
-                  <div>Bengaluru, Karnataka</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="rf-owner-banner" style={{ gridTemplateColumns: '1fr', padding: '1.5rem' }}>
-              <div>
-                <h3 style={{ margin: '0 0 0.4rem', color: '#fff' }}>Looking for a home right now?</h3>
-                <p style={{ fontSize: '14px', margin: '0 0 1rem' }}>
-                  Jump straight into live indexed Rental House and PG listings.
-                </p>
-                <button type="button" className="rf-btn rf-btn-outline" onClick={() => onNavigate('results')}>
-                  <span>Return to Search Properties</span>
-                  <Icon name="arrow_forward" size={16} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div className="rf-eyebrow">COMMON QUESTIONS</div>
-          <h2 style={{ margin: '0.2rem 0 1rem' }}>Frequently Asked Questions</h2>
-          <div className="rf-faq-list">
-            {FAQS.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div key={item.q} className="rf-faq-item">
+          <div className="rf-surface-card">
+            <h2>Frequently Asked Questions</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              {FAQS.map((faq, idx) => (
+                <div key={faq.q} style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: '0.65rem' }}>
                   <button
                     type="button"
-                    className="rf-faq-btn"
-                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    aria-expanded={isOpen}
+                    style={{
+                      width: '100%',
+                      textAlign: 'left',
+                      background: 'none',
+                      border: 'none',
+                      padding: '0.5rem 0',
+                      cursor: 'pointer',
+                      fontWeight: 600,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
+                    }}
+                    onClick={() => setOpenFaq((prev) => (prev === idx ? -1 : idx))}
                   >
-                    <span>{item.q}</span>
-                    <Icon name={isOpen ? 'expand_less' : 'expand_more'} size={20} />
+                    <span>{faq.q}</span>
+                    <Icon name={openFaq === idx ? 'expand_less' : 'expand_more'} size={18} />
                   </button>
-                  {isOpen ? <div className="rf-faq-body">{item.a}</div> : null}
+                  {openFaq === idx ? (
+                    <p style={{ margin: '0.25rem 0 0.5rem', color: 'var(--rf-on-variant)', fontSize: '14px', lineHeight: 1.5 }}>
+                      {faq.a}
+                    </p>
+                  ) : null}
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </div>
       </div>

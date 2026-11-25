@@ -42,7 +42,8 @@ export default function OwnerAddProperty({
     return Array.from(map.values());
   }, [knownProperties]);
 
-  const [ownerId, setOwnerId] = useState(String(currentUser?.owner_id || 1));
+  const defaultOwnerId = String(currentUser?.owner_id || 1);
+  const [ownerId, setOwnerId] = useState(defaultOwnerId);
   const [propertyType, setPropertyType] = useState('Rental House');
   const [bhkRoomType, setBhkRoomType] = useState('2 BHK');
   const [locationId, setLocationId] = useState(String(knownLocations[0]?.location_id || 1));
@@ -63,7 +64,6 @@ export default function OwnerAddProperty({
     );
   };
 
-  // Calculate dynamic Stitch listing readiness score from actual form inputs
   const readinessChecks = [
     { label: 'Core Configuration', ok: Boolean(propertyType && bhkRoomType.trim()) },
     { label: 'Location Selected', ok: Boolean(locationId) },
@@ -82,7 +82,7 @@ export default function OwnerAddProperty({
 
     try {
       const payload = {
-        owner_id: Number(ownerId),
+        owner_id: Number(currentUser?.owner_id || ownerId),
         location_id: Number(locationId),
         property_type: propertyType.trim(),
         bhk_room_type: bhkRoomType.trim() || undefined,
@@ -110,290 +110,271 @@ export default function OwnerAddProperty({
     <div>
       <div className="rf-page-head">
         <div>
-          <div className="rf-eyebrow">OWNER SUITE LISTING ENGINE</div>
+          <div className="rf-eyebrow">OWNER LISTING PORTAL</div>
           <h1>Add New Property</h1>
-          <p>Publish a verified Rental House or PG listing directly to PostgreSQL &amp; E1 via E2.</p>
+          <p>Publish a verified Rental House or PG listing directly to prospective tenants.</p>
         </div>
         <button type="button" className="rf-btn rf-btn-outline" onClick={onCancel}>
           Back to My Properties
         </button>
       </div>
 
-      {/* 5-STEP STITCH PROGRESS INDICATOR */}
-      <div className="rf-stepper-grid" aria-label="Listing progress">
-        {[
-          { n: 1, title: '1. Basic Info', ok: readinessChecks[0].ok },
-          { n: 2, title: '2. Location', ok: readinessChecks[1].ok },
-          { n: 3, title: '3. Pricing', ok: readinessChecks[2].ok },
-          { n: 4, title: '4. Amenities', ok: readinessChecks[4].ok },
-          { n: 5, title: '5. Media', ok: Boolean(imageUrl.trim()) }
-        ].map((step) => (
-          <div
-            key={step.n}
-            className={`rf-step-pill${step.ok ? ' done' : step.n === 4 ? ' active' : ''}`}
-          >
-            <div className="rf-step-circle">{step.ok ? '✓' : step.n}</div>
-            <div>
-              <div style={{ fontSize: '12px', fontWeight: 700 }}>{step.title}</div>
-              <div style={{ fontSize: '11px', opacity: 0.75 }}>
-                {step.ok ? 'Completed' : 'Optional / Pending'}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
       {error ? (
-        <div style={{ marginBottom: '1rem' }}>
+        <div style={{ marginBottom: '1.25rem' }}>
           <ErrorMessage error={error} />
         </div>
       ) : null}
 
-      <div className="rf-two-col">
-        <form
-          onSubmit={handleSubmit}
-          style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}
-        >
-          <div className="rf-surface-card">
-            <h3>1. Basic Information</h3>
-
-            <div className="rf-field" style={{ marginBottom: '1rem' }}>
-              <span className="rf-label">Property Type *</span>
-              <div className="rf-type-tile-grid">
-                <button
-                  type="button"
-                  className={`rf-type-tile${propertyType === 'Rental House' ? ' active' : ''}`}
-                  onClick={() => setPropertyType('Rental House')}
-                >
-                  <Icon name="cottage" size={24} />
-                  <span>Rental House</span>
-                </button>
-                <button
-                  type="button"
-                  className={`rf-type-tile${propertyType === 'PG' ? ' active' : ''}`}
-                  onClick={() => setPropertyType('PG')}
-                >
-                  <Icon name="hotel" size={24} />
-                  <span>PG / Co-living</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="rf-form-grid-2">
-              <div className="rf-field">
-                <label className="rf-label" htmlFor="add-owner-id">
-                  Owner ID *
-                </label>
-                <input
-                  id="add-owner-id"
-                  className="rf-input-box"
-                  type="number"
-                  min="1"
-                  required
-                  value={ownerId}
-                  onChange={(e) => setOwnerId(e.target.value)}
-                />
-              </div>
-
-              <div className="rf-field">
-                <label className="rf-label" htmlFor="add-bhk">
-                  BHK / Room Type
-                </label>
-                <input
-                  id="add-bhk"
-                  className="rf-input-box"
-                  type="text"
-                  value={bhkRoomType}
-                  onChange={(e) => setBhkRoomType(e.target.value)}
-                  placeholder="e.g. 2 BHK, Single Sharing, Double Sharing"
-                />
-              </div>
-            </div>
+      <div className="rf-two-col" style={{ alignItems: 'flex-start' }}>
+        <form onSubmit={handleSubmit} className="rf-surface-card" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+          {/* Owner Account */}
+          <div className="rf-field">
+            <label className="rf-label" htmlFor="prop-owner-id">
+              Owner Account ID
+            </label>
+            <input
+              id="prop-owner-id"
+              className="rf-input-box"
+              type="number"
+              min="1"
+              required
+              readOnly={Boolean(currentUser?.owner_id)}
+              value={currentUser?.owner_id ? String(currentUser.owner_id) : ownerId}
+              onChange={(e) => setOwnerId(e.target.value)}
+              style={currentUser?.owner_id ? { backgroundColor: '#f8fafc', color: '#64748b' } : {}}
+            />
+            <span style={{ fontSize: '11px', color: 'var(--rf-on-variant)' }}>
+              {currentUser?.owner_name
+                ? `Listing will be published under ${currentUser.owner_name} (ID #${currentUser.owner_id})`
+                : 'Enter your registered Owner Account ID.'}
+            </span>
           </div>
 
-          <div className="rf-surface-card">
-            <h3>2. Location &amp; Geographics</h3>
-            <div className="rf-form-grid-2">
-              <div className="rf-field">
-                <label className="rf-label" htmlFor="add-location-id">
-                  Registered Location *
-                </label>
-                <select
-                  id="add-location-id"
-                  className="rf-input-box"
-                  value={locationId}
-                  onChange={(e) => setLocationId(e.target.value)}
-                >
-                  {knownLocations.map((loc) => (
-                    <option key={loc.location_id} value={loc.location_id}>
-                      #{loc.location_id} — {loc.area}, {loc.city} ({loc.pincode})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="rf-field">
-                <label className="rf-label" htmlFor="add-location-text">
-                  Street / Landmark Description
-                </label>
-                <input
-                  id="add-location-text"
-                  className="rf-input-box"
-                  type="text"
-                  value={locationText}
-                  onChange={(e) => setLocationText(e.target.value)}
-                  placeholder="e.g. Near Metro Station, 12th Main"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="rf-surface-card">
-            <h3>3. Monthly Rent &amp; Details</h3>
-            <div className="rf-field" style={{ marginBottom: '0.9rem' }}>
-              <label className="rf-label" htmlFor="add-rent">
-                Monthly Rent (INR ₹) *
+          {/* Property Category */}
+          <div className="rf-two-col" style={{ gap: '0.85rem' }}>
+            <div className="rf-field">
+              <label className="rf-label" htmlFor="prop-type">
+                Property Category *
               </label>
-              <input
-                id="add-rent"
+              <select
+                id="prop-type"
                 className="rf-input-box"
-                type="number"
-                min="0"
-                required
-                value={rent}
-                onChange={(e) => setRent(e.target.value)}
-              />
+                value={propertyType}
+                onChange={(e) => {
+                  setPropertyType(e.target.value);
+                  if (e.target.value === 'PG' && !bhkRoomType.includes('Sharing')) {
+                    setBhkRoomType('Single Room');
+                  } else if (e.target.value === 'Rental House' && !bhkRoomType.includes('BHK')) {
+                    setBhkRoomType('2 BHK');
+                  }
+                }}
+              >
+                <option value="Rental House">Rental House</option>
+                <option value="PG">PG Accommodation</option>
+              </select>
             </div>
 
             <div className="rf-field">
-              <label className="rf-label" htmlFor="add-desc">
-                Detailed Description
+              <label className="rf-label" htmlFor="prop-bhk">
+                BHK / Room Type *
               </label>
-              <textarea
-                id="add-desc"
+              <select
+                id="prop-bhk"
                 className="rf-input-box"
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe furnishing, nearby transit, and house highlights..."
+                value={bhkRoomType}
+                onChange={(e) => setBhkRoomType(e.target.value)}
+              >
+                {propertyType === 'PG' ? (
+                  <>
+                    <option value="Single Room">Single Room</option>
+                    <option value="Double Sharing">Double Sharing</option>
+                    <option value="Triple Sharing">Triple Sharing</option>
+                    <option value="4+ Sharing">4+ Sharing</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="1 RK">1 RK</option>
+                    <option value="1 BHK">1 BHK</option>
+                    <option value="2 BHK">2 BHK</option>
+                    <option value="3 BHK">3 BHK</option>
+                    <option value="4+ BHK">4+ BHK</option>
+                  </>
+                )}
+              </select>
+            </div>
+          </div>
+
+          {/* Location Selection */}
+          <div className="rf-field">
+            <label className="rf-label" htmlFor="prop-loc-id">
+              Area &amp; City *
+            </label>
+            <select
+              id="prop-loc-id"
+              className="rf-input-box"
+              value={locationId}
+              onChange={(e) => setLocationId(e.target.value)}
+            >
+              {knownLocations.map((loc) => (
+                <option key={loc.location_id} value={loc.location_id}>
+                  {loc.area}, {loc.city} ({loc.pincode})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Street Address */}
+          <div className="rf-field">
+            <label className="rf-label" htmlFor="prop-loc-text">
+              Street / Landmark Address
+            </label>
+            <input
+              id="prop-loc-text"
+              className="rf-input-box"
+              type="text"
+              placeholder="e.g. 5th Main Road, Near Water Tank"
+              value={locationText}
+              onChange={(e) => setLocationText(e.target.value)}
+            />
+          </div>
+
+          {/* Monthly Rent */}
+          <div className="rf-field">
+            <label className="rf-label" htmlFor="prop-rent">
+              Monthly Rent (INR ₹) *
+            </label>
+            <input
+              id="prop-rent"
+              className="rf-input-box"
+              type="number"
+              min="0"
+              required
+              value={rent}
+              onChange={(e) => setRent(e.target.value)}
+              placeholder="e.g. 15000"
+            />
+          </div>
+
+          {/* Description */}
+          <div className="rf-field">
+            <label className="rf-label" htmlFor="prop-desc">
+              Property Description
+            </label>
+            <textarea
+              id="prop-desc"
+              className="rf-input-box"
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Highlight nearby transit, furnishing status, power backup, food options..."
+            />
+          </div>
+
+          {/* Image URL */}
+          <div className="rf-two-col" style={{ gap: '0.85rem' }}>
+            <div className="rf-field">
+              <label className="rf-label" htmlFor="prop-img-url">
+                Photo URL
+              </label>
+              <input
+                id="prop-img-url"
+                className="rf-input-box"
+                type="url"
+                placeholder="https://images.example.com/flat.jpg"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+              />
+            </div>
+            <div className="rf-field">
+              <label className="rf-label" htmlFor="prop-img-name">
+                Photo Caption
+              </label>
+              <input
+                id="prop-img-name"
+                className="rf-input-box"
+                type="text"
+                placeholder="e.g. Living room, Balcony"
+                value={imageName}
+                onChange={(e) => setImageName(e.target.value)}
               />
             </div>
           </div>
 
-          <div className="rf-surface-card">
-            <h3>4. Available Amenities &amp; 5. Photo URL</h3>
-            <div className="rf-amenity-check-grid" style={{ marginBottom: '1rem' }}>
+          {/* Amenities */}
+          <div className="rf-field">
+            <label className="rf-label">Included Amenities</label>
+            <div className="rf-amenity-grid">
               {knownAmenities.map((amenity) => {
                 const checked = selectedAmenityIds.includes(amenity.amenity_id);
                 return (
-                  <label
+                  <button
                     key={amenity.amenity_id}
-                    className={`rf-amenity-check-card${checked ? ' checked' : ''}`}
+                    type="button"
+                    className={`rf-filter-chip${checked ? ' active' : ''}`}
+                    onClick={() => toggleAmenity(amenity.amenity_id)}
                   >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleAmenity(amenity.amenity_id)}
-                    />
+                    <Icon name={checked ? 'check' : 'add'} size={15} />
                     <span>{amenity.amenity_name}</span>
-                  </label>
+                  </button>
                 );
               })}
             </div>
-
-            <div className="rf-form-grid-2">
-              <div className="rf-field">
-                <label className="rf-label" htmlFor="add-img-url">
-                  Image URL (Optional)
-                </label>
-                <input
-                  id="add-img-url"
-                  className="rf-input-box"
-                  type="url"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://..."
-                />
-              </div>
-              <div className="rf-field">
-                <label className="rf-label" htmlFor="add-img-name">
-                  Image Filename (Optional)
-                </label>
-                <input
-                  id="add-img-name"
-                  className="rf-input-box"
-                  type="text"
-                  value={imageName}
-                  onChange={(e) => setImageName(e.target.value)}
-                  placeholder="living_room.jpg"
-                />
-              </div>
-            </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
             <button type="button" className="rf-btn rf-btn-outline" onClick={onCancel}>
               Cancel
             </button>
-            <button type="submit" className="rf-btn rf-btn-secondary" disabled={submitting}>
-              <Icon name="publish" size={18} />
-              <span>{submitting ? 'Publishing...' : 'Publish Listing'}</span>
+            <button
+              type="submit"
+              className="rf-btn rf-btn-secondary"
+              disabled={submitting}
+              style={{ minWidth: '180px' }}
+            >
+              {submitting ? 'Publishing...' : 'Publish Property Listing'}
             </button>
           </div>
         </form>
 
-        {/* RIGHT STICKY COLUMN: PREVIEW + READINESS SCORE */}
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', position: 'sticky', top: '100px' }}>
-          <div className="rf-surface-card">
-            <div className="rf-eyebrow">PUBLIC CARD PREVIEW</div>
-            <div className="rf-prop-card" style={{ marginTop: '0.75rem' }}>
-              <div className="rf-prop-media">
-                <img src={previewCover} alt="Listing preview" />
-                <span className={`rf-prop-type-overlay${propertyType === 'PG' ? ' pg' : ''}`}>
-                  {bhkRoomType || propertyType}
-                </span>
+        {/* LIVE LISTING PREVIEW CARD */}
+        <div style={{ position: 'sticky', top: '90px', width: '100%', maxWidth: '360px' }}>
+          <div className="rf-surface-card" style={{ padding: '1rem' }}>
+            <div className="rf-eyebrow" style={{ marginBottom: '0.4rem' }}>LIVE PREVIEW</div>
+            <h3 style={{ margin: '0 0 0.85rem', fontSize: '16px' }}>Tenant Card Preview</h3>
+
+            <div className="rf-card" style={{ margin: 0 }}>
+              <div className="rf-card-media" style={{ backgroundImage: `url('${previewCover}')`, height: '170px' }}>
+                <span className="rf-badge">{propertyType}</span>
+                <div className="rf-card-overlay-meta">
+                  <span className="rf-price-pill tabular-nums">
+                    {formatRupees(Number(rent) || 0)}/mo
+                  </span>
+                </div>
               </div>
-              <div className="rf-prop-body">
-                <div>
-                  <div className="rf-prop-price-row">
-                    <span className="rf-price-pill tabular-nums">
-                      {formatRupees(rent)}
-                      <span className="rf-price-unit">/mo</span>
-                    </span>
-                    <span className="rf-id-chip">{propertyType}</span>
-                  </div>
-                  <h3 className="rf-prop-title">
-                    {bhkRoomType ? `${bhkRoomType} ` : ''}
-                    {propertyType} in {selectedLocObj?.area || 'Locality'}
-                  </h3>
-                  <p className="rf-prop-loc">
-                    <Icon name="place" size={15} />
-                    <span>
-                      {selectedLocObj
-                        ? `${selectedLocObj.area}, ${selectedLocObj.city}, ${selectedLocObj.pincode}`
-                        : locationText || 'Select location'}
-                    </span>
-                  </p>
+              <div className="rf-card-body" style={{ padding: '0.85rem' }}>
+                <strong style={{ fontSize: '15px' }}>
+                  {bhkRoomType} {propertyType}
+                </strong>
+                <p style={{ margin: '0.2rem 0 0.5rem', fontSize: '12px', color: 'var(--rf-on-variant)' }}>
+                  {locationText || selectedLocObj?.area || 'Locality'}, {selectedLocObj?.city || 'City'}
+                </p>
+                <div style={{ fontSize: '12px', color: '#16a34a', fontWeight: 600 }}>
+                  ✓ Direct Owner Listing
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="rf-surface-card">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-              <h3 style={{ margin: 0 }}>Listing Health Score</h3>
-              <span className="rf-nav-badge">{scorePct}%</span>
-            </div>
-            {readinessChecks.map((check) => (
-              <div key={check.label} className="rf-detail-row">
-                <span>{check.label}</span>
-                <strong style={{ color: check.ok ? 'var(--rf-secondary)' : 'var(--rf-outline)' }}>
-                  {check.ok ? 'Done' : 'Optional'}
-                </strong>
+            <div style={{ marginTop: '1rem', borderTop: '1px solid #f1f5f9', paddingTop: '0.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '0.35rem' }}>
+                <span>Listing Completeness</span>
+                <strong>{scorePct}%</strong>
               </div>
-            ))}
+              <div style={{ height: '6px', backgroundColor: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${scorePct}%`, backgroundColor: scorePct >= 80 ? '#16a34a' : '#f59e0b', transition: 'width 0.3s ease' }} />
+              </div>
+            </div>
           </div>
-        </aside>
+        </div>
       </div>
     </div>
   );

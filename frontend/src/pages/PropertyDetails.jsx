@@ -74,7 +74,7 @@ export default function PropertyDetails({
         </div>
 
         {isLoading ? (
-          <Loading message="Loading property details from E2..." />
+          <Loading message="Loading property details..." />
         ) : error ? (
           <ErrorMessage error={error} onRetry={onRetry} />
         ) : !property ? (
@@ -92,7 +92,7 @@ export default function PropertyDetails({
                   </span>
                   <span className="rf-verified-note">
                     <Icon name="verified" size={15} />
-                    <span>Verified PostgreSQL Record</span>
+                    <span>Verified Listing</span>
                   </span>
                 </div>
                 <h1 style={{ margin: '0.2rem 0 0.25rem', fontSize: 'clamp(22px, 3vw, 30px)' }}>
@@ -213,14 +213,14 @@ export default function PropertyDetails({
                   </div>
                   <div className="rf-detail-row">
                     <span>Availability</span>
-                    <strong>{owner.contact_information || 'Not provided'}</strong>
+                    <strong>{owner.contact_information || 'Standard hours'}</strong>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '1.15rem' }}>
                     {owner.phone ? (
-                      <a href={`tel:${owner.phone}`} className="rf-btn rf-btn-secondary" style={{ width: '100%' }}>
+                      <a href={`tel:${owner.phone}`} className="rf-btn rf-btn-secondary" style={{ width: '100%', justifyContent: 'center' }}>
                         <Icon name="call" size={17} />
-                        <span>Call Owner Now</span>
+                        <span>Call Landlord Now</span>
                       </a>
                     ) : null}
                     <button
@@ -230,7 +230,7 @@ export default function PropertyDetails({
                       onClick={onOpenChat}
                     >
                       <Icon name="chat" size={17} />
-                      <span>Open Chat Workspace</span>
+                      <span>Send Direct Message</span>
                     </button>
                   </div>
                 </section>

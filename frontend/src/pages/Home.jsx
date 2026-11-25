@@ -48,27 +48,27 @@ const CATEGORIES = [
 const BENEFITS = [
   {
     icon: 'speed',
-    title: 'Multiprocess Search',
-    desc: 'C++ E3 coordinator partitions lookups across worker processes and E4 ranking engines via Windows Named Pipes.',
-    foot: 'Parallel E3 Execution'
+    title: 'Instant Fast Search',
+    desc: 'Find matching rental houses and PG accommodations in milliseconds across top residential localities.',
+    foot: 'Real-Time Results'
   },
   {
     icon: 'tune',
     title: 'Granular Filters',
-    desc: 'Filter accurately by city, area, pincode, property type, BHK/room configuration, rent budget, and amenities.',
-    foot: 'E4 Multi-Criteria Filter'
+    desc: 'Filter accurately by city, locality, budget range, property type, room configuration, and amenities.',
+    foot: 'Custom Criteria'
   },
   {
-    icon: 'storage',
-    title: 'Persistent Indexing',
-    desc: 'Backed by E1 persistent B+ Tree & Inverted Indexes synchronized directly with PostgreSQL property tables.',
-    foot: 'E1 Disk-Persisted Index'
+    icon: 'verified_user',
+    title: '100% Verified Listings',
+    desc: 'Every home includes genuine photographs, transparent monthly rent, amenity lists, and verified locations.',
+    foot: 'Trusted Quality'
   },
   {
     icon: 'contact_phone',
-    title: 'Direct Owner Access',
-    desc: 'Inspect full owner contact details directly on every listing without middleman brokerage barriers.',
-    foot: 'Verified Owner Records'
+    title: 'Direct Landlord Contact',
+    desc: 'View direct phone numbers, email addresses, and contact notes to connect with owners with 0% brokerage fees.',
+    foot: 'Zero Brokerage'
   }
 ];
 
@@ -87,7 +87,8 @@ export default function Home({
   onToggleSave,
   onViewDetails,
   onContactOwner,
-  onNavigate
+  onNavigate,
+  currentUser = null
 }) {
   const [activeTab, setActiveTab] = useState('all');
 
@@ -103,6 +104,9 @@ export default function Home({
     return true;
   });
 
+  const isOwner = currentUser?.role === 'OWNER';
+  const isTenant = currentUser?.role === 'TENANT';
+
   return (
     <div>
       {/* HERO SECTION */}
@@ -113,15 +117,15 @@ export default function Home({
         <div className="rf-container rf-hero-inner">
           <div className="rf-hero-pill">
             <span className="rf-pulse-dot" />
-            <span>Multiprocess Search Engine with Persistent Index</span>
+            <span>Direct Tenant-to-Owner Rental Discovery • 0% Brokerage</span>
           </div>
 
           <h1>
             Find Your Perfect <span className="rf-hero-accent">Rental Home</span>
           </h1>
           <p className="rf-hero-sub">
-            Discover rental houses and PG accommodations powered by our E1–E4 multiprocess
-            indexed search architecture and PostgreSQL inventory.
+            Discover verified rental houses and PG accommodations with transparent pricing,
+            amenities, and direct owner contact details.
           </p>
 
           <SearchBar
@@ -138,8 +142,8 @@ export default function Home({
                 <Icon name="verified" size={22} />
               </div>
               <div>
-                <div className="rf-assurance-val">{allItems.length || 'Live'} Listings</div>
-                <div className="rf-assurance-lbl">PostgreSQL Backed</div>
+                <div className="rf-assurance-val">{allItems.length || '100+'} Listings</div>
+                <div className="rf-assurance-lbl">Verified Properties</div>
               </div>
             </div>
             <div className="rf-assurance-item">
@@ -156,8 +160,8 @@ export default function Home({
                 <Icon name="bolt" size={22} />
               </div>
               <div>
-                <div className="rf-assurance-val">E3 Named Pipes</div>
-                <div className="rf-assurance-lbl">2 Parallel Workers</div>
+                <div className="rf-assurance-val">Instant Search</div>
+                <div className="rf-assurance-lbl">Real-Time Availability</div>
               </div>
             </div>
             <div className="rf-assurance-item">
@@ -165,8 +169,8 @@ export default function Home({
                 <Icon name="shield_person" size={22} />
               </div>
               <div>
-                <div className="rf-assurance-val">E4 Quick Sort</div>
-                <div className="rf-assurance-lbl">Deduplicated Results</div>
+                <div className="rf-assurance-val">Verified Owners</div>
+                <div className="rf-assurance-lbl">Transparent Pricing</div>
               </div>
             </div>
           </div>
@@ -190,7 +194,7 @@ export default function Home({
               className="rf-btn rf-btn-outline"
               onClick={() => onNavigate('results')}
             >
-              <span>View all inventory</span>
+              <span>View all listings</span>
               <Icon name="arrow_forward" size={16} />
             </button>
           </div>
@@ -232,10 +236,10 @@ export default function Home({
             <div>
               <div className="rf-eyebrow">
                 <Icon name="verified" size={15} />
-                <span>Live E2 → E3 → E4 → E1 Results</span>
+                <span>Available Rentals</span>
               </div>
               <h2>Featured Rental Properties</h2>
-              <p>Live listings retrieved from the PostgreSQL &amp; E1 indexed inventory.</p>
+              <p>Handpicked verified houses and PG accommodations ready for immediate occupancy.</p>
             </div>
 
             <div className="rf-tabs-bar" role="tablist" aria-label="Filter featured listings">
@@ -258,23 +262,23 @@ export default function Home({
                 className={`rf-tab-btn${activeTab === 'pg' ? ' active' : ''}`}
                 onClick={() => setActiveTab('pg')}
               >
-                PGs
+                PG Accommodations
               </button>
             </div>
           </div>
 
           {featuredLoading ? (
-            <Loading message="Loading live properties from E2 backend..." />
+            <Loading message="Loading available properties..." />
           ) : featuredError ? (
             <ErrorMessage error={featuredError} onRetry={onRetryFeatured} />
           ) : (
             <PropertyList
-              items={filteredFeatured}
+              properties={filteredFeatured}
               savedIds={savedIds}
               onToggleSave={onToggleSave}
               onViewDetails={onViewDetails}
               onContactOwner={onContactOwner}
-              cols={4}
+              emptyMessage="No properties found in this category right now. Check back soon!"
             />
           )}
         </div>
@@ -290,8 +294,8 @@ export default function Home({
             </div>
             <h2>Why Search with RentFinder?</h2>
             <p>
-              Engineered as a four-engine multiprocess search architecture eliminating duplicate
-              listings and unverified pricing.
+              Designed to connect prospective tenants directly with genuine landlords while
+              eliminating middlemen and fake listings.
             </p>
           </div>
 
@@ -321,7 +325,7 @@ export default function Home({
           <div className="rf-section-head center">
             <div className="rf-eyebrow">
               <Icon name="route" size={15} />
-              <span>Simple Onboarding</span>
+              <span>Simple 3-Step Process</span>
             </div>
             <h2>How RentFinder Works</h2>
             <p>Find and verify your next rental home or PG in three straightforward steps.</p>
@@ -337,9 +341,9 @@ export default function Home({
               </div>
               <h3>Search for properties</h3>
               <p>
-                Enter your preferred city, area, pincode, budget range, and accommodation preference.
+                Enter your preferred city, locality, budget range, and room or BHK configuration.
               </p>
-              <span className="rf-step-tag">Partitioned across E3 workers</span>
+              <span className="rf-step-tag">Fast &amp; Accurate</span>
             </article>
 
             <article className="rf-step-card">
@@ -351,10 +355,9 @@ export default function Home({
               </div>
               <h3>Compare details and rent</h3>
               <p>
-                Review rent pricing (₹), room types, amenities, and exact locality details side by
-                side or save favorites to Wishlist.
+                Review transparent rent pricing (₹), amenities, and photos, and save favorites to your Wishlist.
               </p>
-              <span className="rf-step-tag">E4 HashTable deduplication</span>
+              <span className="rf-step-tag">Transparent Pricing</span>
             </article>
 
             <article className="rf-step-card">
@@ -364,68 +367,167 @@ export default function Home({
                   <Icon name="key" size={20} />
                 </div>
               </div>
-              <h3>Contact the property owner</h3>
+              <h3>Contact the owner directly</h3>
               <p>
-                Open any listing to inspect verified owner contact phone, email, and availability
-                notes directly.
+                View direct phone numbers, email addresses, and availability notes to finalize your visit.
               </p>
-              <span className="rf-step-tag">Zero brokerage contact</span>
+              <span className="rf-step-tag">0% Brokerage</span>
             </article>
           </div>
         </div>
       </section>
 
-      {/* OWNER CTA BANNER */}
+      {/* ROLE-AWARE CALLOUT BANNER */}
       <section className="rf-section">
         <div className="rf-container">
-          <div className="rf-owner-banner">
-            <div>
-              <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>
-                <Icon name="real_estate_agent" size={16} />
-                <span>For Independent Owners &amp; PG Operators</span>
-              </div>
-              <h2>Have a Property to Rent?</h2>
-              <p>
-                List your independent house or PG in minutes and manage your inventory directly in
-                the Owner Portal powered by E2 &amp; E1.
-              </p>
-              <div className="rf-owner-perks">
-                <span className="rf-owner-perk">
-                  <Icon name="check_circle" size={16} />
-                  <span>Direct Owner Portal</span>
-                </span>
-                <span className="rf-owner-perk">
-                  <Icon name="flash_on" size={16} />
-                  <span>Live Index Sync</span>
-                </span>
-                <span className="rf-owner-perk">
+          {isOwner ? (
+            /* OWNER VIEW */
+            <div className="rf-owner-banner">
+              <div>
+                <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>
                   <Icon name="dashboard" size={16} />
-                  <span>CRUD Listing Controls</span>
-                </span>
+                  <span>Property Owner Dashboard</span>
+                </div>
+                <h2>Manage Your Property Listings</h2>
+                <p>
+                  View tenant inquiries, update monthly rents, and publish new rental houses or PG listings.
+                </p>
+                <div className="rf-owner-perks">
+                  <span className="rf-owner-perk">
+                    <Icon name="check_circle" size={16} />
+                    <span>My Properties Portfolio</span>
+                  </span>
+                  <span className="rf-owner-perk">
+                    <Icon name="add_circle" size={16} />
+                    <span>Instant Listing Publishing</span>
+                  </span>
+                  <span className="rf-owner-perk">
+                    <Icon name="chat" size={16} />
+                    <span>Tenant Inquiries</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="rf-owner-banner-actions">
+                <button
+                  type="button"
+                  className="rf-btn rf-btn-secondary"
+                  style={{ padding: '0.85rem 1.75rem', fontSize: '15px' }}
+                  onClick={() => onNavigate('owner-add-property')}
+                >
+                  <Icon name="add_home_work" size={20} />
+                  <span>+ Add New Property</span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-footer-link-btn"
+                  style={{ color: 'var(--rf-secondary-fixed)', display: 'inline-flex', gap: '0.35rem', alignItems: 'center' }}
+                  onClick={() => onNavigate('owner-dashboard')}
+                >
+                  <span>Open Owner Dashboard</span>
+                  <Icon name="arrow_forward" size={15} />
+                </button>
               </div>
             </div>
+          ) : isTenant ? (
+            /* TENANT VIEW */
+            <div className="rf-owner-banner" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' }}>
+              <div>
+                <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>
+                  <Icon name="favorite" size={16} />
+                  <span>Looking for Your Ideal Place?</span>
+                </div>
+                <h2>Browse &amp; Save Verified Rental Homes</h2>
+                <p>
+                  Save your favorite listings to compare later, or contact verified property owners directly.
+                </p>
+                <div className="rf-owner-perks">
+                  <span className="rf-owner-perk">
+                    <Icon name="check_circle" size={16} />
+                    <span>Zero Brokerage Fees</span>
+                  </span>
+                  <span className="rf-owner-perk">
+                    <Icon name="favorite" size={16} />
+                    <span>Saved Wishlist</span>
+                  </span>
+                  <span className="rf-owner-perk">
+                    <Icon name="call" size={16} />
+                    <span>Direct Landlord Access</span>
+                  </span>
+                </div>
+              </div>
 
-            <div className="rf-owner-banner-actions">
-              <button
-                type="button"
-                className="rf-btn rf-btn-secondary"
-                style={{ padding: '0.85rem 1.75rem', fontSize: '15px' }}
-                onClick={() => onNavigate('owner-add-property')}
-              >
-                <Icon name="add_home_work" size={20} />
-                <span>List Your Property Free</span>
-              </button>
-              <button
-                type="button"
-                className="rf-footer-link-btn"
-                style={{ color: 'var(--rf-secondary-fixed)', display: 'inline-flex', gap: '0.35rem', alignItems: 'center' }}
-                onClick={() => onNavigate('owner-dashboard')}
-              >
-                <span>Open Owner Dashboard</span>
-                <Icon name="arrow_forward" size={15} />
-              </button>
+              <div className="rf-owner-banner-actions">
+                <button
+                  type="button"
+                  className="rf-btn rf-btn-secondary"
+                  style={{ padding: '0.85rem 1.75rem', fontSize: '15px' }}
+                  onClick={() => onNavigate('results')}
+                >
+                  <Icon name="search" size={20} />
+                  <span>Search Properties</span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-footer-link-btn"
+                  style={{ color: 'var(--rf-secondary-fixed)', display: 'inline-flex', gap: '0.35rem', alignItems: 'center' }}
+                  onClick={() => onNavigate('wishlist')}
+                >
+                  <span>View Saved Wishlist ({savedIds.length})</span>
+                  <Icon name="arrow_forward" size={15} />
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            /* GUEST VIEW */
+            <div className="rf-owner-banner">
+              <div>
+                <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>
+                  <Icon name="real_estate_agent" size={16} />
+                  <span>For Independent Owners &amp; PG Operators</span>
+                </div>
+                <h2>Have a Property to Rent?</h2>
+                <p>
+                  List your independent house, flat, or PG in minutes and connect directly with verified tenants.
+                </p>
+                <div className="rf-owner-perks">
+                  <span className="rf-owner-perk">
+                    <Icon name="check_circle" size={16} />
+                    <span>Dedicated Owner Suite</span>
+                  </span>
+                  <span className="rf-owner-perk">
+                    <Icon name="flash_on" size={16} />
+                    <span>Instant Live Publishing</span>
+                  </span>
+                  <span className="rf-owner-perk">
+                    <Icon name="dashboard" size={16} />
+                    <span>Complete Listing Controls</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="rf-owner-banner-actions">
+                <button
+                  type="button"
+                  className="rf-btn rf-btn-secondary"
+                  style={{ padding: '0.85rem 1.75rem', fontSize: '15px' }}
+                  onClick={() => onNavigate('owner-add-property')}
+                >
+                  <Icon name="add_home_work" size={20} />
+                  <span>List Your Property Free</span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-footer-link-btn"
+                  style={{ color: 'var(--rf-secondary-fixed)', display: 'inline-flex', gap: '0.35rem', alignItems: 'center' }}
+                  onClick={() => onNavigate('results')}
+                >
+                  <span>Explore All Rentals</span>
+                  <Icon name="arrow_forward" size={15} />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

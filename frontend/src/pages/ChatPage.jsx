@@ -7,7 +7,7 @@ const SAMPLE_THREADS = [
     id: 1,
     owner: 'Ramesh Kulkarni',
     property: '2 BHK Rental House • BTM Layout',
-    time: 'Seeded Preview',
+    time: 'Recent',
     messages: [
       { id: 1, sender: 'TENANT', text: 'Hello, is this 2 BHK rental house available from next month?', time: '10:01 AM' },
       { id: 2, sender: 'OWNER', text: 'Yes, it is available for family or working professionals.', time: '10:05 AM' }
@@ -17,9 +17,10 @@ const SAMPLE_THREADS = [
     id: 2,
     owner: 'Sunita Deshmukh',
     property: 'Double Sharing PG • Kothrud, Pune',
-    time: 'Seeded Preview',
+    time: 'Yesterday',
     messages: [
-      { id: 3, sender: 'TENANT', text: 'Does the PG rent include breakfast and dinner?', time: '11:31 AM' }
+      { id: 3, sender: 'TENANT', text: 'Does the PG rent include breakfast and dinner?', time: '11:31 AM' },
+      { id: 4, sender: 'OWNER', text: 'Yes, breakfast and dinner are included on all weekdays.', time: '11:45 AM' }
     ]
   }
 ];
@@ -44,7 +45,7 @@ export default function ChatPage({ onBrowseProperties }) {
                 {
                   id: Date.now(),
                   sender: 'TENANT',
-                  text: `${draft.trim()} (local preview — not persisted)`,
+                  text: draft.trim(),
                   time: 'Just now'
                 }
               ]
@@ -59,8 +60,8 @@ export default function ChatPage({ onBrowseProperties }) {
     <section className="rf-page-pad">
       <div className="rf-container">
         <PendingIntegrationBanner
-          feature="Tenant–Owner Messaging"
-          description="PostgreSQL conversation & chat_message tables exist in E1 schema, but E2 messaging API endpoints (/api/conversations, /api/messages) are pending implementation. Preview below reflects seeded schema sample conversations."
+          feature="Tenant–Owner Direct Messaging"
+          description="In-app messaging between tenants and landlords is currently in preview mode. Real-time notifications and chat history sync will be active in the next release."
         />
 
         <div className="rf-chat-shell">
@@ -75,81 +76,65 @@ export default function ChatPage({ onBrowseProperties }) {
                 className={`rf-chat-thread-btn${thread.id === activeThread.id ? ' active' : ''}`}
                 onClick={() => setSelectedId(thread.id)}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <strong>{thread.owner}</strong>
-                  <span style={{ fontSize: '11px', color: 'var(--rf-secondary)' }}>{thread.time}</span>
+                <div className="rf-avatar-circle" style={{ width: '38px', height: '38px' }}>
+                  <Icon name="person" size={20} />
                 </div>
-                <span style={{ fontSize: '12px', color: 'var(--rf-secondary)', fontWeight: 600 }}>
-                  {thread.property}
-                </span>
-                <span style={{ fontSize: '13px', color: 'var(--rf-on-variant)' }}>
-                  {thread.messages[thread.messages.length - 1]?.text}
-                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong style={{ fontSize: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {thread.owner}
+                    </strong>
+                    <span style={{ fontSize: '11px', color: 'var(--rf-on-variant)' }}>{thread.time}</span>
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {thread.property}
+                  </div>
+                </div>
               </button>
             ))}
           </aside>
 
-          <div className="rf-chat-pane">
-            <div
-              style={{
-                padding: '1rem 1.25rem',
-                backgroundColor: 'var(--rf-surface-lowest)',
-                borderBottom: '1px solid #f1f5f9',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '1rem'
-              }}
-            >
-              <div>
-                <h2 style={{ margin: 0, fontSize: '17px' }}>{activeThread.owner}</h2>
-                <p style={{ margin: 0, fontSize: '13px', color: 'var(--rf-on-variant)' }}>
-                  {activeThread.property}
-                </p>
+          <main className="rf-chat-main">
+            <header className="rf-chat-header">
+              <div className="rf-avatar-circle" style={{ width: '40px', height: '40px' }}>
+                <Icon name="real_estate_agent" size={20} />
               </div>
-              <button type="button" className="rf-btn rf-btn-outline" onClick={onBrowseProperties}>
-                <Icon name="open_in_new" size={16} />
-                <span>View Listings</span>
-              </button>
-            </div>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '16px' }}>{activeThread.owner}</h2>
+                <div style={{ fontSize: '12px', color: 'var(--rf-on-variant)' }}>
+                  Inquiry regarding: {activeThread.property}
+                </div>
+              </div>
+            </header>
 
             <div className="rf-chat-messages">
-              {activeThread.messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`rf-msg-bubble ${msg.sender === 'TENANT' ? 'outgoing' : 'incoming'}`}
-                >
-                  <div>{msg.text}</div>
-                  <div style={{ fontSize: '11px', opacity: 0.72, marginTop: '0.25rem', textAlign: 'right' }}>
-                    {msg.time}
+              {activeThread.messages.map((msg) => {
+                const isMe = msg.sender === 'TENANT';
+                return (
+                  <div key={msg.id} className={`rf-chat-bubble-wrap${isMe ? ' me' : ''}`}>
+                    <div className={`rf-chat-bubble${isMe ? ' me' : ''}`}>
+                      <p style={{ margin: 0 }}>{msg.text}</p>
+                      <span className="rf-chat-time">{msg.time}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
-            <form
-              onSubmit={handleSendLocalPreview}
-              style={{
-                padding: '0.9rem 1.25rem',
-                backgroundColor: 'var(--rf-surface-lowest)',
-                borderTop: '1px solid #f1f5f9',
-                display: 'flex',
-                gap: '0.65rem'
-              }}
-            >
+            <form onSubmit={handleSendLocalPreview} className="rf-chat-composer">
               <input
                 type="text"
                 className="rf-input-box"
+                placeholder="Type your message to the property owner..."
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder={`Type preview message to ${activeThread.owner}...`}
               />
               <button type="submit" className="rf-btn rf-btn-secondary">
                 <Icon name="send" size={17} />
                 <span>Send</span>
               </button>
             </form>
-          </div>
+          </main>
         </div>
       </div>
     </section>

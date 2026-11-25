@@ -1,4 +1,4 @@
-export default function Loading({ message = 'Searching properties across E3 workers...' }) {
+export default function Loading({ message = 'Loading available properties...' }) {
   return (
     <div className="rf-status-card" role="status" aria-live="polite">
       <div className="rf-spinner" aria-hidden="true" />
