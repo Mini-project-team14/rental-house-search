@@ -127,6 +127,22 @@ test('searchPropertiesApi maps 503 unavailable, 504 timeout, and 400 validation 
         {
           baseUrl: 'http://localhost:5000',
           fetchImpl: async () =>
+            createMockResponse(503, {
+              success: false,
+              error: { code: 'DATABASE_UNAVAILABLE' }
+            })
+        }
+      ),
+    (err) => err instanceof ApiClientError && err.status === 503 && err.kind === 'database'
+  );
+
+  await assert.rejects(
+    () =>
+      searchPropertiesApi(
+        { query: 'PG' },
+        {
+          baseUrl: 'http://localhost:5000',
+          fetchImpl: async () =>
             createMockResponse(504, {
               success: false,
               error: { code: 'REQUEST_TIMEOUT' }

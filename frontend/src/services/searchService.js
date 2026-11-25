@@ -40,9 +40,16 @@ export function mapHttpError(status, body) {
     );
   }
 
-  if (status === 503 || code === 'ENGINE_UNAVAILABLE' || code === 'DATABASE_UNAVAILABLE') {
+  if (status === 503 && code === 'DATABASE_UNAVAILABLE') {
     return new ApiClientError(
-      'The backend or multiprocess search coordinator is temporarily unavailable.',
+      body?.message || 'Database service is currently unavailable. Please check PostgreSQL / Neon connectivity.',
+      { status: 503, code, kind: 'database', details }
+    );
+  }
+
+  if (status === 503 || code === 'ENGINE_UNAVAILABLE') {
+    return new ApiClientError(
+      body?.message || 'The E3 multiprocess search coordinator is temporarily unavailable.',
       { status: 503, code, kind: 'unavailable', details }
     );
   }
