@@ -437,7 +437,7 @@ export default function OwnerPortal({
                               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                                 <img
                                   className="rf-table-thumb"
-                                  src={getPropertyCoverFallback(prop)}
+                                  src={prop.images?.[0]?.image_url || getPropertyCoverFallback(prop)}
                                   alt={prop.property_type || 'Property'}
                                 />
                                 <div>
