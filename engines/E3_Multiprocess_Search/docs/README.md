@@ -2,14 +2,20 @@
 
 - **Owner:** Kempanna
 - **Responsibility:** Performs parallel searches and combines results.
-- **Implementation Language:** C++ (C++17, Windows `CreateProcessA`)
+- **Implementation Language:** C++ (C++17, Windows `CreateProcessA`, Named Pipes, Win32 Named Mutex)
 
 ## Documentation
 
-- [Multiprocess Design](multiprocess_design.md) — Architecture, process lifecycle, error handling, build commands, and pending IPC/sync status.
+- [Multiprocess Design](multiprocess_design.md) — Step 8 OS-process creation & lifecycle.
 - [Process Workflow](process_workflow.md) — Step 8 coordinator-to-worker OS process diagram.
+- [IPC Design](ipc_design.md) — Approved Windows Named Pipes design and message formats.
+- [Synchronization Design](synchronization_design.md) — Approved Win32 Named Mutex design and `WAIT_ABANDONED` recovery.
+- [Communication Workflow](communication_workflow.md) — End-to-end Step 9 IPC & synchronization pipeline.
+- [Failure Handling](failure_handling.md) — `5000 ms` timeout, fail-fast (no retry), and crash cleanup matrix.
 
-## Environment & Build Status
+## Approved Step 9 Decisions
 
-- **C++ Compiler Verified:** `g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0` (installed at `C:\mingw64\bin`, with `cmake.exe` also available).
-- **IPC Mechanism:** **PENDING APPROVAL** (reserved for Step 9).
+- **IPC Mechanism:** Windows Named Pipes (`PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED`, `PIPE_TYPE_MESSAGE`)
+- **Synchronization:** Win32 Named Mutex (`CreateMutexA`, `WaitForSingleObject`, `ReleaseMutex`)
+- **Timeout / Retry:** `5000 ms` timeout, **no automatic retry**
+- **Pending Next Step:** E2 ↔ E3 ↔ E4 live production search integration

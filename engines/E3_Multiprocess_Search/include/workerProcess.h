@@ -7,7 +7,11 @@ namespace e3 {
 
 struct WorkerTaskConfig {
   int workerId = 0;
-  std::string taskMode = "normal"; // "normal", "fail", or "abnormal"
+  std::string taskMode = "normal"; // normal, fail, abnormal, hang, invalid_msg, crash_with_mutex
+  std::string pipeName;
+  std::string mutexName;
+  std::string sharedLogPath;
+  int syncIterations = 1;
 };
 
 /**
@@ -16,15 +20,14 @@ struct WorkerTaskConfig {
 bool isWorkerInvocation(int argc, char* argv[]);
 
 /**
- * Parses --worker-id and --task-mode from command-line arguments.
- * Returns false if required arguments are missing or invalid.
+ * Parses worker CLI flags (--worker-id, --task-mode, --pipe, --mutex, --shared-log, --sync-iters).
  */
 bool parseWorkerArgs(int argc, char* argv[], WorkerTaskConfig& outConfig, std::string& outError);
 
 /**
- * Executes the worker test task inside an independent OS child process.
- * NOTE: Worker-to-coordinator IPC result delivery is PENDING APPROVAL (Step 9).
- * Completion status for Step 8 is reported via the OS process exit code.
+ * Executes the worker task inside an independent OS child process.
+ * When `pipeName` is set, receives TaskMessage via Named Pipe, optionally writes to a
+ * shared resource synchronized by Win32 Named Mutex, and sends ResultMessage back.
  */
 int executeWorkerTask(const WorkerTaskConfig& config);
 

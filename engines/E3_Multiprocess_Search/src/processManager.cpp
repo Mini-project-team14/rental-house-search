@@ -21,6 +21,15 @@ bool ProcessManager::spawnWorker(
     const std::string& executablePath,
     int workerId,
     const std::string& taskMode) {
+  WorkerLaunchOptions opts;
+  opts.taskMode = taskMode;
+  return spawnWorkerWithOptions(executablePath, workerId, opts);
+}
+
+bool ProcessManager::spawnWorkerWithOptions(
+    const std::string& executablePath,
+    int workerId,
+    const WorkerLaunchOptions& options) {
   WorkerProcessInfo info;
   info.workerId = workerId;
   info.status = WorkerStatus::PENDING;
@@ -34,7 +43,20 @@ bool ProcessManager::spawnWorker(
 
   std::ostringstream cmdStream;
   cmdStream << "\"" << executablePath << "\" --worker --worker-id " << workerId
-            << " --task-mode " << taskMode;
+            << " --task-mode " << options.taskMode;
+  if (!options.pipeName.empty()) {
+    cmdStream << " --pipe \"" << options.pipeName << "\"";
+  }
+  if (!options.mutexName.empty()) {
+    cmdStream << " --mutex \"" << options.mutexName << "\"";
+  }
+  if (!options.sharedLogPath.empty()) {
+    cmdStream << " --shared-log \"" << options.sharedLogPath << "\"";
+  }
+  if (options.syncIterations > 1) {
+    cmdStream << " --sync-iters " << options.syncIterations;
+  }
+
   std::string cmdLine = cmdStream.str();
 
   STARTUPINFOA si;
@@ -68,7 +90,6 @@ bool ProcessManager::spawnWorker(
     return false;
   }
 
-  // Close unused thread handle immediately; retain process handle until wait & cleanup
   CloseHandle(pi.hThread);
 
   info.processId = pi.dwProcessId;
@@ -76,6 +97,20 @@ bool ProcessManager::spawnWorker(
   info.status = WorkerStatus::RUNNING;
   workers_.push_back(info);
   return true;
+}
+
+void ProcessManager::terminateWorker(int workerId, DWORD exitCode) {
+  for (auto& worker : workers_) {
+    if (worker.workerId == workerId &&
+        worker.processHandle != nullptr &&
+        worker.status == WorkerStatus::RUNNING) {
+      TerminateProcess(worker.processHandle, exitCode);
+      WaitForSingleObject(worker.processHandle, 2000);
+      worker.status = WorkerStatus::ABNORMAL_EXIT;
+      worker.exitCode = exitCode;
+      worker.errorMessage = "Worker terminated due to timeout or shutdown.";
+    }
+  }
 }
 
 void ProcessManager::waitForAllWorkers(DWORD timeoutMs) {

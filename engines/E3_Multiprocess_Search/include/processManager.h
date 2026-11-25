@@ -29,9 +29,16 @@ struct WorkerProcessInfo {
   std::string errorMessage;
 };
 
+struct WorkerLaunchOptions {
+  std::string taskMode = "normal";
+  std::string pipeName;
+  std::string mutexName;
+  std::string sharedLogPath;
+  int syncIterations = 1;
+};
+
 /**
  * Manages independent Windows OS child processes via Win32 CreateProcessA.
- * Does NOT use threads, pipes, sockets, shared memory, or cross-process IPC.
  */
 class ProcessManager {
 public:
@@ -41,27 +48,20 @@ public:
   ProcessManager(const ProcessManager&) = delete;
   ProcessManager& operator=(const ProcessManager&) = delete;
 
-  /**
-   * Resolves the absolute path of the current executable.
-   */
   static std::string getCurrentExecutablePath();
 
-  /**
-   * Spawns a single independent worker OS process.
-   */
   bool spawnWorker(
       const std::string& executablePath,
       int workerId,
       const std::string& taskMode = "normal");
 
-  /**
-   * Waits for all spawned worker processes to finish and records exit status.
-   */
-  void waitForAllWorkers(DWORD timeoutMs = 15000);
+  bool spawnWorkerWithOptions(
+      const std::string& executablePath,
+      int workerId,
+      const WorkerLaunchOptions& options);
 
-  /**
-   * Terminates any still-running workers (if needed) and closes all Win32 handles.
-   */
+  void waitForAllWorkers(DWORD timeoutMs = 15000);
+  void terminateWorker(int workerId, DWORD exitCode = 124);
   void cleanup();
 
   const std::vector<WorkerProcessInfo>& getWorkers() const;

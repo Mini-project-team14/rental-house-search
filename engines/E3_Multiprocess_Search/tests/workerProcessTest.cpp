@@ -39,13 +39,17 @@ int main() {
 
   // 3. Normal task returns exit code 0
   {
-    e3::WorkerTaskConfig cfg{1, "normal"};
+    e3::WorkerTaskConfig cfg;
+    cfg.workerId = 1;
+    cfg.taskMode = "normal";
     assert(e3::executeWorkerTask(cfg) == 0);
   }
 
   // 4. Fail task returns exit code 2
   {
-    e3::WorkerTaskConfig cfg{1, "fail"};
+    e3::WorkerTaskConfig cfg;
+    cfg.workerId = 1;
+    cfg.taskMode = "fail";
     assert(e3::executeWorkerTask(cfg) == 2);
   }
 
