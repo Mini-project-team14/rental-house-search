@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  ApiClientError,
+  fetchPropertyByIdApi,
+  searchPropertiesApi
+} from '../src/services/searchService.js';
+import { buildSearchPayload, validateSearchForm } from '../src/utils/searchValidation.js';
+
+function createMockResponse(status, body) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    async json() {
+      return body;
+    }
+  };
+}
+
+test('validateSearchForm rejects negative rent and invalid min > max rent range', () => {
+  const negativeResult = validateSearchForm({ min_rent: -500 });
+  assert.equal(negativeResult.isValid, false);
+  assert.ok(negativeResult.errors.min_rent);
+
+  const reversedResult = validateSearchForm({ min_rent: 20000, max_rent: 10000 });
+  assert.equal(reversedResult.isValid, false);
+  assert.ok(reversedResult.errors.rent_range);
+
+  const validResult = validateSearchForm({ min_rent: '5000', max_rent: '20000' });
+  assert.equal(validResult.isValid, true);
+  assert.deepEqual(validResult.errors, {});
+});
+
+test('buildSearchPayload omits empty fields and parses numeric rents and comma-separated amenities', () => {
+  const payload = buildSearchPayload({
+    query: '  2 BHK ',
+    location: '',
+    city: 'Bengaluru',
+    min_rent: '8000',
+    max_rent: '',
+    amenities: 'Wi-Fi, Parking , ',
+    sort_by: 'rent',
+    sort_order: 'desc'
+  });
+
+  assert.deepEqual(payload, {
+    query: '2 BHK',
+    city: 'Bengaluru',
+    min_rent: 8000,
+    amenities: ['Wi-Fi', 'Parking'],
+    sort_by: 'rent',
+    sort_order: 'desc'
+  });
+});
+
+test('searchPropertiesApi sends POST /api/search and returns response data', async () => {
+  let capturedUrl = null;
+  let capturedInit = null;
+
+  const mockFetch = async (url, init) => {
+    capturedUrl = url;
+    capturedInit = init;
+    return createMockResponse(200, {
+      success: true,
+      message: 'Search completed',
+      data: {
+        total_results: 1,
+        items: [{ property_id: 1, property_type: 'Rental House', rent: 18000 }]
+      }
+    });
+  };
+
+  const data = await searchPropertiesApi(
+    { city: 'Bengaluru', max_rent: 20000 },
+    { baseUrl: 'http://localhost:5000', fetchImpl: mockFetch }
+  );
+
+  assert.equal(capturedUrl, 'http://localhost:5000/api/search');
+  assert.equal(capturedInit.method, 'POST');
+  assert.deepEqual(JSON.parse(capturedInit.body), { city: 'Bengaluru', max_rent: 20000 });
+  assert.equal(data.total_results, 1);
+  assert.equal(data.items[0].property_id, 1);
+});
+
+test('searchPropertiesApi maps 503 unavailable, 504 timeout, and 400 validation errors', async () => {
+  await assert.rejects(
+    () =>
+      searchPropertiesApi(
+        { query: 'PG' },
+        {
+          baseUrl: 'http://localhost:5000',
+          fetchImpl: async () =>
+            createMockResponse(503, {
+              success: false,
+              error: { code: 'ENGINE_UNAVAILABLE' }
+            })
+        }
+      ),
+    (err) => err instanceof ApiClientError && err.status === 503 && err.kind === 'unavailable'
+  );
+
+  await assert.rejects(
+    () =>
+      searchPropertiesApi(
+        { query: 'PG' },
+        {
+          baseUrl: 'http://localhost:5000',
+          fetchImpl: async () =>
+            createMockResponse(504, {
+              success: false,
+              error: { code: 'REQUEST_TIMEOUT' }
+            })
+        }
+      ),
+    (err) => err instanceof ApiClientError && err.status === 504 && err.kind === 'timeout'
+  );
+
+  await assert.rejects(
+    () =>
+      searchPropertiesApi(
+        { query: 'PG' },
+        {
+          baseUrl: 'http://localhost:5000',
+          fetchImpl: async () =>
+            createMockResponse(400, {
+              success: false,
+              message: 'Invalid rent range.',
+              error: { code: 'VALIDATION_ERROR' }
+            })
+        }
+      ),
+    (err) => err instanceof ApiClientError && err.status === 400 && err.kind === 'validation'
+  );
+});
+
+test('searchPropertiesApi propagates AbortError on request cancellation and maps network failures', async () => {
+  const abortError = new Error('The operation was aborted.');
+  abortError.name = 'AbortError';
+
+  await assert.rejects(
+    () =>
+      searchPropertiesApi(
+        { query: 'PG' },
+        {
+          baseUrl: 'http://localhost:5000',
+          fetchImpl: async () => {
+            throw abortError;
+          }
+        }
+      ),
+    (err) => err.name === 'AbortError'
+  );
+
+  await assert.rejects(
+    () =>
+      searchPropertiesApi(
+        { query: 'PG' },
+        {
+          baseUrl: 'http://localhost:5000',
+          fetchImpl: async () => {
+            throw new TypeError('fetch failed');
+          }
+        }
+      ),
+    (err) => err instanceof ApiClientError && err.status === 503 && err.kind === 'unavailable'
+  );
+});
+
+test('fetchPropertyByIdApi validates ID, fetches details, and handles 404 not found', async () => {
+  await assert.rejects(
+    () => fetchPropertyByIdApi('invalid', { baseUrl: 'http://localhost:5000' }),
+    (err) => err instanceof ApiClientError && err.status === 400 && err.kind === 'validation'
+  );
+
+  const detail = await fetchPropertyByIdApi(2, {
+    baseUrl: 'http://localhost:5000',
+    fetchImpl: async (url, init) => {
+      assert.equal(url, 'http://localhost:5000/api/properties/2');
+      assert.equal(init.method, 'GET');
+      return createMockResponse(200, {
+        success: true,
+        data: { property_id: 2, property_type: 'PG', rent: 7500 }
+      });
+    }
+  });
+  assert.equal(detail.property_id, 2);
+
+  await assert.rejects(
+    () =>
+      fetchPropertyByIdApi(999, {
+        baseUrl: 'http://localhost:5000',
+        fetchImpl: async () =>
+          createMockResponse(404, {
+            success: false,
+            message: 'Property not found.',
+            error: { code: 'NOT_FOUND' }
+          })
+      }),
+    (err) => err instanceof ApiClientError && err.status === 404 && err.kind === 'not_found'
+  );
+});
