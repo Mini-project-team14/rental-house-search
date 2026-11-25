@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/propertyCrud.test.js"
+    "test": "node tests/propertyCrud.test.js",
+    "test:index": "node tests/persistentIndex.test.js"
   },
   "dependencies": {
-    "pg": "^8.23.1"
+    "pg": "^8.20.0"
   }
 }
