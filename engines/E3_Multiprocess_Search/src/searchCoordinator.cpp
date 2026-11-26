@@ -1,5 +1,21 @@
 #include "searchCoordinator.h"
 #include "jsonMini.h"
+// const std::string idPayload =
+//     encodePipeField("{\"op\":\"get_ids\"}");
+
+//  allPropertyIds
+
+// divide ids 
+// for (size_t idx = 0; idx < allPropertyIds.size(); ++idx) {
+//     shards[idx % config.workerCount].push_back(
+//         allPropertyIds[idx]
+//     );
+// }
+
+// serializeTaskMessage
+
+
+// parseResultMessage(rawReply, parsed, parseErr)
 
 #include <atomic>
 #include <chrono>
@@ -442,6 +458,17 @@ int SearchCoordinator::runPersistentServer(
       aggregationMutex.close();
       return 1;
     }
+  }
+
+  // Pre-warm database connection pool on persistent workers
+  for (size_t i = 0; i < workers.size(); ++i) {
+    const std::string warmFrame = serializeTaskMessage(TaskMessage{
+        "warmup-" + std::to_string(workers[i].workerId),
+        workers[i].workerId,
+        encodePipeField("{\"op\":\"get_ids\"}")});
+    workers[i].pipeServer.sendMessage(warmFrame, config.timeoutMs);
+    std::string dummyReply;
+    workers[i].pipeServer.receiveMessage(dummyReply, config.timeoutMs);
   }
 
   std::cout << "[E3 Server] Listening on " << config.coordinatorPipeName

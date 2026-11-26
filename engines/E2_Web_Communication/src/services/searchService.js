@@ -1,7 +1,56 @@
 import net from 'node:net';
+import fs from 'node:fs';
+import { spawn } from 'node:child_process';
 import serverConfig from '../config/serverConfig.js';
+import INTEGRATION_CONFIG from '../../../../shared/constants/integrationConfig.js';
 import { DatabaseOperationError } from '../../../E1_Persistent_Index_Management/src/services/propertyService.js';
 import { ValidationError } from '../../../E1_Persistent_Index_Management/src/validation/propertyValidation.js';
+
+let e3ServerProcess = null;
+
+export function ensureE3CoordinatorRunning() {
+  if (overrideCoordinatorPipe) return null;
+  if (e3ServerProcess && !e3ServerProcess.killed && e3ServerProcess.exitCode === null) {
+    return e3ServerProcess;
+  }
+
+  const exePath = INTEGRATION_CONFIG.e3ExecutablePath;
+  if (!fs.existsSync(exePath)) {
+    return null;
+  }
+
+  try {
+    e3ServerProcess = spawn(
+      exePath,
+      [
+        '--serve',
+        '--workers',
+        String(INTEGRATION_CONFIG.e3WorkerCount || 2),
+        '--pipe',
+        INTEGRATION_CONFIG.e3CoordinatorPipe
+      ],
+      {
+        detached: true,
+        stdio: 'ignore'
+      }
+    );
+    e3ServerProcess.unref();
+    console.log(`[E2] Started persistent E3 Coordinator process (PID=${e3ServerProcess.pid}) on pipe ${INTEGRATION_CONFIG.e3CoordinatorPipe}`);
+    return e3ServerProcess;
+  } catch (err) {
+    console.warn('[E2] Unable to auto-start E3 coordinator:', err.message);
+    return null;
+  }
+}
+
+export function stopE3Coordinator() {
+  if (e3ServerProcess && !e3ServerProcess.killed) {
+    try {
+      e3ServerProcess.kill();
+    } catch {}
+    e3ServerProcess = null;
+  }
+}
 
 /**
  * Mock adapter for isolated unit testing only.
@@ -103,6 +152,16 @@ export function queryE3Coordinator(searchRequest, options = {}) {
     });
 
     socket.on('error', (sockErr) => {
+      if (sockErr.code === 'ENOENT' && !overrideCoordinatorPipe && !options.hasRetried) {
+        ensureE3CoordinatorRunning();
+        setTimeout(() => {
+          queryE3Coordinator(searchRequest, { ...options, hasRetried: true })
+            .then(resolve)
+            .catch(reject);
+        }, 1200);
+        return;
+      }
+
       const err = new Error(
         `Unable to contact E3 Multiprocess Search Coordinator at '${pipePath}': ${sockErr.message}`
       );

@@ -1,3 +1,5 @@
+import { buildSearchPayload } from '../utils/searchValidation.js';
+
 /**
  * Frontend Search Service
  * Connects to the backend REST API endpoints for property queries and CRUD operations.
@@ -116,21 +118,7 @@ export async function requestJson(url, options = {}, fetchImpl = globalThis.fetc
 
 export async function searchPropertiesApi(criteria = {}, { signal, baseUrl, fetchImpl } = {}) {
   const apiRoot = (baseUrl || getApiBaseUrl()).replace(/\/+$/, '');
-  const payload = {
-    query: criteria.query?.trim() || undefined,
-    city: criteria.city?.trim() || undefined,
-    area: criteria.area?.trim() || undefined,
-    pincode: criteria.pincode?.trim() || undefined,
-    property_type: criteria.property_type?.trim() || undefined,
-    bhk_room_type: criteria.bhk_room_type?.trim() || undefined,
-    min_rent: criteria.min_rent !== '' && criteria.min_rent !== undefined ? Number(criteria.min_rent) : undefined,
-    max_rent: criteria.max_rent !== '' && criteria.max_rent !== undefined ? Number(criteria.max_rent) : undefined,
-    amenities: Array.isArray(criteria.amenities) && criteria.amenities.length > 0 ? criteria.amenities : undefined,
-    sort_by: criteria.sort_by || undefined,
-    sort_order: criteria.sort_order || undefined,
-    page: criteria.page !== undefined && criteria.page !== '' ? Number(criteria.page) : undefined,
-    limit: criteria.limit !== undefined && criteria.limit !== '' ? Number(criteria.limit) : undefined
-  };
+  const payload = buildSearchPayload(criteria);
 
   return requestJson(
     `${apiRoot}/api/search`,

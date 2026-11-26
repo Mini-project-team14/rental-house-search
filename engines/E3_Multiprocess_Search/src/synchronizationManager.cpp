@@ -3,6 +3,13 @@
 #include <chrono>
 #include <sstream>
 
+// Function	Purpose
+// CreateMutexA()	Creates or opens a named mutex
+// WaitForSingleObject()	Waits to acquire the lock
+// ReleaseMutex()	Releases the lock
+// CloseHandle()	Closes the mutex handle
+
+
 namespace e3 {
 
 std::string buildLocalMutexName(unsigned long coordinatorPid, unsigned long runId) {
