@@ -8,6 +8,7 @@ export default function SearchResults({
   formValues,
   validationErrors,
   onFieldChange,
+  onBatchChange,
   onSearchSubmit,
   onSortChange,
   onResetFilters,
@@ -60,6 +61,7 @@ export default function SearchResults({
             values={formValues}
             errors={validationErrors}
             onChange={onFieldChange}
+            onBatchChange={onBatchChange}
             onReset={onResetFilters}
             onSubmit={onSearchSubmit}
             isLoading={isLoading}

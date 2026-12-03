@@ -1,7 +1,44 @@
 import Icon from './Icon.jsx';
+import { PROPERTY_TYPE_OPTIONS } from '../utils/searchValidation.js';
 
-const ROOM_OPTIONS = ['', '1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Single Sharing', 'Double Sharing', '2 Sharing / Room'];
-const AMENITY_OPTIONS = ['Wi-Fi', 'Parking', 'Meals Included', 'Power Backup', 'CCTV Security', 'Modular Kitchen', 'Balcony'];
+const ROOM_OPTIONS = [
+  '',
+  '1 RK',
+  '1 BHK',
+  '2 BHK',
+  '3 BHK',
+  '4 BHK',
+  '4+ BHK',
+  'Single Room',
+  'Single Sharing',
+  'Double Sharing',
+  '2 Sharing / Room',
+  'Triple Sharing',
+  '4+ Sharing'
+];
+
+const AMENITY_OPTIONS = [
+  'Wi-Fi',
+  'Parking',
+  'Meals Included',
+  '24/7 Water',
+  'Power Backup',
+  'CCTV Security',
+  'Modular Kitchen',
+  'Balcony',
+  'Pet Friendly'
+];
+
+const BUDGET_PRESETS = [
+  { label: 'Any Budget', min: '', max: '' },
+  { label: 'Under ₹8,000', min: '', max: '8000' },
+  { label: '₹8,000 – ₹15,000', min: '8000', max: '15000' },
+  { label: '₹15,000 – ₹25,000', min: '15000', max: '25000' },
+  { label: '₹25,000+', min: '25000', max: '' }
+];
+
+const FURNISHING_OPTIONS = ['', 'Fully Furnished', 'Semi-Furnished', 'Unfurnished'];
+const PREFERRED_FOR_OPTIONS = ['', 'Students', 'Family', 'Bachelors', 'Working Professionals'];
 
 function parseAmenities(raw) {
   if (!raw) return [];
@@ -15,11 +52,21 @@ export default function SearchFilters({
   values,
   errors = {},
   onChange,
+  onBatchChange,
   onReset,
   onSubmit,
   isLoading = false
 }) {
   const selectedAmenities = parseAmenities(values.amenities);
+
+  const applyBudgetPreset = (preset) => {
+    if (onBatchChange) {
+      onBatchChange({ min_rent: preset.min, max_rent: preset.max });
+    } else {
+      onChange('min_rent', preset.min);
+      onChange('max_rent', preset.max);
+    }
+  };
 
   const toggleAmenity = (amenity) => {
     const exists = selectedAmenities.some((a) => a.toLowerCase() === amenity.toLowerCase());
@@ -66,8 +113,11 @@ export default function SearchFilters({
               onChange={(e) => onChange('property_type', e.target.value)}
             >
               <option value="">All Types</option>
-              <option value="Rental House">Rental House</option>
-              <option value="PG">PG / Co-Living</option>
+              {PROPERTY_TYPE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -117,6 +167,37 @@ export default function SearchFilters({
 
       <div className="rf-search-secondary-row">
         <div className="rf-filter-group">
+          <span className="rf-label">Budget:</span>
+          {BUDGET_PRESETS.map((preset) => {
+            const active =
+              String(values.min_rent ?? '') === preset.min &&
+              String(values.max_rent ?? '') === preset.max;
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                className={`rf-pill-btn${active ? ' active' : ''}`}
+                onClick={() => applyBudgetPreset(preset)}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          className="rf-btn rf-btn-soft"
+          onClick={onReset}
+          disabled={isLoading}
+        >
+          <Icon name="restart_alt" size={16} />
+          <span>Clear Filters</span>
+        </button>
+      </div>
+
+      <div className="rf-search-secondary-row">
+        <div className="rf-filter-group">
           <span className="rf-label">BHK / Room:</span>
           {ROOM_OPTIONS.map((opt) => (
             <button
@@ -148,19 +229,9 @@ export default function SearchFilters({
             );
           })}
         </div>
-
-        <button
-          type="button"
-          className="rf-btn rf-btn-soft"
-          onClick={onReset}
-          disabled={isLoading}
-        >
-          <Icon name="restart_alt" size={16} />
-          <span>Clear Filters</span>
-        </button>
       </div>
 
-      <div className="rf-search-main-row" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
+      <div className="rf-search-extra-row">
         <div className="rf-field">
           <label className="rf-label" htmlFor="filter-keyword">
             Keyword
@@ -171,7 +242,7 @@ export default function SearchFilters({
             type="text"
             value={values.query || ''}
             onChange={(e) => onChange('query', e.target.value)}
-            placeholder="e.g. semi-furnished, balcony"
+            placeholder="e.g. metro, lake, balcony"
           />
         </div>
         <div className="rf-field">
@@ -184,7 +255,7 @@ export default function SearchFilters({
             type="text"
             value={values.city || ''}
             onChange={(e) => onChange('city', e.target.value)}
-            placeholder="e.g. Bengaluru, Pune"
+            placeholder="e.g. Hubballi, Bengaluru, Pune"
           />
         </div>
         <div className="rf-field">
@@ -197,7 +268,7 @@ export default function SearchFilters({
             type="text"
             value={values.area || ''}
             onChange={(e) => onChange('area', e.target.value)}
-            placeholder="e.g. BTM Layout, Kothrud"
+            placeholder="e.g. Vidyanagar, BTM Layout"
           />
         </div>
         <div className="rf-field">
@@ -210,8 +281,42 @@ export default function SearchFilters({
             type="text"
             value={values.pincode || ''}
             onChange={(e) => onChange('pincode', e.target.value)}
-            placeholder="e.g. 560076"
+            placeholder="e.g. 580021, 560076"
           />
+        </div>
+        <div className="rf-field">
+          <label className="rf-label" htmlFor="filter-furnishing">
+            Furnishing
+          </label>
+          <select
+            id="filter-furnishing"
+            className="rf-input-box"
+            value={values.furnishing || ''}
+            onChange={(e) => onChange('furnishing', e.target.value)}
+          >
+            {FURNISHING_OPTIONS.map((opt) => (
+              <option key={opt || 'Any'} value={opt}>
+                {opt || 'Any Furnishing'}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="rf-field">
+          <label className="rf-label" htmlFor="filter-preferred">
+            Ideal For
+          </label>
+          <select
+            id="filter-preferred"
+            className="rf-input-box"
+            value={values.preferred_for || ''}
+            onChange={(e) => onChange('preferred_for', e.target.value)}
+          >
+            {PREFERRED_FOR_OPTIONS.map((opt) => (
+              <option key={opt || 'Any'} value={opt}>
+                {opt || 'Anyone'}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
     </form>

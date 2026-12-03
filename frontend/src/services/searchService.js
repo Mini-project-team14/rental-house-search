@@ -118,11 +118,14 @@ export async function searchPropertiesApi(criteria = {}, { signal, baseUrl, fetc
   const apiRoot = (baseUrl || getApiBaseUrl()).replace(/\/+$/, '');
   const payload = {
     query: criteria.query?.trim() || undefined,
+    location: criteria.location?.trim() || undefined,
     city: criteria.city?.trim() || undefined,
     area: criteria.area?.trim() || undefined,
     pincode: criteria.pincode?.trim() || undefined,
     property_type: criteria.property_type?.trim() || undefined,
     bhk_room_type: criteria.bhk_room_type?.trim() || undefined,
+    furnishing: criteria.furnishing?.trim() || undefined,
+    preferred_for: criteria.preferred_for?.trim() || undefined,
     min_rent: criteria.min_rent !== '' && criteria.min_rent !== undefined ? Number(criteria.min_rent) : undefined,
     max_rent: criteria.max_rent !== '' && criteria.max_rent !== undefined ? Number(criteria.max_rent) : undefined,
     amenities: Array.isArray(criteria.amenities) && criteria.amenities.length > 0 ? criteria.amenities : undefined,

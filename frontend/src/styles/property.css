@@ -41,6 +41,13 @@
   align-items: end;
 }
 
+.rf-search-extra-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
 .rf-search-secondary-row {
   display: flex;
   flex-wrap: wrap;
@@ -493,6 +500,7 @@
 
 @media (max-width: 1023px) {
   .rf-search-main-row,
+  .rf-search-extra-row,
   .rf-details-grid {
     grid-template-columns: 1fr;
   }

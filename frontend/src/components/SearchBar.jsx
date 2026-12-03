@@ -1,17 +1,23 @@
 import Icon from './Icon.jsx';
+import { PROPERTY_TYPE_OPTIONS } from '../utils/searchValidation.js';
 
 const MODE_TABS = [
   { label: 'All Stays', icon: 'apps', type: '' },
-  { label: 'Rental Houses', icon: 'cottage', type: 'Rental House' },
-  { label: 'PG Rooms', icon: 'group', type: 'PG' }
+  { label: 'Rental House', icon: 'cottage', type: 'Rental House' },
+  { label: 'Girls PG', icon: 'woman', type: 'Girls PG' },
+  { label: 'Boys PG', icon: 'man', type: 'Boys PG' },
+  { label: 'All PGs', icon: 'group', type: 'PG' }
 ];
 
 const QUICK_CHIPS = [
+  { label: '1 BHK', apply: (v) => ({ bhk_room_type: v.bhk_room_type === '1 BHK' ? '' : '1 BHK' }), active: (v) => v.bhk_room_type === '1 BHK' },
   { label: '2 BHK', apply: (v) => ({ bhk_room_type: v.bhk_room_type === '2 BHK' ? '' : '2 BHK' }), active: (v) => v.bhk_room_type === '2 BHK' },
+  { label: 'Single Sharing', apply: (v) => ({ bhk_room_type: v.bhk_room_type === 'Single Sharing' ? '' : 'Single Sharing' }), active: (v) => v.bhk_room_type === 'Single Sharing' },
   { label: 'Double Sharing', apply: (v) => ({ bhk_room_type: v.bhk_room_type === 'Double Sharing' ? '' : 'Double Sharing' }), active: (v) => v.bhk_room_type === 'Double Sharing' },
   { label: 'Wi-Fi', apply: (v) => toggleAmenity(v.amenities, 'Wi-Fi'), active: (v) => hasAmenity(v.amenities, 'Wi-Fi') },
   { label: 'Parking', apply: (v) => toggleAmenity(v.amenities, 'Parking'), active: (v) => hasAmenity(v.amenities, 'Parking') },
-  { label: 'Meals Included', apply: (v) => toggleAmenity(v.amenities, 'Meals Included'), active: (v) => hasAmenity(v.amenities, 'Meals Included') }
+  { label: 'Meals Included', apply: (v) => toggleAmenity(v.amenities, 'Meals Included'), active: (v) => hasAmenity(v.amenities, 'Meals Included') },
+  { label: 'Power Backup', apply: (v) => toggleAmenity(v.amenities, 'Power Backup'), active: (v) => hasAmenity(v.amenities, 'Power Backup') }
 ];
 
 function parseAmenities(raw) {
@@ -96,8 +102,11 @@ export default function SearchBar({
                 onChange={(e) => onChange('property_type', e.target.value)}
               >
                 <option value="">All Types</option>
-                <option value="Rental House">Rental House</option>
-                <option value="PG">PG Accommodation</option>
+                {PROPERTY_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

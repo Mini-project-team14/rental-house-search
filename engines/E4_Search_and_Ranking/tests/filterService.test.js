@@ -4,8 +4,10 @@ import {
   applyPropertyFilters,
   matchesAmenities,
   matchesBhkRoomType,
+  matchesFurnishing,
   matchesKeyword,
   matchesLocation,
+  matchesPreferredFor,
   matchesPropertyType,
   matchesRentRange
 } from '../src/search/filterService.js';
@@ -109,4 +111,45 @@ test('F6. Does not mutate original property dataset and handles missing optional
 
   const sparseNoLocation = applyPropertyFilters(sparseFixture, { filters: { city: 'Pune' } });
   assert.equal(sparseNoLocation.length, 0);
+});
+
+test('F7. Supports Girls PG, Boys PG, Rental House, furnishing, and preferred_for filters', () => {
+  const pgFixtures = [
+    {
+      property_id: 301,
+      property_type: 'Girls PG',
+      bhk_room_type: 'Double Sharing',
+      rent: 7000,
+      description: 'Semi-Furnished safe girls hostel with meals. Ideal for students.'
+    },
+    {
+      property_id: 302,
+      property_type: 'Boys PG',
+      bhk_room_type: 'Single Sharing',
+      rent: 8500,
+      description: 'Fully Furnished boys accommodation near tech park. Ideal for bachelors.'
+    },
+    {
+      property_id: 303,
+      property_type: 'Rental House',
+      bhk_room_type: '2 BHK',
+      rent: 16000,
+      description: 'Unfurnished independent family house. Ideal for family.'
+    }
+  ];
+
+  assert.equal(applyPropertyFilters(pgFixtures, { filters: { property_type: 'Girls PG' } }).length, 1);
+  assert.equal(applyPropertyFilters(pgFixtures, { filters: { property_type: 'Boys PG' } }).length, 1);
+  assert.equal(applyPropertyFilters(pgFixtures, { filters: { property_type: 'PG' } }).length, 2);
+  assert.equal(applyPropertyFilters(pgFixtures, { filters: { property_type: 'Rental House' } }).length, 1);
+
+  assert.equal(matchesFurnishing(pgFixtures[0], 'Semi-Furnished'), true);
+  assert.equal(matchesFurnishing(pgFixtures[0], 'Fully Furnished'), false);
+  assert.equal(matchesPreferredFor(pgFixtures[1], 'Bachelors'), true);
+  assert.equal(
+    applyPropertyFilters(pgFixtures, {
+      filters: { property_type: 'Girls PG', furnishing: 'Semi-Furnished', preferred_for: 'Students' }
+    })[0].property_id,
+    301
+  );
 });

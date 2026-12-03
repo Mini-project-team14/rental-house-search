@@ -13,13 +13,70 @@ function normalizeText(value) {
 }
 
 /**
- * Filter by property_type (case-insensitive exact match).
+ * Filter by property_type (case-insensitive match with PG category support).
  */
 export function matchesPropertyType(property, propertyType) {
   if (!propertyType) {
     return true;
   }
-  return normalizeText(property?.property_type) === normalizeText(propertyType);
+  const target = normalizeText(propertyType);
+  const actual = normalizeText(property?.property_type);
+  if (actual === target) {
+    return true;
+  }
+  if (target === 'pg') {
+    return actual === 'girls pg' || actual === 'boys pg' || actual.includes('pg');
+  }
+  if (target === 'girls pg' && actual.includes('pg')) {
+    const text = `${normalizeText(property?.description)} ${normalizeText(property?.location)}`;
+    return /\b(girls?|ladies|women|female)\b/.test(text);
+  }
+  if (target === 'boys pg' && actual.includes('pg')) {
+    const text = `${normalizeText(property?.description)} ${normalizeText(property?.location)}`;
+    return /\b(boys?|gents|men|male)\b/.test(text);
+  }
+  return false;
+}
+
+/**
+ * Filter by furnishing status (e.g. Fully Furnished, Semi-Furnished, Unfurnished).
+ */
+export function matchesFurnishing(property, furnishing) {
+  if (!furnishing) {
+    return true;
+  }
+  const target = normalizeText(furnishing);
+  const direct = normalizeText(property?.furnishing);
+  if (direct) {
+    return direct === target;
+  }
+  const text = normalizeText(property?.description);
+  if (target === 'semi-furnished') {
+    return text.includes('semi-furnished') || text.includes('semi furnished');
+  }
+  if (target === 'fully furnished') {
+    return text.includes('fully furnished');
+  }
+  if (target === 'unfurnished') {
+    return text.includes('unfurnished');
+  }
+  return text.includes(target);
+}
+
+/**
+ * Filter by preferred tenant audience (e.g. Students, Family, Bachelors, Working Professionals).
+ */
+export function matchesPreferredFor(property, preferredFor) {
+  if (!preferredFor) {
+    return true;
+  }
+  const target = normalizeText(preferredFor);
+  const direct = normalizeText(property?.preferred_for);
+  if (direct) {
+    return direct === target;
+  }
+  const text = `${normalizeText(property?.description)} ${normalizeText(property?.owner?.contact_information)}`;
+  return text.includes(target);
 }
 
 /**
@@ -183,6 +240,8 @@ export function applyPropertyFilters(properties, criteria = {}) {
       typeof property === 'object' &&
       matchesPropertyType(property, filters.property_type) &&
       matchesBhkRoomType(property, filters.bhk_room_type) &&
+      matchesFurnishing(property, filters.furnishing) &&
+      matchesPreferredFor(property, filters.preferred_for) &&
       matchesLocation(property, {
         city: filters.city,
         area: filters.area,

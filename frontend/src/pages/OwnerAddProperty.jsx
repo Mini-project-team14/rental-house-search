@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import { createPropertyApi } from '../services/searchService.js';
-import { formatRupees } from '../utils/searchValidation.js';
+import { formatRupees, PROPERTY_TYPE_OPTIONS } from '../utils/searchValidation.js';
 import { getPropertyCoverFallback } from '../utils/stitchAssets.js';
 
 export default function OwnerAddProperty({
@@ -161,16 +161,21 @@ export default function OwnerAddProperty({
                 className="rf-input-box"
                 value={propertyType}
                 onChange={(e) => {
-                  setPropertyType(e.target.value);
-                  if (e.target.value === 'PG' && !bhkRoomType.includes('Sharing')) {
-                    setBhkRoomType('Single Room');
-                  } else if (e.target.value === 'Rental House' && !bhkRoomType.includes('BHK')) {
+                  const nextType = e.target.value;
+                  setPropertyType(nextType);
+                  const isNextPg = nextType.toLowerCase().includes('pg');
+                  if (isNextPg && !bhkRoomType.includes('Sharing') && !bhkRoomType.includes('Room')) {
+                    setBhkRoomType('Single Sharing');
+                  } else if (!isNextPg && !bhkRoomType.includes('BHK') && bhkRoomType !== '1 RK') {
                     setBhkRoomType('2 BHK');
                   }
                 }}
               >
-                <option value="Rental House">Rental House</option>
-                <option value="PG">PG Accommodation</option>
+                {PROPERTY_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -184,9 +189,10 @@ export default function OwnerAddProperty({
                 value={bhkRoomType}
                 onChange={(e) => setBhkRoomType(e.target.value)}
               >
-                {propertyType === 'PG' ? (
+                {propertyType.toLowerCase().includes('pg') ? (
                   <>
                     <option value="Single Room">Single Room</option>
+                    <option value="Single Sharing">Single Sharing</option>
                     <option value="Double Sharing">Double Sharing</option>
                     <option value="Triple Sharing">Triple Sharing</option>
                     <option value="4+ Sharing">4+ Sharing</option>

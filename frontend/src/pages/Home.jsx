@@ -8,38 +8,38 @@ import { STITCH_ASSETS } from '../utils/stitchAssets.js';
 
 const CATEGORIES = [
   {
-    title: 'Independent Houses',
+    title: 'Rental Houses',
     badge: 'Rental House',
     icon: 'cottage',
     desc: 'Spacious independent houses and family units with verified location and owner details.',
-    cta: 'Browse Houses',
+    cta: 'Browse Rental Houses',
     image: STITCH_ASSETS.villaCat,
     criteria: { property_type: 'Rental House' }
   },
   {
-    title: '2 & 3 BHK Homes',
-    badge: 'Family & Sharing',
-    icon: 'domain',
-    desc: 'Multi-room apartments and rental houses across Bengaluru, Pune, and residential hubs.',
-    cta: 'Browse 2 BHK',
-    image: STITCH_ASSETS.apartmentCat,
-    criteria: { bhk_room_type: '2 BHK' }
-  },
-  {
-    title: 'Private & Sharing Rooms',
-    badge: 'Working Professionals',
-    icon: 'bed',
-    desc: 'Single and double sharing accommodations tailored for students and professionals.',
-    cta: 'Browse Sharing Rooms',
+    title: 'Girls PG',
+    badge: 'Safe & Verified',
+    icon: 'woman',
+    desc: 'Comfortable girls PG stays with Wi-Fi, home-style meals, CCTV security, and study space.',
+    cta: 'Browse Girls PG',
     image: STITCH_ASSETS.privateRoom,
-    criteria: { bhk_room_type: 'Double Sharing' }
+    criteria: { property_type: 'Girls PG' }
   },
   {
-    title: 'PG Accommodations',
+    title: 'Boys PG',
+    badge: 'Students & Working',
+    icon: 'man',
+    desc: 'Well-connected boys PG rooms near colleges and tech parks with power backup and parking.',
+    cta: 'Browse Boys PG',
+    image: STITCH_ASSETS.apartmentCat,
+    criteria: { property_type: 'Boys PG' }
+  },
+  {
+    title: 'All PG Accommodations',
     badge: 'Wi-Fi & Meals',
     icon: 'group',
-    desc: 'Budget-friendly paying guest listings with Wi-Fi connectivity and daily meal options.',
-    cta: 'Browse PGs',
+    desc: 'Budget-friendly paying guest and co-living listings with flexible sharing options.',
+    cta: 'Browse All PGs',
     image: STITCH_ASSETS.pgCat,
     criteria: { property_type: 'PG' }
   }
@@ -94,12 +94,20 @@ export default function Home({
 
   const allItems = featuredResult?.items || [];
   const filteredFeatured = allItems.filter((item) => {
+    const type = String(item.property_type || '').toLowerCase();
+    const desc = String(item.description || '').toLowerCase();
     if (activeTab === 'all') return true;
     if (activeTab === 'house') {
-      return String(item.property_type || '').toLowerCase().includes('house');
+      return type.includes('house');
+    }
+    if (activeTab === 'girls-pg') {
+      return type === 'girls pg' || (type.includes('pg') && /\b(girls?|ladies|women|female)\b/.test(desc));
+    }
+    if (activeTab === 'boys-pg') {
+      return type === 'boys pg' || (type.includes('pg') && /\b(boys?|gents|men|male)\b/.test(desc));
     }
     if (activeTab === 'pg') {
-      return String(item.property_type || '').toLowerCase().includes('pg');
+      return type.includes('pg');
     }
     return true;
   });
@@ -259,10 +267,24 @@ export default function Home({
               </button>
               <button
                 type="button"
+                className={`rf-tab-btn${activeTab === 'girls-pg' ? ' active' : ''}`}
+                onClick={() => setActiveTab('girls-pg')}
+              >
+                Girls PG
+              </button>
+              <button
+                type="button"
+                className={`rf-tab-btn${activeTab === 'boys-pg' ? ' active' : ''}`}
+                onClick={() => setActiveTab('boys-pg')}
+              >
+                Boys PG
+              </button>
+              <button
+                type="button"
                 className={`rf-tab-btn${activeTab === 'pg' ? ' active' : ''}`}
                 onClick={() => setActiveTab('pg')}
               >
-                PG Accommodations
+                All PGs
               </button>
             </div>
           </div>

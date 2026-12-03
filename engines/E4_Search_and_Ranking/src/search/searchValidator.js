@@ -199,6 +199,8 @@ export function validateSearchCriteria(rawInput = {}) {
 
   const propertyType = validateOptionalString(filterSource.property_type, 'property_type', errors);
   const bhkRoomType = validateOptionalString(filterSource.bhk_room_type, 'bhk_room_type', errors);
+  const furnishing = validateOptionalString(filterSource.furnishing, 'furnishing', errors);
+  const preferredFor = validateOptionalString(filterSource.preferred_for, 'preferred_for', errors);
   const city = validateOptionalString(filterSource.city, 'city', errors);
   const area = validateOptionalString(filterSource.area, 'area', errors);
   const pincode = validateOptionalString(filterSource.pincode, 'pincode', errors);
@@ -226,6 +228,8 @@ export function validateSearchCriteria(rawInput = {}) {
     filters: {
       property_type: propertyType,
       bhk_room_type: bhkRoomType,
+      furnishing,
+      preferred_for: preferredFor,
       city,
       area,
       pincode,

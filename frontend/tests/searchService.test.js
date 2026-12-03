@@ -56,6 +56,9 @@ test('buildSearchPayload omits empty fields and parses numeric rents and comma-s
   const payload = buildSearchPayload({
     query: '  2 BHK ',
     location: '',
+    property_type: 'Girls PG',
+    furnishing: 'Semi-Furnished',
+    preferred_for: 'Students',
     city: 'Bengaluru',
     min_rent: '8000',
     max_rent: '',
@@ -66,6 +69,9 @@ test('buildSearchPayload omits empty fields and parses numeric rents and comma-s
 
   assert.deepEqual(payload, {
     query: '2 BHK',
+    property_type: 'Girls PG',
+    furnishing: 'Semi-Furnished',
+    preferred_for: 'Students',
     city: 'Bengaluru',
     min_rent: 8000,
     amenities: ['Wi-Fi', 'Parking'],
@@ -92,13 +98,27 @@ test('searchPropertiesApi sends POST /api/search and returns response data', asy
   };
 
   const data = await searchPropertiesApi(
-    { city: 'Bengaluru', max_rent: 20000 },
+    {
+      location: 'Vidyanagar',
+      property_type: 'Boys PG',
+      furnishing: 'Fully Furnished',
+      preferred_for: 'Students',
+      city: 'Bengaluru',
+      max_rent: 20000
+    },
     { baseUrl: 'http://localhost:5000', fetchImpl: mockFetch }
   );
 
   assert.equal(capturedUrl, 'http://localhost:5000/api/search');
   assert.equal(capturedInit.method, 'POST');
-  assert.deepEqual(JSON.parse(capturedInit.body), { city: 'Bengaluru', max_rent: 20000 });
+  assert.deepEqual(JSON.parse(capturedInit.body), {
+    location: 'Vidyanagar',
+    property_type: 'Boys PG',
+    furnishing: 'Fully Furnished',
+    preferred_for: 'Students',
+    city: 'Bengaluru',
+    max_rent: 20000
+  });
   assert.equal(data.total_results, 1);
   assert.equal(data.items[0].property_id, 1);
 });

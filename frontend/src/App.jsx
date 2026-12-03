@@ -374,6 +374,7 @@ export default function App() {
             formValues={formValues}
             validationErrors={validationErrors}
             onFieldChange={handleFieldChange}
+            onBatchChange={handleBatchChange}
             onSearchSubmit={handleSearchSubmit}
             onSortChange={handleSortChange}
             onResetFilters={handleResetFilters}
