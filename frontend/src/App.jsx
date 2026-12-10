@@ -400,7 +400,6 @@ export default function App() {
           />
         ) : route.page === 'wishlist' ? (
           isOwner ? (
-            /* Owners do not have rental wishlists */
             <div className="rf-container" style={{ padding: '3rem 1rem', maxWidth: '600px', margin: '0 auto' }}>
               <div className="rf-status-card" style={{ padding: '2.5rem 1.5rem', textAlign: 'center' }}>
                 <Icon name="real_estate_agent" size={36} />
@@ -433,7 +432,6 @@ export default function App() {
           <ChatPage onBrowseProperties={() => navigateTo('results')} />
         ) : route.page === 'profile' ? (
           isOwner ? (
-            /* Redirect owner to owner profile */
             <OwnerPortal
               activeTab="owner-profile"
               currentUser={currentUser}
@@ -456,7 +454,6 @@ export default function App() {
           <ContactUs onNavigate={navigateTo} />
         ) : isOwnerRoute ? (
           isTenant ? (
-            /* Tenant accessing owner route */
             <div className="rf-container" style={{ padding: '3rem 1rem', maxWidth: '600px', margin: '0 auto' }}>
               <div className="rf-status-card" style={{ padding: '2.5rem 1.5rem', textAlign: 'center' }}>
                 <Icon name="info" size={36} />

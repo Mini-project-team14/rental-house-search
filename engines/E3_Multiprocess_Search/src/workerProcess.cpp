@@ -153,7 +153,7 @@ int runPersistentWorker(const WorkerTaskConfig& config, DWORD pid) {
       break;
     }
 
-    // Controlled fault injection only when explicitly enabled for Step 10 failure tests
+    // Fault injection hook for failure handling tests
     if (config.allowTestFaults) {
       std::string faultMode;
       if (jsonmini::extractTopLevelString(decodedPayload, "__worker_fault", faultMode)) {
@@ -346,7 +346,7 @@ int executeWorkerTask(const WorkerTaskConfig& config) {
   std::cout << "[Worker " << config.workerId << "] Started independent OS process (PID="
             << pid << ", mode=" << config.taskMode << ").\n";
 
-  // Standalone Step 8 modes without Named Pipe
+  // Standalone modes without Named Pipe
   if (config.pipeName.empty()) {
     if (config.taskMode == "abnormal") {
       std::cerr << "[Worker " << config.workerId
@@ -399,7 +399,7 @@ int executeWorkerTask(const WorkerTaskConfig& config) {
     return 0;
   }
 
-  // Step 9 single-task IPC Mode
+  // Single-task Named Pipe IPC mode
   NamedPipeClient pipeClient;
   IpcOperationResult connRes = pipeClient.connect(config.pipeName, kDefaultIpcTimeoutMs);
   if (!connRes.ok) {

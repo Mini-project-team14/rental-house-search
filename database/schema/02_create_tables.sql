@@ -1,5 +1,5 @@
--- Step 2: E1 - Persistent Index Management Engine
--- Approved ER Entities, Attributes, and 1:N Foreign Key Columns.
+-- E1 - Persistent Index Management Engine
+-- Core ER entities, attributes, and 1:N foreign key columns.
 -- Database: rental_house_pg_db
 
 -- 1. PROPERTY_OWNER
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS amenity (
 );
 
 -- 6. PROPERTY_AMENITY
--- Junction table connecting PROPERTY and AMENITY (approved clarification of Relationship #4 & #5).
+-- Junction table connecting PROPERTY and AMENITY.
 CREATE TABLE IF NOT EXISTS property_amenity (
     property_id INTEGER NOT NULL,
     amenity_id  INTEGER NOT NULL

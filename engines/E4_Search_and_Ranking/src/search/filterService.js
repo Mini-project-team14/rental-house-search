@@ -1,11 +1,6 @@
 /**
- * Modular Filtering Logic for E4 Search and Filtering Engine.
- *
- * All functions are pure and never mutate the input property array or property objects.
- * Uses only approved ER schema attributes:
- * - property: property_type, bhk_room_type, rent, location, description
- * - location_details: area, city, pincode
- * - amenities: amenity_id, amenity_name
+ * Search filters for E4 Search and Ranking Engine.
+ * All functions are pure and do not mutate the input property array.
  */
 
 function normalizeText(value) {
@@ -190,7 +185,7 @@ export function matchesAmenities(property, requiredAmenities) {
 }
 
 /**
- * Filter by keyword query across approved searchable property, location, and amenity text fields.
+ * Filter by keyword query across property, location, and amenity text fields.
  * Splits multi-word queries by whitespace and requires all terms to appear.
  */
 export function matchesKeyword(property, keywordQuery) {
@@ -224,7 +219,7 @@ export function matchesKeyword(property, keywordQuery) {
 }
 
 /**
- * Applies all approved search filters to a property dataset without mutating the source array.
+ * Applies all active search filters without mutating the source array.
  */
 export function applyPropertyFilters(properties, criteria = {}) {
   if (!Array.isArray(properties)) {

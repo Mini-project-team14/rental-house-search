@@ -1,18 +1,13 @@
 /**
  * E2 Property Service Adapter
- *
- * Responsibilities:
- * - Delegates all property data retrieval and modification to the approved E1
- *   (Persistent Index Management Engine) service interface.
- * - Does NOT execute raw SQL queries or maintain a database connection directly.
- * - Adheres strictly to the architectural boundary: E2 routes & communicates, E1 persists.
+ * Delegates property data retrieval and modification to E1.
  */
 import * as e1PropertyService from '../../../E1_Persistent_Index_Management/src/services/propertyService.js';
 
 let serviceImpl = e1PropertyService;
 
 /**
- * Allows swapping the implementation (e.g. for isolated unit testing with mocks).
+ * Swap service implementation for unit testing with mocks.
  */
 export function setPropertyServiceImpl(impl) {
   serviceImpl = impl || e1PropertyService;

@@ -1,6 +1,5 @@
 /**
  * Input validation helpers for E1 Property CRUD operations.
- * Uses only the approved ER schema attributes without inventing extra columns or rules.
  */
 
 const ALLOWED_UPDATE_FIELDS = [

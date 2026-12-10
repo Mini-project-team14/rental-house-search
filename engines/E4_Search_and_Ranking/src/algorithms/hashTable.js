@@ -1,10 +1,5 @@
 /**
- * Separate-Chaining Hash Table implementation for E4 Search and Ranking Engine.
- *
- * Purpose in E4:
- * - Supports O(1) average-case in-memory lookup and deduplication of filtered
- *   property records by property_id (or other approved keys) during search/ranking.
- * - Does NOT replace PostgreSQL or E1's persistent B-tree indexes.
+ * Separate-chaining hash table for in-memory lookup and deduplication by property_id.
  */
 //Hash look up is used for fast retrieval
 export class PropertyHashTable {

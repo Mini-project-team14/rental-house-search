@@ -1,6 +1,5 @@
 /**
- * Original Google Stitch architectural asset URLs from stitch_rentfinder_home_page_interface.
- * Used for hero/category artwork and graceful card fallbacks when database demo URLs are unreachable.
+ * Architectural and interior image URLs used for hero/category artwork and card fallbacks.
  */
 export const STITCH_ASSETS = {
   heroBg:

@@ -167,7 +167,7 @@
   box-shadow: var(--rf-shadow-1);
 }
 
-/* Stitch Property Cards Grid & List */
+/* Property Cards Grid & List */
 .rf-property-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

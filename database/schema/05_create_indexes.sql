@@ -1,6 +1,5 @@
--- Step 4: E1 - Persistent Index Management Engine
--- Approved PostgreSQL B-tree Indexes for Property Search and E1 CRUD Lookups.
--- Does not alter Primary Keys, Foreign Keys, or the approved ER diagram.
+-- E1 - Persistent Index Management Engine
+-- PostgreSQL B-tree indexes for property search and CRUD lookups.
 
 -- 1. Foreign-key and location JOIN index on property(location_id)
 CREATE INDEX IF NOT EXISTS idx_property_location_id

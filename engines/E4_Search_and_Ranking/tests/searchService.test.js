@@ -11,7 +11,7 @@ import {
 } from '../src/index.js';
 import { closePool } from '../../E1_Persistent_Index_Management/src/config/db.js';
 
-// ISOLATED UNIT TEST FIXTURES ONLY (not production database records)
+// Sample property fixtures for search service unit tests
 const TEST_FIXTURES = [
   {
     property_id: 1,

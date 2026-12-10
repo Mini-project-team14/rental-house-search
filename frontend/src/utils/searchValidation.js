@@ -65,8 +65,7 @@ export function validateSearchForm(values = {}) {
 }
 
 /**
- * Converts form state into clean search criteria matching E2 /api/search contract.
- * Omits empty optional fields so no unapproved defaults are invented.
+ * Converts form state into search criteria for /api/search, omitting empty fields.
  */
 export function buildSearchPayload(values = {}) {
   const payload = {};

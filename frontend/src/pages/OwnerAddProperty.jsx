@@ -127,7 +127,6 @@ export default function OwnerAddProperty({
 
       <div className="rf-two-col" style={{ alignItems: 'flex-start' }}>
         <form onSubmit={handleSubmit} className="rf-surface-card" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-          {/* Owner Account */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-owner-id">
               Owner Account ID
@@ -150,7 +149,6 @@ export default function OwnerAddProperty({
             </span>
           </div>
 
-          {/* Property Category */}
           <div className="rf-two-col" style={{ gap: '0.85rem' }}>
             <div className="rf-field">
               <label className="rf-label" htmlFor="prop-type">
@@ -210,7 +208,6 @@ export default function OwnerAddProperty({
             </div>
           </div>
 
-          {/* Location Selection */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-loc-id">
               Area &amp; City *
@@ -229,7 +226,6 @@ export default function OwnerAddProperty({
             </select>
           </div>
 
-          {/* Street Address */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-loc-text">
               Street / Landmark Address
@@ -244,7 +240,6 @@ export default function OwnerAddProperty({
             />
           </div>
 
-          {/* Monthly Rent */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-rent">
               Monthly Rent (INR ₹) *
@@ -261,7 +256,6 @@ export default function OwnerAddProperty({
             />
           </div>
 
-          {/* Description */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-desc">
               Property Description
@@ -276,7 +270,6 @@ export default function OwnerAddProperty({
             />
           </div>
 
-          {/* Image URL */}
           <div className="rf-two-col" style={{ gap: '0.85rem' }}>
             <div className="rf-field">
               <label className="rf-label" htmlFor="prop-img-url">
@@ -306,7 +299,6 @@ export default function OwnerAddProperty({
             </div>
           </div>
 
-          {/* Amenities */}
           <div className="rf-field">
             <label className="rf-label">Included Amenities</label>
             <div className="rf-amenity-grid">
@@ -342,7 +334,6 @@ export default function OwnerAddProperty({
           </div>
         </form>
 
-        {/* LIVE LISTING PREVIEW CARD */}
         <div style={{ position: 'sticky', top: '90px', width: '100%', maxWidth: '360px' }}>
           <div className="rf-surface-card" style={{ padding: '1rem' }}>
             <div className="rf-eyebrow" style={{ marginBottom: '0.4rem' }}>LIVE PREVIEW</div>

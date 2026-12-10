@@ -4,7 +4,7 @@ import { DatabaseOperationError } from '../../../E1_Persistent_Index_Management/
 import { ValidationError } from '../../../E1_Persistent_Index_Management/src/validation/propertyValidation.js';
 
 /**
- * Mock adapter for isolated unit testing only.
+ * Mock adapter for unit testing.
  */
 export const mockSearchAdapter = {
   name: 'MOCK_SEARCH_ADAPTER',

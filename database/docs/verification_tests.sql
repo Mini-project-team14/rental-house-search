@@ -1,5 +1,5 @@
--- Step 2: E1 - Persistent Index Management Engine
--- Automated Verification Tests: CRUD + Primary Key + Foreign Key + Check + Referential Integrity.
+-- E1 - Persistent Index Management Engine
+-- Verification checks for CRUD, primary keys, foreign keys, and referential integrity.
 
 -- 1. Valid CRUD Test (INSERT -> SELECT -> UPDATE -> DELETE)
 INSERT INTO property_owner (owner_id, owner_name, contact_information, phone, email)

@@ -538,7 +538,7 @@ int SearchCoordinator::runPersistentServer(
       continue;
     }
 
-    // Step 1: Query E1 property IDs via Worker 1 so IDs can be partitioned across all workers
+    // Fetch property IDs via Worker 1 so IDs can be split across workers
     std::vector<int> allPropertyIds;
     {
       const std::string idTaskId = "req-" + std::to_string(currentReqId) + "-ids";
@@ -592,13 +592,13 @@ int SearchCoordinator::runPersistentServer(
       jsonmini::extractTopLevelIntArray(idJson, "property_ids", allPropertyIds);
     }
 
-    // Step 2: Partition property IDs evenly across workers (round-robin)
+    // Partition property IDs evenly across workers (round-robin)
     std::vector<std::vector<int>> shards(static_cast<size_t>(config.workerCount));
     for (size_t idx = 0; idx < allPropertyIds.size(); ++idx) {
       shards[idx % static_cast<size_t>(config.workerCount)].push_back(allPropertyIds[idx]);
     }
 
-    // Step 3: Dispatch search_shard simultaneously to all workers over Windows Named Pipes
+    // Dispatch search_shard to all workers over Windows Named Pipes
     std::vector<std::string> taskIds(static_cast<size_t>(config.workerCount));
     std::vector<bool> dispatched(static_cast<size_t>(config.workerCount), false);
     bool dispatchFailed = false;
@@ -641,7 +641,7 @@ int SearchCoordinator::runPersistentServer(
       dispatched[static_cast<size_t>(i)] = true;
     }
 
-    // Step 4: Collect responses (5000 ms timeout, no retry, Win32 Named Mutex for shared aggregation)
+    // Collect worker responses under Win32 Named Mutex (5000 ms timeout, no retry)
     std::vector<std::string> aggregatedItemObjects;
     std::vector<unsigned long> workerPids;
     int abandonedRecoveries = 0;
@@ -772,7 +772,7 @@ int SearchCoordinator::runPersistentServer(
       continue;
     }
 
-    // Step 5: Combine aggregated items using E4 PropertyHashTable + Quick Sort (when requested)
+    // Combine worker items via E4 hash table and quick sort
     std::ostringstream combinedItemsArray;
     combinedItemsArray << "[";
     for (size_t k = 0; k < aggregatedItemObjects.size(); ++k) {

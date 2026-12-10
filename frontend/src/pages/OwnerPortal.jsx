@@ -135,7 +135,7 @@ export default function OwnerPortal({
     }
   ];
 
-  // If user is not authenticated as an Owner, guard the owner suite securely!
+  // Restrict owner suite routes to signed-in owners
   if (!isOwner) {
     return (
       <div className="rf-container" style={{ padding: '3rem 1rem', maxWidth: '600px', margin: '0 auto' }}>
@@ -230,7 +230,6 @@ export default function OwnerPortal({
       </aside>
 
       <div className="rf-owner-main">
-        {/* OWNER TOPBAR */}
         <div className="rf-owner-topbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, minWidth: '220px' }}>
             <strong style={{ fontSize: '15px', whiteSpace: 'nowrap' }}>

@@ -12,7 +12,7 @@ import {
   matchesRentRange
 } from '../src/search/filterService.js';
 
-// ISOLATED UNIT TEST FIXTURES ONLY (not production database records)
+// Sample property fixtures for filter unit tests
 const FIXTURE_PROPERTIES = [
   {
     property_id: 101,

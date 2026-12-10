@@ -13,10 +13,8 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 export function createApp(options = {}) {
   const app = express();
 
-  // 1. Configure JSON request parsing with standard limits
   app.use(express.json({ limit: '1mb' }));
 
-  // 2. Configure basic CORS and security headers without heavy external dependencies
   app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
@@ -29,17 +27,12 @@ export function createApp(options = {}) {
     next();
   });
 
-  // 3. Root health-check endpoint
   app.get('/health', getHealth);
 
-  // 4. Register E2 API routes under /api
   const apiPrefix = options.apiPrefix || serverConfig.apiPrefix || '/api';
   app.use(apiPrefix, e2Router);
 
-  // 5. 404 handler for undefined routes
   app.use(notFoundHandler);
-
-  // 6. Centralized error-handling middleware
   app.use(errorHandler);
 
   return app;

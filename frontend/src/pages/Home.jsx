@@ -117,7 +117,6 @@ export default function Home({
 
   return (
     <div>
-      {/* HERO SECTION */}
       <section className="rf-hero">
         <div className="rf-hero-bg" style={{ backgroundImage: `url('${STITCH_ASSETS.heroBg}')` }} />
         <div className="rf-hero-scrim" />
@@ -185,7 +184,6 @@ export default function Home({
         </div>
       </section>
 
-      {/* EXPLORE BY PROPERTY TYPE */}
       <section className="rf-section">
         <div className="rf-container">
           <div className="rf-section-head">
@@ -237,7 +235,6 @@ export default function Home({
         </div>
       </section>
 
-      {/* LIVE FEATURED PROPERTIES */}
       <section className="rf-section rf-section-tinted" id="featured-section">
         <div className="rf-container">
           <div className="rf-section-head">
@@ -307,7 +304,6 @@ export default function Home({
         </div>
       </section>
 
-      {/* WHY SEARCH WITH RENTFINDER */}
       <section className="rf-section">
         <div className="rf-container">
           <div className="rf-section-head center">
@@ -342,7 +338,6 @@ export default function Home({
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
       <section className="rf-section rf-section-tinted">
         <div className="rf-container">
           <div className="rf-section-head center">
@@ -400,11 +395,9 @@ export default function Home({
         </div>
       </section>
 
-      {/* ROLE-AWARE CALLOUT BANNER */}
       <section className="rf-section">
         <div className="rf-container">
           {isOwner ? (
-            /* OWNER VIEW */
             <div className="rf-owner-banner">
               <div>
                 <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>
@@ -453,7 +446,6 @@ export default function Home({
               </div>
             </div>
           ) : isTenant ? (
-            /* TENANT VIEW */
             <div className="rf-owner-banner" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' }}>
               <div>
                 <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>
@@ -502,7 +494,6 @@ export default function Home({
               </div>
             </div>
           ) : (
-            /* GUEST VIEW */
             <div className="rf-owner-banner">
               <div>
                 <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>

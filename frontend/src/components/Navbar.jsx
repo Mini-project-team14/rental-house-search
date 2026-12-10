@@ -122,7 +122,6 @@ export default function Navbar({
 
               {dropdownOpen ? (
                 <div className="rf-user-dropdown" role="menu">
-                  {/* Owner-specific menu */}
                   {isOwner ? (
                     <>
                       <button
@@ -167,7 +166,6 @@ export default function Navbar({
                       </button>
                     </>
                   ) : (
-                    /* Tenant-specific menu */
                     <>
                       <button
                         type="button"

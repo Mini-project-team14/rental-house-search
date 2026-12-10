@@ -1,5 +1,5 @@
--- Step 2: E1 - Persistent Index Management Engine
--- Constraints and Validation Rules
+-- E1 - Persistent Index Management Engine
+-- Constraints and validation rules.
 
 -- Unique email constraints for owners and tenants
 ALTER TABLE property_owner

@@ -5,7 +5,6 @@ import {
 
 /**
  * Input validation for E4 Search and Filtering Engine.
- * Validates criteria without inventing default filter conditions or mutating invalid input.
  */
 
 export class SearchValidationError extends Error {

@@ -37,7 +37,6 @@ async function main() {
   let tempPropertyId = null;
 
   try {
-    // 1. Index creation & existence verification
     await runTest('INDEX EXISTS - All 9 approved B-tree indexes exist in pg_indexes', async () => {
       const res = await query(
         `SELECT tablename, indexname, indexdef
@@ -57,7 +56,6 @@ async function main() {
       }
     });
 
-    // 2. Redundant / duplicate index check
     await runTest('REDUNDANCY CHECK - No duplicate index definitions on same table/columns', async () => {
       const res = await query(
         `SELECT indrelid::regclass::text AS table_name, indkey::text AS col_list, COUNT(*)::int AS cnt
@@ -71,7 +69,6 @@ async function main() {
       assert.equal(res.rows.length, 0);
     });
 
-    // 3. Validity check in PostgreSQL system catalog
     await runTest('CATALOG CHECK - All indexes are valid and ready in pg_index', async () => {
       const res = await query(
         `SELECT c.relname AS indexname, i.indisvalid, i.indisready
@@ -88,7 +85,6 @@ async function main() {
       }
     });
 
-    // 4. Automatic index maintenance on INSERT, UPDATE, DELETE
     await runTest('MAINTENANCE (INSERT) - Insert property via CRUD and retrieve using indexed attributes', async () => {
       const created = await createProperty({
         owner_id: 1,
@@ -151,7 +147,6 @@ async function main() {
       assert.equal(validity.rows[0].valid_count, EXPECTED_INDEXES.length);
     });
 
-    // 5. Persistence verification across a fresh connection pool
     await runTest('PERSISTENCE - Indexes remain intact and queryable across fresh database connection', async () => {
       await closePool();
 

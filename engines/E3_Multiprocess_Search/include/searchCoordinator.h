@@ -33,7 +33,7 @@ struct CoordinatorReport {
   std::vector<WorkerResultPlaceholder> results;
 };
 
-// Step 9 IPC & Synchronization Task / Result structures
+// IPC and synchronization task/result structures
 struct SearchTaskRequest {
   std::string taskId;
   std::string payload;
@@ -41,7 +41,7 @@ struct SearchTaskRequest {
 };
 
 struct CoordinatorIpcOptions {
-  DWORD timeoutMs = kDefaultIpcTimeoutMs; // Approved: 5000 ms
+  DWORD timeoutMs = kDefaultIpcTimeoutMs; // 5000 ms
   std::string sharedLogPath;
   int syncIterations = 1;
 };
@@ -74,7 +74,7 @@ struct IpcCoordinatorReport {
   std::vector<CollectedTaskResult> results;
 };
 
-// Step 10 Persistent Coordinator Server configuration
+// Persistent coordinator server configuration
 struct PersistentServerConfig {
   std::string coordinatorPipeName = "\\\\.\\pipe\\e3_coordinator";
   std::string runnerScriptPath;
@@ -91,19 +91,19 @@ class SearchCoordinator {
 public:
   std::vector<SearchTaskPlaceholder> prepareTestTasks(int workerCount) const;
 
-  // Step 8 standalone process verification workload
+  // Standalone process verification workload
   CoordinatorReport runTestWorkload(
       const std::string& executablePath,
       int workerCount,
       const std::string& taskMode = "normal");
 
-  // Step 9 Named Pipe IPC + Win32 Named Mutex workload (no automatic retry)
+  // Named Pipe IPC + Win32 Named Mutex workload (no automatic retry)
   IpcCoordinatorReport runIpcSearchWorkload(
       const std::string& executablePath,
       const std::vector<SearchTaskRequest>& tasks,
       const CoordinatorIpcOptions& options = CoordinatorIpcOptions{});
 
-  // Step 10 persistent Windows Named Pipe server on \\.\pipe\e3_coordinator
+  // Persistent Windows Named Pipe server on \\.\pipe\e3_coordinator
   int runPersistentServer(
       const std::string& executablePath,
       const PersistentServerConfig& config);
