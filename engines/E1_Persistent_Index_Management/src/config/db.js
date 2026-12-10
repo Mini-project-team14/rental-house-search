@@ -13,6 +13,7 @@ const rootEnvPath = path.resolve(__dirname, '../../../../.env');
 /**
  * Ensure root .env variables are loaded when E1 runs standalone (e.g., tests).
  */
+//Persistent indexing is used
 function ensureEnvLoaded() {
   if (fs.existsSync(rootEnvPath) && typeof process.loadEnvFile === 'function') {
     if (!process.env.DATABASE_URL && !process.env.DB_HOST) {
