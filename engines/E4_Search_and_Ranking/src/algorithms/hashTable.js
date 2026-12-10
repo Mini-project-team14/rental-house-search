@@ -6,7 +6,7 @@
  *   property records by property_id (or other approved keys) during search/ranking.
  * - Does NOT replace PostgreSQL or E1's persistent B-tree indexes.
  */
-
+//Hash look up is used for fast retrieval
 export class PropertyHashTable {
   /**
    * @param {number} [capacity=32] - Number of hash buckets (must be a positive integer).
