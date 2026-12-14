@@ -3,6 +3,23 @@ import Icon from './Icon.jsx';
 import { formatPropertyLocation, formatRupees } from '../utils/searchValidation.js';
 import { getPropertyCoverFallback } from '../utils/stitchAssets.js';
 
+function getFurnishingStatus(property = {}) {
+  if (typeof property.furnishing_status === 'string' && property.furnishing_status.trim()) {
+    return property.furnishing_status.trim();
+  }
+  const desc = String(property.description || '').toLowerCase();
+  if (desc.includes('semi-furnished') || desc.includes('semi furnished')) {
+    return 'Semi-Furnished';
+  }
+  if (desc.includes('unfurnished')) {
+    return 'Unfurnished';
+  }
+  if (desc.includes('fully furnished') || desc.includes('furnished')) {
+    return 'Fully Furnished';
+  }
+  return 'Ready to Move';
+}
+
 export default function PropertyCard({
   property,
   isSaved = false,
@@ -16,9 +33,13 @@ export default function PropertyCard({
   const firstImage = images.length > 0 ? images[0] : null;
   const amenities = Array.isArray(property.amenities) ? property.amenities : [];
   const isPg = String(property.property_type || '').toLowerCase().includes('pg');
+  const furnishing = getFurnishingStatus(property);
+  const visibleAmenities = amenities.slice(0, 4);
+  const extraAmenityCount = Math.max(0, amenities.length - visibleAmenities.length);
 
   const stitchCover = getPropertyCoverFallback(property);
-  const activeSrc = stage === 0 && firstImage?.image_url ? firstImage.image_url : stage <= 1 ? stitchCover : null;
+  const activeSrc =
+    stage === 0 && firstImage?.image_url ? firstImage.image_url : stage <= 1 ? stitchCover : null;
 
   const handleImgError = () => {
     setStage((prev) => (prev === 0 && firstImage?.image_url ? 1 : 2));
@@ -31,6 +52,8 @@ export default function PropertyCard({
           <img
             src={activeSrc}
             alt={firstImage?.image_name || `${property.property_type || 'Property'} photo`}
+            loading="lazy"
+            decoding="async"
             onError={handleImgError}
           />
         ) : (
@@ -43,8 +66,10 @@ export default function PropertyCard({
           </div>
         )}
 
+        <div className="rf-prop-media-scrim" aria-hidden="true" />
+
         <span className={`rf-prop-type-overlay${isPg ? ' pg' : ''}`}>
-          {property.bhk_room_type || property.property_type || 'Property'}
+          {property.property_type || 'Property'}
         </span>
 
         {onToggleSave ? (
@@ -61,9 +86,14 @@ export default function PropertyCard({
         <div className="rf-photo-count">
           <Icon name="photo_camera" size={14} />
           <span>
-            {images.length > 0 ? `${images.length} Photo${images.length > 1 ? 's' : ''}` : 'Listing Preview'}
+            {images.length > 0 ? `${images.length} Photo${images.length > 1 ? 's' : ''}` : 'Preview'}
           </span>
         </div>
+
+        <span className="rf-verified-badge-overlay">
+          <Icon name="verified" filled size={14} />
+          <span>Verified Owner</span>
+        </span>
       </div>
 
       <div className="rf-prop-body">
@@ -73,9 +103,7 @@ export default function PropertyCard({
               {formatRupees(property.rent)}
               <span className="rf-price-unit">/mo</span>
             </span>
-            <span className="rf-id-chip">
-              {property.property_type || 'Property'} #{property.property_id}
-            </span>
+            <span className="rf-id-chip">#{property.property_id}</span>
           </div>
 
           <h3 className="rf-prop-title">
@@ -95,18 +123,21 @@ export default function PropertyCard({
               <span>{property.bhk_room_type || property.property_type}</span>
             </div>
             <div className="rf-prop-spec-item">
-              <Icon name="location_city" size={16} />
-              <span>{property.location_details?.city || 'India'}</span>
+              <Icon name="chair" size={16} />
+              <span>{furnishing}</span>
             </div>
           </div>
 
-          {amenities.length > 0 ? (
+          {visibleAmenities.length > 0 ? (
             <div className="rf-amenity-row">
-              {amenities.map((a) => (
+              {visibleAmenities.map((a) => (
                 <span key={a.amenity_id || a.amenity_name} className="rf-amenity-tag">
                   {a.amenity_name}
                 </span>
               ))}
+              {extraAmenityCount > 0 ? (
+                <span className="rf-amenity-tag rf-amenity-more">+{extraAmenityCount} more</span>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -125,7 +156,7 @@ export default function PropertyCard({
           ) : (
             <span className="rf-verified-note">
               <Icon name="verified" size={15} />
-              <span>Verified Record</span>
+              <span>Verified Owner</span>
             </span>
           )}
 
@@ -134,7 +165,8 @@ export default function PropertyCard({
             className="rf-btn rf-btn-primary"
             onClick={() => onViewDetails(property.property_id)}
           >
-            View Details
+            <span>View Details</span>
+            <Icon name="arrow_forward" size={15} />
           </button>
         </div>
       </div>

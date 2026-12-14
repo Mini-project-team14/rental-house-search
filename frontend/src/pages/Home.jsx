@@ -1,10 +1,52 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import PropertyList from '../components/PropertyList.jsx';
 import Loading from '../components/Loading.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import { STITCH_ASSETS } from '../utils/stitchAssets.js';
+
+const HERO_SLIDES = [
+  {
+    src: '/assets/properties/modern_living_interior.jpg',
+    alt: 'Sunlit modern apartment living interior with contemporary furnishings',
+    tag: 'Modern Apartments',
+    caption: 'Contemporary City Living'
+  },
+  {
+    src: '/assets/properties/modern_duplex_exterior.jpg',
+    alt: 'Beautiful independent duplex house exterior with landscaped porch',
+    tag: 'Independent Houses',
+    caption: 'Private Family Residences'
+  },
+  {
+    src: '/assets/properties/hubballi_luxury_villa.jpg',
+    alt: 'Architectural luxury villa with warm ambient lighting',
+    tag: 'Luxury Villas',
+    caption: 'Architectural Signature Homes'
+  },
+  {
+    src: '/assets/properties/modern_bedroom_suite.jpg',
+    alt: 'Modern bedroom interior suite with serene minimalist styling',
+    tag: 'Bedroom Suites',
+    caption: 'Thoughtfully Crafted Interiors'
+  },
+  {
+    src: '/assets/properties/modern_pg_room.jpg',
+    alt: 'Clean modern paying guest room and co-living accommodation',
+    tag: 'PG Accommodations',
+    caption: 'Move-In Ready Co-Living'
+  },
+  {
+    src: '/assets/properties/modern_kitchen_dining.jpg',
+    alt: 'Premium residential kitchen and open-plan dining space',
+    tag: 'Premium Residences',
+    caption: 'Direct From Verified Owners'
+  }
+];
+
+const SLIDE_INTERVAL_MS = 5000;
+const INITIAL_DISCOVERY_COUNT = 9;
 
 const CATEGORIES = [
   {
@@ -91,42 +133,163 @@ export default function Home({
   currentUser = null
 }) {
   const [activeTab, setActiveTab] = useState('all');
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [showAllFeatured, setShowAllFeatured] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, SLIDE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  const handlePrevSlide = () => {
+    setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  };
+
+  const handleNextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+  };
+
+  const handleExploreScroll = () => {
+    const target = document.getElementById('featured-section');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      onNavigate('results');
+    }
+  };
 
   const allItems = featuredResult?.items || [];
   const filteredFeatured = allItems.filter((item) => {
     if (activeTab === 'all') return true;
+    const typeLower = String(item.property_type || '').toLowerCase();
+    const descLower = String(item.description || '').toLowerCase();
     if (activeTab === 'house') {
-      return String(item.property_type || '').toLowerCase().includes('house');
+      return typeLower.includes('house');
+    }
+    if (activeTab === 'apartment') {
+      return typeLower.includes('apartment') || descLower.includes('apartment');
     }
     if (activeTab === 'pg') {
-      return String(item.property_type || '').toLowerCase().includes('pg');
+      return typeLower.includes('pg');
     }
     return true;
   });
 
+  const visibleFeatured = showAllFeatured
+    ? filteredFeatured
+    : filteredFeatured.slice(0, INITIAL_DISCOVERY_COUNT);
+
   const isOwner = currentUser?.role === 'OWNER';
   const isTenant = currentUser?.role === 'TENANT';
+  const currentSlide = HERO_SLIDES[activeSlide];
 
   return (
     <div>
-      {/* HERO SECTION */}
-      <section className="rf-hero">
-        <div className="rf-hero-bg" style={{ backgroundImage: `url('${STITCH_ASSETS.heroBg}')` }} />
-        <div className="rf-hero-scrim" />
+      {/* CINEMATIC HERO SECTION */}
+      <section
+        className="rf-hero"
+        aria-label="Featured rental showcase"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        <div className="rf-hero-slides" aria-hidden="true">
+          {HERO_SLIDES.map((slide, idx) => (
+            <div
+              key={slide.src}
+              className={`rf-hero-slide${idx === activeSlide ? ' is-active' : ''}`}
+            >
+              <img
+                src={slide.src}
+                alt={slide.alt}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="rf-hero-scrim" aria-hidden="true" />
 
         <div className="rf-container rf-hero-inner">
-          <div className="rf-hero-pill">
-            <span className="rf-pulse-dot" />
-            <span>Direct Tenant-to-Owner Rental Discovery • 0% Brokerage</span>
-          </div>
+          <div className="rf-hero-stage">
+            <div className="rf-hero-copy">
+              <div className="rf-hero-eyebrow">
+                <span className="rf-pulse-dot" />
+                <span>Direct Owner Rentals • 0% Brokerage</span>
+              </div>
 
-          <h1>
-            Find Your Perfect <span className="rf-hero-accent">Rental Home</span>
-          </h1>
-          <p className="rf-hero-sub">
-            Discover verified rental houses and PG accommodations with transparent pricing,
-            amenities, and direct owner contact details.
-          </p>
+              <h1>Find a Place You&apos;ll Love to Call Home.</h1>
+
+              <p className="rf-hero-sub">
+                Discover verified rental homes and PG accommodations directly from property owners.
+                No brokerage. No hidden charges.
+              </p>
+
+              <div className="rf-hero-ctas">
+                <button
+                  type="button"
+                  className="rf-btn rf-hero-cta-primary"
+                  onClick={handleExploreScroll}
+                >
+                  <span>Explore Properties</span>
+                  <Icon name="arrow_downward" size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="rf-btn rf-hero-cta-secondary"
+                  onClick={() => onNavigate('owner-add-property')}
+                >
+                  <Icon name="add_home_work" size={18} />
+                  <span>List Your Property</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="rf-hero-slider-ui">
+              <div className="rf-slide-meta-pill">
+                <span className="rf-slide-tag">{currentSlide.tag}</span>
+                <span className="rf-slide-caption">{currentSlide.caption}</span>
+              </div>
+
+              <div className="rf-slider-controls">
+                <button
+                  type="button"
+                  className="rf-slider-arrow"
+                  onClick={handlePrevSlide}
+                  aria-label="Previous property slide"
+                >
+                  <Icon name="chevron_left" size={20} />
+                </button>
+
+                <div className="rf-slider-dots" role="tablist" aria-label="Hero slide indicators">
+                  {HERO_SLIDES.map((slide, idx) => (
+                    <button
+                      key={slide.src}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === activeSlide}
+                      aria-label={`Show slide ${idx + 1}: ${slide.tag}`}
+                      className={`rf-slider-dot${idx === activeSlide ? ' active' : ''}`}
+                      onClick={() => setActiveSlide(idx)}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="rf-slider-arrow"
+                  onClick={handleNextSlide}
+                  aria-label="Next property slide"
+                >
+                  <Icon name="chevron_right" size={20} />
+                </button>
+              </div>
+            </div>
+          </div>
 
           <SearchBar
             values={formValues}
@@ -135,50 +298,134 @@ export default function Home({
             onBatchChange={onBatchChange}
             onSubmit={onSearchSubmit}
           />
+        </div>
+      </section>
 
-          <div className="rf-assurance-grid">
-            <div className="rf-assurance-item">
-              <div className="rf-assurance-icon">
-                <Icon name="verified" size={22} />
+      {/* PROPERTY DISCOVERY SECTION IMMEDIATELY BELOW HERO */}
+      <section className="rf-section rf-discovery-section" id="featured-section">
+        <div className="rf-container">
+          <div className="rf-section-head">
+            <div>
+              <div className="rf-eyebrow">
+                <Icon name="verified" size={15} />
+                <span>Curated Discovery</span>
               </div>
-              <div>
-                <div className="rf-assurance-val">{allItems.length || '100+'} Listings</div>
-                <div className="rf-assurance-lbl">Verified Properties</div>
-              </div>
+              <h2>Explore Homes That Match Your Lifestyle</h2>
+              <p>
+                Verified rental houses, apartments, and PG stays ready for direct owner contact.
+              </p>
             </div>
-            <div className="rf-assurance-item">
-              <div className="rf-assurance-icon">
-                <Icon name="money_off" size={22} />
+
+            <div className="rf-discovery-actions">
+              <div className="rf-tabs-bar" role="tablist" aria-label="Filter discovery listings">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'all'}
+                  className={`rf-tab-btn${activeTab === 'all' ? ' active' : ''}`}
+                  onClick={() => {
+                    setActiveTab('all');
+                    setShowAllFeatured(false);
+                  }}
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'house'}
+                  className={`rf-tab-btn${activeTab === 'house' ? ' active' : ''}`}
+                  onClick={() => {
+                    setActiveTab('house');
+                    setShowAllFeatured(false);
+                  }}
+                >
+                  Rental Houses
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'apartment'}
+                  className={`rf-tab-btn${activeTab === 'apartment' ? ' active' : ''}`}
+                  onClick={() => {
+                    setActiveTab('apartment');
+                    setShowAllFeatured(false);
+                  }}
+                >
+                  Apartments
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'pg'}
+                  className={`rf-tab-btn${activeTab === 'pg' ? ' active' : ''}`}
+                  onClick={() => {
+                    setActiveTab('pg');
+                    setShowAllFeatured(false);
+                  }}
+                >
+                  PG Accommodations
+                </button>
               </div>
-              <div>
-                <div className="rf-assurance-val">₹0 Brokerage</div>
-                <div className="rf-assurance-lbl">Direct Owner Contact</div>
-              </div>
-            </div>
-            <div className="rf-assurance-item">
-              <div className="rf-assurance-icon">
-                <Icon name="bolt" size={22} />
-              </div>
-              <div>
-                <div className="rf-assurance-val">Instant Search</div>
-                <div className="rf-assurance-lbl">Real-Time Availability</div>
-              </div>
-            </div>
-            <div className="rf-assurance-item">
-              <div className="rf-assurance-icon">
-                <Icon name="shield_person" size={22} />
-              </div>
-              <div>
-                <div className="rf-assurance-val">Verified Owners</div>
-                <div className="rf-assurance-lbl">Transparent Pricing</div>
-              </div>
+
+              <button
+                type="button"
+                className="rf-btn rf-btn-outline"
+                onClick={() => onNavigate('results')}
+              >
+                <span>View all</span>
+                <Icon name="arrow_forward" size={16} />
+              </button>
             </div>
           </div>
+
+          {featuredLoading ? (
+            <Loading message="Loading available properties..." />
+          ) : featuredError ? (
+            <ErrorMessage error={featuredError} onRetry={onRetryFeatured} />
+          ) : (
+            <>
+              <PropertyList
+                items={visibleFeatured}
+                properties={visibleFeatured}
+                savedIds={savedIds}
+                onToggleSave={onToggleSave}
+                onViewDetails={onViewDetails}
+                onContactOwner={onContactOwner}
+                emptyMessage="No properties found in this category right now. Check back soon!"
+              />
+
+              {filteredFeatured.length > INITIAL_DISCOVERY_COUNT ? (
+                <div className="rf-discovery-more">
+                  <button
+                    type="button"
+                    className="rf-btn rf-btn-outline"
+                    onClick={() => setShowAllFeatured((prev) => !prev)}
+                  >
+                    <span>
+                      {showAllFeatured
+                        ? 'Show Fewer Listings'
+                        : `Show All ${filteredFeatured.length} Listings`}
+                    </span>
+                    <Icon name={showAllFeatured ? 'expand_less' : 'expand_more'} size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className="rf-btn rf-btn-secondary"
+                    onClick={() => onNavigate('results')}
+                  >
+                    <span>Open Advanced Search</span>
+                    <Icon name="tune" size={17} />
+                  </button>
+                </div>
+              ) : null}
+            </>
+          )}
         </div>
       </section>
 
       {/* EXPLORE BY PROPERTY TYPE */}
-      <section className="rf-section">
+      <section className="rf-section rf-section-tinted">
         <div className="rf-container">
           <div className="rf-section-head">
             <div>
@@ -186,8 +433,8 @@ export default function Home({
                 <Icon name="category" size={15} />
                 <span>Categories</span>
               </div>
-              <h2>Explore by Property Type</h2>
-              <p>Browse verified rental houses and PG rooms tailored to your budget and city.</p>
+              <h2>Browse by Living Style</h2>
+              <p>Find independent homes, family apartments, or co-living PGs tailored to your budget.</p>
             </div>
             <button
               type="button"
@@ -226,62 +473,6 @@ export default function Home({
               </article>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* LIVE FEATURED PROPERTIES */}
-      <section className="rf-section rf-section-tinted" id="featured-section">
-        <div className="rf-container">
-          <div className="rf-section-head">
-            <div>
-              <div className="rf-eyebrow">
-                <Icon name="verified" size={15} />
-                <span>Available Rentals</span>
-              </div>
-              <h2>Featured Rental Properties</h2>
-              <p>Handpicked verified houses and PG accommodations ready for immediate occupancy.</p>
-            </div>
-
-            <div className="rf-tabs-bar" role="tablist" aria-label="Filter featured listings">
-              <button
-                type="button"
-                className={`rf-tab-btn${activeTab === 'all' ? ' active' : ''}`}
-                onClick={() => setActiveTab('all')}
-              >
-                All
-              </button>
-              <button
-                type="button"
-                className={`rf-tab-btn${activeTab === 'house' ? ' active' : ''}`}
-                onClick={() => setActiveTab('house')}
-              >
-                Rental Houses
-              </button>
-              <button
-                type="button"
-                className={`rf-tab-btn${activeTab === 'pg' ? ' active' : ''}`}
-                onClick={() => setActiveTab('pg')}
-              >
-                PG Accommodations
-              </button>
-            </div>
-          </div>
-
-          {featuredLoading ? (
-            <Loading message="Loading available properties..." />
-          ) : featuredError ? (
-            <ErrorMessage error={featuredError} onRetry={onRetryFeatured} />
-          ) : (
-            <PropertyList
-              items={filteredFeatured}
-              properties={filteredFeatured}
-              savedIds={savedIds}
-              onToggleSave={onToggleSave}
-              onViewDetails={onViewDetails}
-              onContactOwner={onContactOwner}
-              emptyMessage="No properties found in this category right now. Check back soon!"
-            />
-          )}
         </div>
       </section>
 
@@ -382,10 +573,9 @@ export default function Home({
       <section className="rf-section">
         <div className="rf-container">
           {isOwner ? (
-            /* OWNER VIEW */
             <div className="rf-owner-banner">
               <div>
-                <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>
+                <div className="rf-hero-eyebrow" style={{ marginBottom: '0.75rem' }}>
                   <Icon name="dashboard" size={16} />
                   <span>Property Owner Dashboard</span>
                 </div>
@@ -431,10 +621,9 @@ export default function Home({
               </div>
             </div>
           ) : isTenant ? (
-            /* TENANT VIEW */
-            <div className="rf-owner-banner" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' }}>
+            <div className="rf-owner-banner">
               <div>
-                <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>
+                <div className="rf-hero-eyebrow" style={{ marginBottom: '0.75rem' }}>
                   <Icon name="favorite" size={16} />
                   <span>Looking for Your Ideal Place?</span>
                 </div>
@@ -480,10 +669,9 @@ export default function Home({
               </div>
             </div>
           ) : (
-            /* GUEST VIEW */
             <div className="rf-owner-banner">
               <div>
-                <div className="rf-hero-pill" style={{ marginBottom: '0.75rem' }}>
+                <div className="rf-hero-eyebrow" style={{ marginBottom: '0.75rem' }}>
                   <Icon name="real_estate_agent" size={16} />
                   <span>For Independent Owners &amp; PG Operators</span>
                 </div>
