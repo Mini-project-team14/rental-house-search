@@ -1,6 +1,7 @@
 import app from './app.js';
 import serverConfig from './config/serverConfig.js';
 import { closePool } from '../../E1_Persistent_Index_Management/src/config/db.js';
+import { ensureE3CoordinatorRunning, stopE3Coordinator } from './services/searchService.js';
 
 const { host, port } = serverConfig;
 
@@ -15,6 +16,7 @@ export function startServer(customPort = port, customHost = host) {
       console.log(`[E2] Web Communication Engine running at http://${customHost}:${customPort}`);
       console.log(`[E2] Health check available at http://${customHost}:${customPort}/health`);
       console.log(`[E2] API endpoints mounted at http://${customHost}:${customPort}/api`);
+      ensureE3CoordinatorRunning();
       resolve(server);
     });
   });
@@ -34,6 +36,8 @@ export async function stopServer() {
     server = null;
     console.log('[E2] Web Communication Engine stopped gracefully.');
   }
+
+  stopE3Coordinator();
 
   // Gracefully close shared DB connection pool if initialized
   try {

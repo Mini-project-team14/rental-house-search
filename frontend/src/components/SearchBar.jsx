@@ -1,24 +1,48 @@
 import Icon from './Icon.jsx';
 import { PROPERTY_TYPE_OPTIONS } from '../utils/searchValidation.js';
 
-const MODE_TABS = [
-  { label: 'All Stays', icon: 'apps', type: '' },
-  { label: 'Rental House', icon: 'cottage', type: 'Rental House' },
-  { label: 'Girls PG', icon: 'woman', type: 'Girls PG' },
-  { label: 'Boys PG', icon: 'man', type: 'Boys PG' },
-  { label: 'All PGs', icon: 'group', type: 'PG' }
+const CATEGORY_OPTIONS = [
+  { value: '', label: 'All Properties' },
+  ...PROPERTY_TYPE_OPTIONS.slice(0, 1),
+  { value: 'Apartment', label: 'Apartment' },
+  ...PROPERTY_TYPE_OPTIONS.slice(1)
 ];
 
-const QUICK_CHIPS = [
-  { label: '1 BHK', apply: (v) => ({ bhk_room_type: v.bhk_room_type === '1 BHK' ? '' : '1 BHK' }), active: (v) => v.bhk_room_type === '1 BHK' },
-  { label: '2 BHK', apply: (v) => ({ bhk_room_type: v.bhk_room_type === '2 BHK' ? '' : '2 BHK' }), active: (v) => v.bhk_room_type === '2 BHK' },
-  { label: 'Single Sharing', apply: (v) => ({ bhk_room_type: v.bhk_room_type === 'Single Sharing' ? '' : 'Single Sharing' }), active: (v) => v.bhk_room_type === 'Single Sharing' },
-  { label: 'Double Sharing', apply: (v) => ({ bhk_room_type: v.bhk_room_type === 'Double Sharing' ? '' : 'Double Sharing' }), active: (v) => v.bhk_room_type === 'Double Sharing' },
-  { label: 'Wi-Fi', apply: (v) => toggleAmenity(v.amenities, 'Wi-Fi'), active: (v) => hasAmenity(v.amenities, 'Wi-Fi') },
-  { label: 'Parking', apply: (v) => toggleAmenity(v.amenities, 'Parking'), active: (v) => hasAmenity(v.amenities, 'Parking') },
-  { label: 'Meals Included', apply: (v) => toggleAmenity(v.amenities, 'Meals Included'), active: (v) => hasAmenity(v.amenities, 'Meals Included') },
-  { label: 'Power Backup', apply: (v) => toggleAmenity(v.amenities, 'Power Backup'), active: (v) => hasAmenity(v.amenities, 'Power Backup') }
-];
+function parseTokens(raw) {
+  if (!raw) return [];
+  return String(raw)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function hasQueryToken(raw, token) {
+  const target = token.toLowerCase();
+  return parseTokens(raw).some((t) => t.toLowerCase() === target);
+}
+
+function addQueryToken(raw, token) {
+  const tokens = parseTokens(raw);
+  if (tokens.some((t) => t.toLowerCase() === token.toLowerCase())) {
+    return tokens.join(' ');
+  }
+  return [...tokens, token].join(' ');
+}
+
+function removeQueryToken(raw, token) {
+  const target = token.toLowerCase();
+  return parseTokens(raw)
+    .filter((t) => t.toLowerCase() !== target)
+    .join(' ');
+}
+
+function toggleQueryToken(raw, token) {
+  return {
+    query: hasQueryToken(raw, token)
+      ? removeQueryToken(raw, token)
+      : addQueryToken(raw, token)
+  };
+}
 
 function parseAmenities(raw) {
   if (!raw) return [];
@@ -41,6 +65,52 @@ function toggleAmenity(raw, target) {
   return { amenities: next.join(', ') };
 }
 
+const QUICK_CHIPS = [
+  {
+    label: '2 BHK',
+    apply: (v) => ({ bhk_room_type: v.bhk_room_type === '2 BHK' ? '' : '2 BHK' }),
+    active: (v) => v.bhk_room_type === '2 BHK'
+  },
+  {
+    label: '1 BHK',
+    apply: (v) => ({ bhk_room_type: v.bhk_room_type === '1 BHK' ? '' : '1 BHK' }),
+    active: (v) => v.bhk_room_type === '1 BHK'
+  },
+  {
+    label: 'Family',
+    apply: (v) => toggleQueryToken(v.query, 'Family'),
+    active: (v) => hasQueryToken(v.query, 'Family')
+  },
+  {
+    label: 'Bachelor',
+    apply: (v) => toggleQueryToken(v.query, 'Bachelor'),
+    active: (v) => hasQueryToken(v.query, 'Bachelor')
+  },
+  {
+    label: 'Double Sharing',
+    apply: (v) => ({
+      bhk_room_type: v.bhk_room_type === 'Double Sharing' ? '' : 'Double Sharing'
+    }),
+    active: (v) => v.bhk_room_type === 'Double Sharing'
+  },
+  {
+    label: 'Wi-Fi',
+    apply: (v) => toggleAmenity(v.amenities, 'Wi-Fi'),
+    active: (v) => hasAmenity(v.amenities, 'Wi-Fi')
+  },
+  {
+    label: 'Parking',
+    apply: (v) => toggleAmenity(v.amenities, 'Parking'),
+    active: (v) => hasAmenity(v.amenities, 'Parking')
+  }
+];
+
+function getSelectedCategory(values) {
+  if (values.property_type) return values.property_type;
+  if (hasQueryToken(values.query, 'Apartment')) return 'Apartment';
+  return '';
+}
+
 export default function SearchBar({
   values,
   errors = {},
@@ -49,61 +119,56 @@ export default function SearchBar({
   onSubmit,
   isLoading = false
 }) {
-  return (
-    <div className="rf-hero-search-wrap">
-      <div className="rf-hero-mode-tabs" role="tablist" aria-label="Stay category">
-        {MODE_TABS.map((tab) => {
-          const isActive = (values.property_type || '') === tab.type;
-          return (
-            <button
-              key={tab.label}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`rf-hero-mode-btn${isActive ? ' active' : ''}`}
-              onClick={() => onChange('property_type', tab.type)}
-            >
-              <Icon name={tab.icon} size={17} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+  const selectedCategory = getSelectedCategory(values);
 
-      <form className="rf-hero-search-card" onSubmit={onSubmit} noValidate>
-        <div className="rf-hero-search-grid">
-          <div className="rf-field">
-            <label className="rf-label" htmlFor="hero-location">
-              <Icon name="location_on" size={16} />
-              <span>Location, City or Keyword</span>
+  const handleCategoryChange = (nextCategory) => {
+    const cleanQuery = removeQueryToken(values.query, 'Apartment');
+    if (!nextCategory) {
+      onBatchChange({ property_type: '', query: cleanQuery });
+    } else if (nextCategory === 'Apartment') {
+      onBatchChange({ property_type: '', query: addQueryToken(cleanQuery, 'Apartment') });
+    } else {
+      onBatchChange({ property_type: nextCategory, query: cleanQuery });
+    }
+  };
+
+  return (
+    <div className="rf-floating-search-wrap">
+      <form className="rf-floating-search" onSubmit={onSubmit} noValidate>
+        <div className="rf-floating-search-row">
+          <div className="rf-fs-cell rf-fs-location">
+            <label className="rf-fs-label" htmlFor="hero-location">
+              Location / City
             </label>
-            <div className="rf-input-wrap">
+            <div className="rf-fs-input-group">
+              <Icon name="location_on" size={18} className="rf-fs-icon" />
               <input
                 id="hero-location"
-                className="rf-input"
+                className="rf-fs-input"
                 type="text"
                 value={values.location || ''}
                 onChange={(e) => onChange('location', e.target.value)}
-                placeholder="e.g. Bengaluru, BTM Layout, Kothrud, Pune"
+                placeholder="City, locality, or area..."
               />
             </div>
           </div>
 
-          <div className="rf-field">
-            <label className="rf-label" htmlFor="hero-prop-type">
-              <Icon name="apartment" size={16} />
-              <span>Property Type</span>
+          <div className="rf-fs-divider" aria-hidden="true" />
+
+          <div className="rf-fs-cell rf-fs-category">
+            <label className="rf-fs-label" htmlFor="hero-prop-type">
+              Category
             </label>
-            <div className="rf-input-wrap">
+            <div className="rf-fs-input-group">
+              <Icon name="home_work" size={18} className="rf-fs-icon" />
               <select
                 id="hero-prop-type"
-                className="rf-select"
-                value={values.property_type || ''}
-                onChange={(e) => onChange('property_type', e.target.value)}
+                className="rf-fs-select"
+                value={selectedCategory}
+                onChange={(e) => handleCategoryChange(e.target.value)}
               >
-                <option value="">All Types</option>
-                {PROPERTY_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                {CATEGORY_OPTIONS.map((opt) => (
+                  <option key={opt.value || 'all'} value={opt.value}>
                     {opt.label}
                   </option>
                 ))}
@@ -111,60 +176,76 @@ export default function SearchBar({
             </div>
           </div>
 
-          <div className="rf-rent-pair">
-            <div className="rf-field">
-              <label className="rf-label" htmlFor="hero-min-rent">
-                <Icon name="currency_rupee" size={16} />
-                <span>Min Rent</span>
-              </label>
-              <div className="rf-input-wrap">
-                <input
-                  id="hero-min-rent"
-                  className="rf-input"
-                  type="number"
-                  min="0"
-                  value={values.min_rent ?? ''}
-                  onChange={(e) => onChange('min_rent', e.target.value)}
-                  placeholder="Any"
-                />
-              </div>
-            </div>
+          <div className="rf-fs-divider" aria-hidden="true" />
 
-            <div className="rf-field">
-              <label className="rf-label" htmlFor="hero-max-rent">
-                <Icon name="payments" size={16} />
-                <span>Max Rent</span>
-              </label>
-              <div className="rf-input-wrap">
-                <input
-                  id="hero-max-rent"
-                  className="rf-input"
-                  type="number"
-                  min="0"
-                  value={values.max_rent ?? ''}
-                  onChange={(e) => onChange('max_rent', e.target.value)}
-                  placeholder="Any"
-                />
-              </div>
+          <div className="rf-fs-cell rf-fs-budget">
+            <label className="rf-fs-label" htmlFor="hero-min-rent">
+              Min Rent (₹)
+            </label>
+            <div className="rf-fs-input-group">
+              <Icon name="currency_rupee" size={16} className="rf-fs-icon" />
+              <input
+                id="hero-min-rent"
+                className="rf-fs-input tabular-nums"
+                type="number"
+                min="0"
+                value={values.min_rent ?? ''}
+                onChange={(e) => onChange('min_rent', e.target.value)}
+                placeholder="Min"
+              />
             </div>
+          </div>
+
+          <div className="rf-fs-divider" aria-hidden="true" />
+
+          <div className="rf-fs-cell rf-fs-budget">
+            <label className="rf-fs-label" htmlFor="hero-max-rent">
+              Max Rent (₹)
+            </label>
+            <div className="rf-fs-input-group">
+              <Icon name="payments" size={16} className="rf-fs-icon" />
+              <input
+                id="hero-max-rent"
+                className="rf-fs-input tabular-nums"
+                type="number"
+                min="0"
+                value={values.max_rent ?? ''}
+                onChange={(e) => onChange('max_rent', e.target.value)}
+                placeholder="Max"
+              />
+            </div>
+          </div>
+
+          <div className="rf-fs-action">
+            <button
+              type="submit"
+              className="rf-fs-submit-btn"
+              disabled={isLoading}
+            >
+              <Icon name="search" size={19} />
+              <span>{isLoading ? 'Searching...' : 'Search Properties'}</span>
+            </button>
           </div>
         </div>
 
-        {errors.min_rent ? <p className="rf-field-error">{errors.min_rent}</p> : null}
-        {errors.max_rent ? <p className="rf-field-error">{errors.max_rent}</p> : null}
-        {errors.rent_range ? <p className="rf-field-error">{errors.rent_range}</p> : null}
+        {errors.min_rent || errors.max_rent || errors.rent_range ? (
+          <div className="rf-fs-errors">
+            {errors.min_rent ? <p className="rf-field-error">{errors.min_rent}</p> : null}
+            {errors.max_rent ? <p className="rf-field-error">{errors.max_rent}</p> : null}
+            {errors.rent_range ? <p className="rf-field-error">{errors.rent_range}</p> : null}
+          </div>
+        ) : null}
 
-        <div className="rf-hero-search-bottom">
+        <div className="rf-fs-chips-bar">
+          <span className="rf-fs-chips-title">Quick Filters</span>
           <div className="rf-quick-chips" role="group" aria-label="Quick Filters">
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--rf-on-variant)' }}>
-              Quick Filters:
-            </span>
             {QUICK_CHIPS.map((chip) => {
               const isActive = chip.active(values);
               return (
                 <button
                   key={chip.label}
                   type="button"
+                  aria-pressed={isActive}
                   className={`rf-chip${isActive ? ' active' : ''}`}
                   onClick={() => onBatchChange(chip.apply(values))}
                 >
@@ -173,11 +254,6 @@ export default function SearchBar({
               );
             })}
           </div>
-
-          <button type="submit" className="rf-btn rf-btn-secondary" disabled={isLoading}>
-            <Icon name="search" size={19} />
-            <span>{isLoading ? 'Searching...' : 'Search Properties'}</span>
-          </button>
         </div>
       </form>
     </div>

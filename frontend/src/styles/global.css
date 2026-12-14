@@ -5,37 +5,37 @@
 }
 
 :root {
-  --rf-surface: #f8f9ff;
+  --rf-surface: #f6f8fb;
   --rf-surface-lowest: #ffffff;
-  --rf-surface-low: #eff4ff;
-  --rf-surface-container: #e5eeff;
-  --rf-surface-high: #dce9ff;
-  --rf-surface-highest: #d3e4fe;
-  --rf-surface-dim: #cbdbf5;
-  --rf-on-surface: #0b1c30;
-  --rf-on-variant: #45464d;
-  --rf-outline: #76777d;
-  --rf-outline-variant: #c6c6cd;
-  --rf-primary: #000000;
-  --rf-primary-navy: #0f172a;
-  --rf-primary-container: #131b2e;
+  --rf-surface-low: #f0f4f9;
+  --rf-surface-container: #e6ecf5;
+  --rf-surface-high: #dce5f2;
+  --rf-surface-highest: #d1deef;
+  --rf-surface-dim: #cbd5e1;
+  --rf-on-surface: #101c32;
+  --rf-on-variant: #475569;
+  --rf-outline: #64748b;
+  --rf-outline-variant: #cbd5e1;
+  --rf-primary: #101c32;
+  --rf-primary-navy: #101c32;
+  --rf-primary-container: #182846;
   --rf-on-primary: #ffffff;
-  --rf-secondary: #006a61;
-  --rf-secondary-hover: #006f66;
-  --rf-secondary-teal: #0d9488;
-  --rf-secondary-container: #86f2e4;
-  --rf-secondary-fixed: #89f5e7;
+  --rf-secondary: #008f7c;
+  --rf-secondary-hover: #007a6a;
+  --rf-secondary-teal: #00bfa6;
+  --rf-secondary-container: #ccfbf1;
+  --rf-secondary-fixed: #5eead4;
   --rf-on-secondary: #ffffff;
-  --rf-on-secondary-container: #006f66;
+  --rf-on-secondary-container: #065f53;
   --rf-error: #ba1a1a;
   --rf-error-container: #ffdad6;
   --rf-on-error-container: #93000a;
   --rf-warning-bg: #fffbeb;
   --rf-warning-border: #fde68a;
   --rf-warning-text: #92400e;
-  --rf-shadow-1: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
-  --rf-shadow-2: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
-  --rf-shadow-3: 0 20px 25px -5px rgba(15, 23, 42, 0.14), 0 10px 10px -5px rgba(15, 23, 42, 0.06);
+  --rf-shadow-1: 0 1px 3px 0 rgba(16, 28, 50, 0.05), 0 1px 2px -1px rgba(16, 28, 50, 0.04);
+  --rf-shadow-2: 0 12px 28px -6px rgba(16, 28, 50, 0.09), 0 4px 12px -4px rgba(16, 28, 50, 0.05);
+  --rf-shadow-3: 0 24px 48px -12px rgba(16, 28, 50, 0.22), 0 12px 20px -8px rgba(16, 28, 50, 0.1);
 }
 
 html,
@@ -49,6 +49,13 @@ body {
   line-height: 24px;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: 'Manrope', 'Inter', system-ui, sans-serif;
 }
 
 .material-symbols-outlined {

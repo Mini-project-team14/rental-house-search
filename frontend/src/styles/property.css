@@ -184,19 +184,19 @@
 
 .rf-prop-card {
   background-color: var(--rf-surface-lowest);
-  border: 1px solid #f1f5f9;
-  border-radius: 0.75rem;
+  border: 1px solid #e6ecf5;
+  border-radius: 1rem;
   overflow: hidden;
   box-shadow: var(--rf-shadow-1);
   display: flex;
   flex-direction: column;
-  transition: box-shadow 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
 }
 
 .rf-prop-card:hover {
   box-shadow: var(--rf-shadow-2);
-  border-color: #e2e8f0;
-  transform: translateY(-2px);
+  border-color: rgba(0, 191, 166, 0.45);
+  transform: translateY(-4px);
 }
 
 .rf-prop-card.list-row {
@@ -206,8 +206,20 @@
 .rf-prop-media {
   position: relative;
   aspect-ratio: 16 / 10;
-  background: linear-gradient(135deg, #131b2e 0%, #006a61 100%);
+  background: linear-gradient(135deg, #101c32 0%, #008f7c 100%);
   overflow: hidden;
+}
+
+.rf-prop-media-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(16, 28, 50, 0.52) 0%,
+    transparent 45%,
+    rgba(16, 28, 50, 0.22) 100%
+  );
+  pointer-events: none;
 }
 
 .rf-prop-card.list-row .rf-prop-media {
@@ -222,11 +234,11 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.45s ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rf-prop-card:hover .rf-prop-media img {
-  transform: scale(1.04);
+  transform: scale(1.06);
 }
 
 .rf-prop-fallback {
@@ -240,7 +252,7 @@
   padding: 1rem;
   color: #ffffff;
   text-align: center;
-  background: linear-gradient(135deg, #131b2e 0%, #005049 100%);
+  background: linear-gradient(135deg, #101c32 0%, #007a6a 100%);
 }
 
 .rf-prop-fallback span:last-child {
@@ -254,8 +266,8 @@
   top: 0.75rem;
   left: 0.75rem;
   padding: 0.25rem 0.65rem;
-  border-radius: 0.45rem;
-  background: rgba(19, 27, 46, 0.86);
+  border-radius: 9999px;
+  background: rgba(16, 28, 50, 0.85);
   backdrop-filter: blur(8px);
   color: #ffffff;
   font-size: 12px;
@@ -263,7 +275,7 @@
 }
 
 .rf-prop-type-overlay.pg {
-  background: rgba(0, 106, 97, 0.92);
+  background: rgba(0, 143, 124, 0.92);
 }
 
 .rf-wishlist-heart {
@@ -274,13 +286,19 @@
   height: 34px;
   border-radius: 9999px;
   border: none;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--rf-on-variant);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   box-shadow: var(--rf-shadow-1);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.rf-wishlist-heart:hover {
+  transform: scale(1.08);
+  background: #ffffff;
 }
 
 .rf-wishlist-heart.saved {
@@ -291,15 +309,31 @@
   position: absolute;
   bottom: 0.75rem;
   left: 0.75rem;
-  padding: 0.18rem 0.55rem;
-  border-radius: 0.375rem;
-  background: rgba(255, 255, 255, 0.92);
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
   color: var(--rf-on-surface);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+}
+
+.rf-verified-badge-overlay {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(16, 28, 50, 0.86);
+  backdrop-filter: blur(8px);
+  color: #5eead4;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
 }
 
 .rf-prop-body {
@@ -396,6 +430,12 @@
   color: var(--rf-on-surface);
   font-size: 12px;
   font-weight: 500;
+}
+
+.rf-amenity-tag.rf-amenity-more {
+  background-color: #e6faf6;
+  color: var(--rf-secondary);
+  font-weight: 600;
 }
 
 .rf-prop-foot {

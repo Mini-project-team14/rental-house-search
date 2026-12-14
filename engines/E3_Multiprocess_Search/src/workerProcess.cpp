@@ -183,13 +183,21 @@ int runPersistentWorker(const WorkerTaskConfig& config, DWORD pid) {
     }
 
     // Forward JSON command to the persistent Node.js E4 runner
+    DWORD runnerTimeout = kDefaultIpcTimeoutMs;
+    const char* envTimeout = std::getenv("E3_TIMEOUT_MS");
+    if (envTimeout && *envTimeout) {
+      try {
+        runnerTimeout = static_cast<DWORD>(std::stoul(envTimeout));
+      } catch (...) {}
+    }
+
     std::string nodeReply;
     bool timedOut = false;
     std::string nodeErr;
     bool ok = nodeBridge.sendJsonRequest(
         decodedPayload,
         nodeReply,
-        kDefaultIpcTimeoutMs,
+        runnerTimeout,
         timedOut,
         nodeErr);
 
