@@ -5,7 +5,7 @@ import {
   sortProperties
 } from '../src/algorithms/quickSort.js';
 
-// ISOLATED UNIT TEST FIXTURES ONLY
+// Sample property fixtures for sorting unit tests
 const FIXTURE_PROPERTIES = [
   { property_id: 3, property_type: 'Rental House', rent: 22000, relevance_score: 0.7 },
   { property_id: 1, property_type: 'PG', rent: 7500, relevance_score: 0.95 },

@@ -109,7 +109,6 @@ export default function AuthModal({ initialMode = 'login', onClose, onAuthSucces
         ) : null}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-          {/* Account Role Selector */}
           <div className="rf-field">
             <label className="rf-label">Account Role</label>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -209,7 +208,6 @@ export default function AuthModal({ initialMode = 'login', onClose, onAuthSucces
           </button>
         </form>
 
-        {/* Demo Fast Login */}
         <div style={{ marginTop: '1rem', borderTop: '1px solid #f1f5f9', paddingTop: '0.85rem' }}>
           <div style={{ fontSize: '11px', color: 'var(--rf-on-variant)', marginBottom: '0.5rem', fontWeight: 600 }}>
             QUICK DEMO SIGN IN:

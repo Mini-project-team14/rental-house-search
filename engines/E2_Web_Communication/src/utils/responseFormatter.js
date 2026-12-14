@@ -1,6 +1,5 @@
 /**
- * Utility functions for consistent, standardized JSON API responses.
- * Follows the approved project response envelopes:
+ * Utility functions for consistent JSON API responses.
  * Success: { success: true, message: "...", data: ... }
  * Error:   { success: false, message: "...", error: { code: "...", details: ... } }
  */

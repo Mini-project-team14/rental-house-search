@@ -93,7 +93,7 @@ h4 {
   padding-top: 80px;
 }
 
-/* Stitch Button System */
+/* Buttons */
 .rf-btn {
   display: inline-flex;
   align-items: center;
@@ -367,7 +367,7 @@ h4 {
   color: var(--rf-on-surface);
 }
 
-/* Stitch Footer */
+/* Footer */
 .rf-footer {
   background-color: var(--rf-surface-lowest);
   border-top: 1px solid #e2e8f0;
@@ -475,7 +475,7 @@ h4 {
   }
 }
 
-/* Stitch Inverse Notification Toast */
+/* Notification Toast */
 .rf-toast {
   position: fixed;
   bottom: 1.75rem;

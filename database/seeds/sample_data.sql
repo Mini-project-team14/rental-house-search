@@ -1,6 +1,5 @@
--- Step 2: E1 - Persistent Index Management Engine
--- Demonstration Sample Data (Synthetic records strictly for testing schema & relationships).
--- Do NOT treat these records as real rental-market listings.
+-- E1 - Persistent Index Management Engine
+-- Sample seed records for testing schema and relationships.
 
 BEGIN;
 

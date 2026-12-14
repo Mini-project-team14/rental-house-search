@@ -75,8 +75,7 @@ export function quickSort(items, compareFn = (a, b) => (a < b ? -1 : a > b ? 1 :
 }
 
 /**
- * Sorts property records by an explicitly requested approved schema field.
- * Does NOT invent a custom ranking formula or default sort criterion.
+ * Sorts property records by the requested field (rent, property_id, or relevance_score).
  *
  * @param {Array} properties - Property records
  * @param {{ sortBy: string, order?: 'asc'|'desc' }} options

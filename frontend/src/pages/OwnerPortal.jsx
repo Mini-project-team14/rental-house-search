@@ -93,10 +93,17 @@ export default function OwnerPortal({
   };
 
   const filteredProps = properties.filter((p) => {
-    if (typeFilter === 'house' && !String(p.property_type || '').toLowerCase().includes('house')) {
+    const pType = String(p.property_type || '').toLowerCase();
+    if (typeFilter === 'house' && !pType.includes('house')) {
       return false;
     }
-    if (typeFilter === 'pg' && !String(p.property_type || '').toLowerCase().includes('pg')) {
+    if (typeFilter === 'girls-pg' && pType !== 'girls pg') {
+      return false;
+    }
+    if (typeFilter === 'boys-pg' && pType !== 'boys pg') {
+      return false;
+    }
+    if (typeFilter === 'pg' && !pType.includes('pg')) {
       return false;
     }
     if (!filterText.trim()) return true;
@@ -128,7 +135,7 @@ export default function OwnerPortal({
     }
   ];
 
-  // If user is not authenticated as an Owner, guard the owner suite securely!
+  // Restrict owner suite routes to signed-in owners
   if (!isOwner) {
     return (
       <div className="rf-container" style={{ padding: '3rem 1rem', maxWidth: '600px', margin: '0 auto' }}>
@@ -223,7 +230,6 @@ export default function OwnerPortal({
       </aside>
 
       <div className="rf-owner-main">
-        {/* OWNER TOPBAR */}
         <div className="rf-owner-topbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, minWidth: '220px' }}>
             <strong style={{ fontSize: '15px', whiteSpace: 'nowrap' }}>
@@ -360,11 +366,19 @@ export default function OwnerPortal({
                   { key: 'all', label: `All (${properties.length})` },
                   {
                     key: 'house',
-                    label: `Houses (${properties.filter((p) => String(p.property_type).toLowerCase().includes('house')).length})`
+                    label: `Rental Houses (${properties.filter((p) => String(p.property_type).toLowerCase().includes('house')).length})`
+                  },
+                  {
+                    key: 'girls-pg',
+                    label: `Girls PG (${properties.filter((p) => String(p.property_type).toLowerCase() === 'girls pg').length})`
+                  },
+                  {
+                    key: 'boys-pg',
+                    label: `Boys PG (${properties.filter((p) => String(p.property_type).toLowerCase() === 'boys pg').length})`
                   },
                   {
                     key: 'pg',
-                    label: `PGs (${properties.filter((p) => String(p.property_type).toLowerCase().includes('pg')).length})`
+                    label: `All PGs (${properties.filter((p) => String(p.property_type).toLowerCase().includes('pg')).length})`
                   }
                 ].map((t) => (
                   <button

@@ -8,6 +8,7 @@ export default function SearchResults({
   formValues,
   validationErrors,
   onFieldChange,
+  onBatchChange,
   onSearchSubmit,
   onSortChange,
   onResetFilters,
@@ -41,7 +42,6 @@ export default function SearchResults({
 
   return (
     <div>
-      {/* TOP FILTER BANNER */}
       <section className="rf-search-banner">
         <div className="rf-container">
           <div className="rf-search-banner-head">
@@ -60,6 +60,7 @@ export default function SearchResults({
             values={formValues}
             errors={validationErrors}
             onChange={onFieldChange}
+            onBatchChange={onBatchChange}
             onReset={onResetFilters}
             onSubmit={onSearchSubmit}
             isLoading={isLoading}
@@ -67,7 +68,6 @@ export default function SearchResults({
         </div>
       </section>
 
-      {/* RESULTS AREA */}
       <section className="rf-page-pad">
         <div className="rf-container">
           <div className="rf-results-bar">

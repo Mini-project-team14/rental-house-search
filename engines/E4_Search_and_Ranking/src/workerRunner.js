@@ -69,10 +69,8 @@ async function handleCommand(cmd) {
     const rawItems = Array.isArray(cmd.items) ? cmd.items : [];
     const validated = validateSearchCriteria(searchRequest);
 
-    // 1. Deduplicate combined worker results using E4 PropertyHashTable
     const { hashTable, uniqueProperties } = indexPropertiesById(rawItems);
 
-    // 2. Apply E4 Quick Sort when sorting is explicitly requested (no unapproved ranking)
     const orderedItems = validated.sort
       ? sortProperties(uniqueProperties, {
           sortBy: validated.sort.by,
@@ -80,7 +78,6 @@ async function handleCommand(cmd) {
         })
       : uniqueProperties;
 
-    // 3. Apply pagination if requested
     let pagedItems = orderedItems;
     let page = 1;
     let limit = orderedItems.length;

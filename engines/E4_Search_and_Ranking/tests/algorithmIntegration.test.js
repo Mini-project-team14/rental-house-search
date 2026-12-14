@@ -9,7 +9,7 @@ import {
 } from '../src/index.js';
 import { closePool } from '../../E1_Persistent_Index_Management/src/config/db.js';
 
-// ISOLATED TEST FIXTURES ONLY
+// Sample fixtures for integration tests
 const INTEGRATION_FIXTURES = [
   {
     property_id: 10,

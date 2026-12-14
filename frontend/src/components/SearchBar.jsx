@@ -1,10 +1,11 @@
 import Icon from './Icon.jsx';
+import { PROPERTY_TYPE_OPTIONS } from '../utils/searchValidation.js';
 
 const CATEGORY_OPTIONS = [
-  { value: 'All', label: 'All Properties' },
-  { value: 'Rental House', label: 'Rental House' },
+  { value: '', label: 'All Properties' },
+  ...PROPERTY_TYPE_OPTIONS.slice(0, 1),
   { value: 'Apartment', label: 'Apartment' },
-  { value: 'PG', label: 'PG' }
+  ...PROPERTY_TYPE_OPTIONS.slice(1)
 ];
 
 function parseTokens(raw) {
@@ -105,10 +106,9 @@ const QUICK_CHIPS = [
 ];
 
 function getSelectedCategory(values) {
-  if (values.property_type === 'PG') return 'PG';
-  if (values.property_type === 'Rental House') return 'Rental House';
-  if (!values.property_type && hasQueryToken(values.query, 'Apartment')) return 'Apartment';
-  return 'All';
+  if (values.property_type) return values.property_type;
+  if (hasQueryToken(values.query, 'Apartment')) return 'Apartment';
+  return '';
 }
 
 export default function SearchBar({
@@ -123,7 +123,7 @@ export default function SearchBar({
 
   const handleCategoryChange = (nextCategory) => {
     const cleanQuery = removeQueryToken(values.query, 'Apartment');
-    if (nextCategory === 'All') {
+    if (!nextCategory) {
       onBatchChange({ property_type: '', query: cleanQuery });
     } else if (nextCategory === 'Apartment') {
       onBatchChange({ property_type: '', query: addQueryToken(cleanQuery, 'Apartment') });
@@ -168,7 +168,7 @@ export default function SearchBar({
                 onChange={(e) => handleCategoryChange(e.target.value)}
               >
                 {CATEGORY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                  <option key={opt.value || 'all'} value={opt.value}>
                     {opt.label}
                   </option>
                 ))}

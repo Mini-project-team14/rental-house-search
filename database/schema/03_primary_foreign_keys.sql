@@ -1,5 +1,5 @@
--- Step 2: E1 - Persistent Index Management Engine
--- Primary Keys and Foreign Keys for all 9 approved entities and relationships.
+-- E1 - Persistent Index Management Engine
+-- Primary keys and foreign keys for all 9 entities and relationships.
 
 -- ============================================================================
 -- 1. PRIMARY KEYS
@@ -33,7 +33,7 @@ ALTER TABLE chat_message
     ADD CONSTRAINT pk_chat_message PRIMARY KEY (message_id);
 
 -- ============================================================================
--- 2. FOREIGN KEYS (APPROVED ER RELATIONSHIPS)
+-- 2. FOREIGN KEYS
 -- ============================================================================
 
 -- Relationship 1: PROPERTY_OWNER LISTS PROPERTY

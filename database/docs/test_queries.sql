@@ -1,5 +1,5 @@
--- Step 2: E1 - Persistent Index Management Engine
--- Demonstration JOIN queries and CRUD verification queries.
+-- E1 - Persistent Index Management Engine
+-- Sample JOIN and CRUD verification queries.
 
 -- 1. JOIN: Properties with Owner, Location, Images, and Amenities
 SELECT

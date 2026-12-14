@@ -1,8 +1,17 @@
+export const PROPERTY_TYPE_OPTIONS = [
+  { value: 'Rental House', label: 'Rental House' },
+  { value: 'Girls PG', label: 'Girls PG' },
+  { value: 'Boys PG', label: 'Boys PG' },
+  { value: 'PG', label: 'PG / Co-Living' }
+];
+
 export const INITIAL_SEARCH_FILTERS = {
   query: '',
   location: '',
   property_type: '',
   bhk_room_type: '',
+  furnishing: '',
+  preferred_for: '',
   city: '',
   area: '',
   pincode: '',
@@ -56,8 +65,7 @@ export function validateSearchForm(values = {}) {
 }
 
 /**
- * Converts form state into clean search criteria matching E2 /api/search contract.
- * Omits empty optional fields so no unapproved defaults are invented.
+ * Converts form state into search criteria for /api/search, omitting empty fields.
  */
 export function buildSearchPayload(values = {}) {
   const payload = {};
@@ -82,6 +90,12 @@ export function buildSearchPayload(values = {}) {
   }
   if (typeof values.bhk_room_type === 'string' && values.bhk_room_type.trim()) {
     payload.bhk_room_type = values.bhk_room_type.trim();
+  }
+  if (typeof values.furnishing === 'string' && values.furnishing.trim()) {
+    payload.furnishing = values.furnishing.trim();
+  }
+  if (typeof values.preferred_for === 'string' && values.preferred_for.trim()) {
+    payload.preferred_for = values.preferred_for.trim();
   }
 
   if (values.min_rent !== undefined && values.min_rent !== null && String(values.min_rent).trim() !== '') {
@@ -142,6 +156,8 @@ const SEARCH_CRITERIA_KEYS = [
   'pincode',
   'property_type',
   'bhk_room_type',
+  'furnishing',
+  'preferred_for',
   'min_rent',
   'max_rent',
   'amenities',

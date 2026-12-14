@@ -74,7 +74,7 @@ int main(int argc, char* argv[]) {
     assert(report.allResourcesCleaned == true);
   }
 
-  // 5. Worker exceeds approved 5000 ms timeout -> terminated and cleaned up
+  // Worker exceeds 5000 ms timeout and is terminated
   {
     std::vector<e3::SearchTaskRequest> tasks = {{"t-hang", "shard=1", "hang"}};
     e3::CoordinatorIpcOptions opts;

@@ -1,12 +1,7 @@
 /**
  * E2 User Service Adapter
- *
- * Delegates all tenant and property_owner persistence operations to E1
- * (Persistent Index Management Engine) without executing raw SQL inside E2.
- *
- * IMPORTANT ARCHITECTURAL NOTE:
- * The approved Step 2 ER schema does not contain password_hash or session columns
- * in tenant or property_owner. Email/role lookup is used pending schema approval.
+ * Delegates tenant and property_owner persistence operations to E1.
+ * Uses email and role lookup because tenant/owner tables do not store password columns.
  */
 import * as e1UserService from '../../../E1_Persistent_Index_Management/src/services/userService.js';
 

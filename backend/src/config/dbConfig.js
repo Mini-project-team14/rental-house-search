@@ -1,8 +1,6 @@
 /**
- * PostgreSQL database configuration placeholder.
- * Reads credentials strictly from environment variables (no hardcoded secrets).
- * Supports either DATABASE_URL (e.g., Neon cloud PostgreSQL) or individual DB_* fields.
- * Actual database driver/pool queries will be added in later steps.
+ * PostgreSQL database configuration.
+ * Reads credentials from environment variables (DATABASE_URL or DB_* fields).
  */
 const dbConfig = {
   connectionString: process.env.DATABASE_URL || '',

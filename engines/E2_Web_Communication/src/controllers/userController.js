@@ -3,7 +3,6 @@ import { successResponse } from '../utils/responseFormatter.js';
 
 /**
  * Controller for tenant and property owner operations.
- * Communicates with approved E1 database user entities.
  */
 
 /**
@@ -60,8 +59,7 @@ export async function getOwnerById(req, res, next) {
 
 /**
  * POST /api/users/login
- * Identify/authenticate user by registered email and optional role.
- * Does not expose passwords or invent fake credential columns.
+ * Authenticate user by registered email and optional role.
  */
 export async function login(req, res, next) {
   try {

@@ -20,9 +20,7 @@ app.use((req, res, next) => {
   next();
 });
 
-/**
- * Step 1 Health-check endpoint to verify the backend server is running.
- */
+// Health-check endpoint to verify the backend server is running.
 app.get('/health', (_req, res) => {
   res.status(200).json({
     status: 'ok',
@@ -32,9 +30,7 @@ app.get('/health', (_req, res) => {
   });
 });
 
-/**
- * Step 5: Mount E2 Web Communication Engine router under /api
- */
+// Mount E2 Web Communication Engine router under /api
 app.use('/api', e2Router);
 
 /**

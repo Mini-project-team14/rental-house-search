@@ -15,12 +15,7 @@ function summarizeAppliedFilters(filters) {
 }
 
 /**
- * Executes validated search, filtering, and approved DSA operations:
- * 1. Input validation
- * 2. Obtain property records via dataProvider (E1 or test fixture)
- * 3. Apply Step 6 filters
- * 4. Index/deduplicate via Hash Table (O(1) lookup by property_id) & optionally sort via Quick Sort
- * 5. Return structured search results
+ * Runs validation, filtering, hash-table deduplication, and optional Quick Sort.
  */
 export async function searchProperties(rawCriteria = {}, options = {}) {
   const startTime = Date.now();
@@ -34,10 +29,8 @@ export async function searchProperties(rawCriteria = {}, options = {}) {
   const properties = await provider.getProperties();
   const filteredProperties = applyPropertyFilters(properties, validated);
 
-  // Step 7 DSA: Index & deduplicate matching results in a Hash Table keyed by property_id
   const { hashTable, uniqueProperties } = indexPropertiesById(filteredProperties);
 
-  // Step 7 DSA: Apply Quick Sort only when an approved sort criterion is explicitly requested
   const orderedProperties = validated.sort
     ? sortProperties(uniqueProperties, {
         sortBy: validated.sort.by,

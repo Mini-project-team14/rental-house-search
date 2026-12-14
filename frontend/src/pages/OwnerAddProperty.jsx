@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import { createPropertyApi } from '../services/searchService.js';
-import { formatRupees } from '../utils/searchValidation.js';
+import { formatRupees, PROPERTY_TYPE_OPTIONS } from '../utils/searchValidation.js';
 import { getPropertyCoverFallback } from '../utils/stitchAssets.js';
 
 export default function OwnerAddProperty({
@@ -127,7 +127,6 @@ export default function OwnerAddProperty({
 
       <div className="rf-two-col" style={{ alignItems: 'flex-start' }}>
         <form onSubmit={handleSubmit} className="rf-surface-card" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-          {/* Owner Account */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-owner-id">
               Owner Account ID
@@ -150,7 +149,6 @@ export default function OwnerAddProperty({
             </span>
           </div>
 
-          {/* Property Category */}
           <div className="rf-two-col" style={{ gap: '0.85rem' }}>
             <div className="rf-field">
               <label className="rf-label" htmlFor="prop-type">
@@ -161,16 +159,21 @@ export default function OwnerAddProperty({
                 className="rf-input-box"
                 value={propertyType}
                 onChange={(e) => {
-                  setPropertyType(e.target.value);
-                  if (e.target.value === 'PG' && !bhkRoomType.includes('Sharing')) {
-                    setBhkRoomType('Single Room');
-                  } else if (e.target.value === 'Rental House' && !bhkRoomType.includes('BHK')) {
+                  const nextType = e.target.value;
+                  setPropertyType(nextType);
+                  const isNextPg = nextType.toLowerCase().includes('pg');
+                  if (isNextPg && !bhkRoomType.includes('Sharing') && !bhkRoomType.includes('Room')) {
+                    setBhkRoomType('Single Sharing');
+                  } else if (!isNextPg && !bhkRoomType.includes('BHK') && bhkRoomType !== '1 RK') {
                     setBhkRoomType('2 BHK');
                   }
                 }}
               >
-                <option value="Rental House">Rental House</option>
-                <option value="PG">PG Accommodation</option>
+                {PROPERTY_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -184,9 +187,10 @@ export default function OwnerAddProperty({
                 value={bhkRoomType}
                 onChange={(e) => setBhkRoomType(e.target.value)}
               >
-                {propertyType === 'PG' ? (
+                {propertyType.toLowerCase().includes('pg') ? (
                   <>
                     <option value="Single Room">Single Room</option>
+                    <option value="Single Sharing">Single Sharing</option>
                     <option value="Double Sharing">Double Sharing</option>
                     <option value="Triple Sharing">Triple Sharing</option>
                     <option value="4+ Sharing">4+ Sharing</option>
@@ -204,7 +208,6 @@ export default function OwnerAddProperty({
             </div>
           </div>
 
-          {/* Location Selection */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-loc-id">
               Area &amp; City *
@@ -223,7 +226,6 @@ export default function OwnerAddProperty({
             </select>
           </div>
 
-          {/* Street Address */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-loc-text">
               Street / Landmark Address
@@ -238,7 +240,6 @@ export default function OwnerAddProperty({
             />
           </div>
 
-          {/* Monthly Rent */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-rent">
               Monthly Rent (INR ₹) *
@@ -255,7 +256,6 @@ export default function OwnerAddProperty({
             />
           </div>
 
-          {/* Description */}
           <div className="rf-field">
             <label className="rf-label" htmlFor="prop-desc">
               Property Description
@@ -270,7 +270,6 @@ export default function OwnerAddProperty({
             />
           </div>
 
-          {/* Image URL */}
           <div className="rf-two-col" style={{ gap: '0.85rem' }}>
             <div className="rf-field">
               <label className="rf-label" htmlFor="prop-img-url">
@@ -300,7 +299,6 @@ export default function OwnerAddProperty({
             </div>
           </div>
 
-          {/* Amenities */}
           <div className="rf-field">
             <label className="rf-label">Included Amenities</label>
             <div className="rf-amenity-grid">
@@ -336,7 +334,6 @@ export default function OwnerAddProperty({
           </div>
         </form>
 
-        {/* LIVE LISTING PREVIEW CARD */}
         <div style={{ position: 'sticky', top: '90px', width: '100%', maxWidth: '360px' }}>
           <div className="rf-surface-card" style={{ padding: '1rem' }}>
             <div className="rf-eyebrow" style={{ marginBottom: '0.4rem' }}>LIVE PREVIEW</div>

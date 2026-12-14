@@ -53,7 +53,7 @@ export function stopE3Coordinator() {
 }
 
 /**
- * Mock adapter for isolated unit testing only.
+ * Mock adapter for unit testing.
  */
 export const mockSearchAdapter = {
   name: 'MOCK_SEARCH_ADAPTER',

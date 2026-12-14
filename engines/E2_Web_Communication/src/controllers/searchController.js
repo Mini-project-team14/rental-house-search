@@ -19,6 +19,8 @@ export async function search(req, res, next) {
       filters: {
         property_type: searchParams.property_type || undefined,
         bhk_room_type: searchParams.bhk_room_type || undefined,
+        furnishing: searchParams.furnishing || undefined,
+        preferred_for: searchParams.preferred_for || undefined,
         city: searchParams.city || undefined,
         area: searchParams.area || undefined,
         pincode: searchParams.pincode || undefined,

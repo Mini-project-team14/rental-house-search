@@ -1,10 +1,6 @@
 /**
  * Property Data Provider Interface for E4.
- *
- * Decouples E4 search/filtering logic from PostgreSQL persistence (E1).
- * In production/integration, retrieves indexed property records through E1's
- * approved propertyService interface. In isolated unit tests, accepts explicit
- * test fixture providers.
+ * Decouples search/filtering logic from PostgreSQL persistence (E1).
  */
 import { getAllProperties as e1GetAllProperties } from '../../../E1_Persistent_Index_Management/src/services/propertyService.js';
 
@@ -48,8 +44,7 @@ export function createE1PropertyDataProvider(fetchAllFn = e1GetAllProperties) {
 }
 
 /**
- * Creates an in-memory test-fixture data provider for isolated unit tests ONLY.
- * Returns shallow copies so filtering never mutates test fixtures.
+ * Creates an in-memory data provider for unit tests (returns shallow copies).
  */
 export function createFixturePropertyDataProvider(fixtureRecords = []) {
   if (!Array.isArray(fixtureRecords)) {
